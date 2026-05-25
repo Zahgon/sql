@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.protocol.response;
 
 import java.util.Collection;
@@ -24,72 +23,59 @@ import org.opensearch.sql.lang.LangSpec;
  */
 public class QueryResult implements Iterable<Object[]> {
 
-  @Getter private final ExecutionEngine.Schema schema;
+    @Getter
+    private final ExecutionEngine.Schema schema;
 
-  /** Results which are collection of expression. */
-  private final Collection<ExprValue> exprValues;
+    /**
+     * Results which are collection of expression.
+     */
+    private final Collection<ExprValue> exprValues;
 
-  @Getter private final Cursor cursor;
+    @Getter
+    private final Cursor cursor;
 
-  private final LangSpec langSpec;
+    private final LangSpec langSpec;
 
-  public QueryResult(ExecutionEngine.Schema schema, Collection<ExprValue> exprValues) {
-    this(schema, exprValues, Cursor.None, LangSpec.SQL_SPEC);
-  }
+    public QueryResult(ExecutionEngine.Schema schema, Collection<ExprValue> exprValues) {
+        this(schema, exprValues, Cursor.None, LangSpec.SQL_SPEC);
+    }
 
-  public QueryResult(
-      ExecutionEngine.Schema schema, Collection<ExprValue> exprValues, Cursor cursor) {
-    this(schema, exprValues, cursor, LangSpec.SQL_SPEC);
-  }
+    public QueryResult(ExecutionEngine.Schema schema, Collection<ExprValue> exprValues, Cursor cursor) {
+        this(schema, exprValues, cursor, LangSpec.SQL_SPEC);
+    }
 
-  public QueryResult(
-      ExecutionEngine.Schema schema,
-      Collection<ExprValue> exprValues,
-      Cursor cursor,
-      LangSpec langSpec) {
-    this.schema = schema;
-    this.exprValues = exprValues;
-    this.cursor = cursor;
-    this.langSpec = langSpec;
-  }
+    public QueryResult(ExecutionEngine.Schema schema, Collection<ExprValue> exprValues, Cursor cursor, LangSpec langSpec) {
+        this.schema = schema;
+        this.exprValues = exprValues;
+        this.cursor = cursor;
+        this.langSpec = langSpec;
+    }
 
-  /**
-   * size of results.
-   *
-   * @return size of results
-   */
-  public int size() {
-    return exprValues.size();
-  }
+    /**
+     * size of results.
+     *
+     * @return size of results
+     */
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Parse column name from results.
-   *
-   * @return mapping from column names to its expression type. note that column name could be
-   *     original name or its alias if any.
-   */
-  public Map<String, String> columnNameTypes() {
-    Map<String, String> colNameTypes = new LinkedHashMap<>();
-    schema.getColumns().stream()
-        .forEach(
-            column ->
-                colNameTypes.put(
-                    getColumnName(column),
-                    langSpec.typeName(column.getExprType()).toLowerCase(Locale.ROOT)));
-    return colNameTypes;
-  }
+    /**
+     * Parse column name from results.
+     *
+     * @return mapping from column names to its expression type. note that column name could be
+     *     original name or its alias if any.
+     */
+    public Map<String, String> columnNameTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Iterator<Object[]> iterator() {
-    return exprValues.stream()
-        .map(ExprValueUtils::getTupleValue)
-        .map(
-            tuple ->
-                tuple.entrySet().stream().map(e -> e.getValue().value()).toArray(Object[]::new))
-        .iterator();
-  }
+    @Override
+    public Iterator<Object[]> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private String getColumnName(Column column) {
-    return (column.getAlias() != null) ? column.getAlias() : column.getName();
-  }
+    private String getColumnName(Column column) {
+        return (column.getAlias() != null) ? column.getAlias() : column.getName();
+    }
 }

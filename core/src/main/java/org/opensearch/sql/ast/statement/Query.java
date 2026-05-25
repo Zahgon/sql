@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.statement;
 
 import lombok.EqualsAndHashCode;
@@ -15,7 +14,9 @@ import org.opensearch.sql.ast.tree.HighlightConfig;
 import org.opensearch.sql.ast.tree.UnresolvedPlan;
 import org.opensearch.sql.executor.QueryType;
 
-/** Query Statement. */
+/**
+ * Query Statement.
+ */
 @Getter
 @Setter
 @ToString
@@ -23,13 +24,16 @@ import org.opensearch.sql.executor.QueryType;
 @RequiredArgsConstructor
 public class Query extends Statement {
 
-  protected final UnresolvedPlan plan;
-  protected final int fetchSize;
-  private final QueryType queryType;
-  private HighlightConfig highlightConfig;
+    protected final UnresolvedPlan plan;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitQuery(this, context);
-  }
+    protected final int fetchSize;
+
+    private final QueryType queryType;
+
+    private HighlightConfig highlightConfig;
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,14 +2,12 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.dispatcher;
 
 import static org.opensearch.sql.spark.data.constants.SparkConstants.ERROR_FIELD;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.FLINT_SESSION_CLASS_NAME;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.STATUS_FIELD;
 import static org.opensearch.sql.spark.dispatcher.SparkQueryDispatcher.JOB_TYPE_TAG_KEY;
-
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -44,135 +42,50 @@ import org.opensearch.sql.spark.response.JobExecutionResponseReader;
  */
 @RequiredArgsConstructor
 public class InteractiveQueryHandler extends AsyncQueryHandler {
-  private final SessionManager sessionManager;
-  private final JobExecutionResponseReader jobExecutionResponseReader;
-  private final LeaseManager leaseManager;
-  private final MetricsService metricsService;
-  protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
 
-  @Override
-  protected JSONObject getResponseFromResultIndex(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    String queryId = asyncQueryJobMetadata.getQueryId();
-    return jobExecutionResponseReader.getResultWithQueryId(
-        queryId, asyncQueryJobMetadata.getResultIndex(), asyncQueryRequestContext);
-  }
+    private final SessionManager sessionManager;
 
-  @Override
-  protected JSONObject getResponseFromExecutor(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    JSONObject result = new JSONObject();
-    String queryId = asyncQueryJobMetadata.getQueryId();
-    Statement statement =
-        getStatementByQueryId(
-            asyncQueryJobMetadata.getSessionId(),
-            queryId,
-            asyncQueryJobMetadata.getDatasourceName(),
-            asyncQueryRequestContext);
-    StatementState statementState = statement.getStatementState();
-    result.put(STATUS_FIELD, statementState.getState());
-    result.put(ERROR_FIELD, Optional.of(statement.getStatementModel().getError()).orElse(""));
-    return result;
-  }
+    private final JobExecutionResponseReader jobExecutionResponseReader;
 
-  @Override
-  public String cancelJob(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    String queryId = asyncQueryJobMetadata.getQueryId();
-    getStatementByQueryId(
-            asyncQueryJobMetadata.getSessionId(),
-            queryId,
-            asyncQueryJobMetadata.getDatasourceName(),
-            asyncQueryRequestContext)
-        .cancel();
-    return queryId;
-  }
+    private final LeaseManager leaseManager;
 
-  @Override
-  public DispatchQueryResponse submit(
-      DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
-    Session session = null;
-    String clusterName = dispatchQueryRequest.getClusterName();
-    Map<String, String> tags = context.getTags();
-    DataSourceMetadata dataSourceMetadata = context.getDataSourceMetadata();
+    private final MetricsService metricsService;
 
-    // todo, manage lease lifecycle
-    leaseManager.borrow(
-        new LeaseRequest(JobType.INTERACTIVE, dispatchQueryRequest.getDatasource()));
+    protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
 
-    if (dispatchQueryRequest.getSessionId() != null) {
-      // get session from request
-      Optional<Session> existingSession =
-          sessionManager.getSession(
-              dispatchQueryRequest.getSessionId(), dispatchQueryRequest.getDatasource());
-      if (existingSession.isPresent()) {
-        session = existingSession.get();
-      }
+    @Override
+    protected JSONObject getResponseFromResultIndex(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (session == null
-        || !session.isOperationalForDataSource(dispatchQueryRequest.getDatasource())) {
-      // create session if not exist or session dead/fail
-      tags.put(JOB_TYPE_TAG_KEY, JobType.INTERACTIVE.getText());
-      session =
-          sessionManager.createSession(
-              new CreateSessionRequest(
-                  clusterName,
-                  dispatchQueryRequest.getAccountId(),
-                  dispatchQueryRequest.getApplicationId(),
-                  dispatchQueryRequest.getExecutionRoleARN(),
-                  sparkSubmitParametersBuilderProvider
-                      .getSparkSubmitParametersBuilder()
-                      .className(FLINT_SESSION_CLASS_NAME)
-                      .clusterName(clusterName)
-                      .dataSource(
-                          dataSourceMetadata,
-                          dispatchQueryRequest,
-                          context.getAsyncQueryRequestContext())
-                      .acceptModifier(dispatchQueryRequest.getSparkSubmitParameterModifier())
-                      .acceptComposers(dispatchQueryRequest, context.getAsyncQueryRequestContext()),
-                  tags,
-                  dataSourceMetadata.getResultIndex(),
-                  dataSourceMetadata.getName()),
-              context.getAsyncQueryRequestContext());
-      metricsService.incrementNumericalMetric(EmrMetrics.EMR_INTERACTIVE_QUERY_JOBS_CREATION_COUNT);
-    }
-    session.submit(
-        new QueryRequest(
-            context.getQueryId(),
-            dispatchQueryRequest.getLangType(),
-            dispatchQueryRequest.getQuery()),
-        context.getAsyncQueryRequestContext());
-    return DispatchQueryResponse.builder()
-        .queryId(context.getQueryId())
-        .jobId(session.getSessionModel().getJobId())
-        .resultIndex(dataSourceMetadata.getResultIndex())
-        .sessionId(session.getSessionId())
-        .datasourceName(dataSourceMetadata.getName())
-        .jobType(JobType.INTERACTIVE)
-        .status(QueryState.WAITING)
-        .build();
-  }
 
-  private Statement getStatementByQueryId(
-      String sessionId,
-      String queryId,
-      String datasourceName,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    Optional<Session> session = sessionManager.getSession(sessionId, datasourceName);
-    if (session.isPresent()) {
-      // todo, statementId == jobId if statement running in session.
-      StatementId statementId = new StatementId(queryId);
-      Optional<Statement> statement = session.get().get(statementId, asyncQueryRequestContext);
-      if (statement.isPresent()) {
-        return statement.get();
-      } else {
-        throw new IllegalArgumentException("no statement found. " + statementId);
-      }
-    } else {
-      throw new IllegalArgumentException("no session found. " + sessionId);
+    @Override
+    protected JSONObject getResponseFromExecutor(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public String cancelJob(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DispatchQueryResponse submit(DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Statement getStatementByQueryId(String sessionId, String queryId, String datasourceName, AsyncQueryRequestContext asyncQueryRequestContext) {
+        Optional<Session> session = sessionManager.getSession(sessionId, datasourceName);
+        if (session.isPresent()) {
+            // todo, statementId == jobId if statement running in session.
+            StatementId statementId = new StatementId(queryId);
+            Optional<Statement> statement = session.get().get(statementId, asyncQueryRequestContext);
+            if (statement.isPresent()) {
+                return statement.get();
+            } else {
+                throw new IllegalArgumentException("no statement found. " + statementId);
+            }
+        } else {
+            throw new IllegalArgumentException("no session found. " + sessionId);
+        }
+    }
 }

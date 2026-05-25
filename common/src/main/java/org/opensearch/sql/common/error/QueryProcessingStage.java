@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.common.error;
 
 import lombok.Getter;
@@ -14,33 +13,36 @@ import lombok.Getter;
  */
 @Getter
 public enum QueryProcessingStage {
-  /**
-   * ANALYZING stage: Semantic validation and type checking. Errors: Field not found, type
-   * mismatches, semantic violations.
-   */
-  ANALYZING("Parsing and validating the query"),
 
-  /**
-   * PLAN_CONVERSION stage: Conversion to Calcite execution plan with system limits. Errors:
-   * Unsupported operations, plan conversion failures.
-   */
-  PLAN_CONVERSION("Preparing the query for physical execution"),
+    /**
+     * ANALYZING stage: Semantic validation and type checking. Errors: Field not found, type
+     * mismatches, semantic violations.
+     */
+    ANALYZING("Parsing and validating the query"),
+    /**
+     * PLAN_CONVERSION stage: Conversion to Calcite execution plan with system limits. Errors:
+     * Unsupported operations, plan conversion failures.
+     */
+    PLAN_CONVERSION("Preparing the query for physical execution"),
+    /**
+     * EXECUTING stage: Query execution via OpenSearch engine. Errors: Execution failures, index
+     * access errors, resource limits.
+     */
+    EXECUTING("Running the query");
 
-  /**
-   * EXECUTING stage: Query execution via OpenSearch engine. Errors: Execution failures, index
-   * access errors, resource limits.
-   */
-  EXECUTING("Running the query");
+    /**
+     * -- GETTER -- Get human-readable display name for this stage.
+     */
+    private final String displayName;
 
-  /** -- GETTER -- Get human-readable display name for this stage. */
-  private final String displayName;
+    QueryProcessingStage(String displayName) {
+        this.displayName = displayName;
+    }
 
-  QueryProcessingStage(String displayName) {
-    this.displayName = displayName;
-  }
-
-  /** Get lowercase name suitable for JSON serialization. */
-  public String toJsonKey() {
-    return name().toLowerCase();
-  }
+    /**
+     * Get lowercase name suitable for JSON serialization.
+     */
+    public String toJsonKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api.spec;
 
 import java.util.List;
@@ -22,22 +21,22 @@ import org.opensearch.sql.api.spec.datetime.DatetimeExtension;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UnifiedPplSpec implements LanguageSpec {
 
-  public static UnifiedPplSpec create() {
-    return new UnifiedPplSpec();
-  }
+    public static UnifiedPplSpec create() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public SqlParser.Config parserConfig() {
-    return SqlParser.config();
-  }
+    @Override
+    public SqlParser.Config parserConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public SqlValidator.Config validatorConfig() {
-    return SqlValidator.Config.DEFAULT;
-  }
+    @Override
+    public SqlValidator.Config validatorConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<LanguageExtension> extensions() {
-    return List.of(new DatetimeExtension());
-  }
+    @Override
+    public List<LanguageExtension> extensions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

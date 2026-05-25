@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.antlr.semantic.scope;
 
 import java.util.Objects;
@@ -14,33 +13,33 @@ import java.util.Objects;
  */
 public class SemanticContext {
 
-  /** Environment stack for symbol scope management */
-  private Environment environment = new Environment(null);
+    /**
+     * Environment stack for symbol scope management
+     */
+    private Environment environment = new Environment(null);
 
-  /** Push a new environment */
-  public void push() {
-    environment = new Environment(environment);
-  }
+    /**
+     * Push a new environment
+     */
+    public void push() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Return current environment
-   *
-   * @return current environment
-   */
-  public Environment peek() {
-    return environment;
-  }
+    /**
+     * Return current environment
+     *
+     * @return current environment
+     */
+    public Environment peek() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Pop up current environment from environment chain
-   *
-   * @return current environment (before pop)
-   */
-  public Environment pop() {
-    Objects.requireNonNull(environment, "Fail to pop context due to no environment present");
-
-    Environment curEnv = environment;
-    environment = curEnv.getParent();
-    return curEnv;
-  }
+    /**
+     * Pop up current environment from environment chain
+     *
+     * @return current environment (before pop)
+     */
+    public Environment pop() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

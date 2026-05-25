@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression.subquery;
 
 import com.google.common.collect.ImmutableList;
@@ -19,20 +18,21 @@ import org.opensearch.sql.common.utils.StringUtils;
 @EqualsAndHashCode(callSuper = true)
 @RequiredArgsConstructor
 public class ExistsSubquery extends SubqueryExpression {
-  private final UnresolvedPlan query;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitExistsSubquery(this, context);
-  }
+    private final UnresolvedPlan query;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return ImmutableList.of();
-  }
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return StringUtils.format("exists ( %s )", query);
-  }
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

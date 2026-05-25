@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.transport.model;
 
 import java.io.IOException;
@@ -18,40 +17,33 @@ import org.opensearch.sql.directquery.rest.model.GetDirectQueryResourcesRequest;
  */
 @Getter
 public class ReadDirectQueryResourcesActionRequest extends ActionRequest {
-  private final GetDirectQueryResourcesRequest directQueryRequest;
 
-  public ReadDirectQueryResourcesActionRequest(GetDirectQueryResourcesRequest directQueryRequest) {
-    super();
-    this.directQueryRequest = directQueryRequest;
-  }
+    private final GetDirectQueryResourcesRequest directQueryRequest;
 
-  public ReadDirectQueryResourcesActionRequest(StreamInput in) throws IOException {
-    GetDirectQueryResourcesRequest request = new GetDirectQueryResourcesRequest();
-    request.setDataSource(in.readOptionalString());
-    String resourceTypeStr = in.readOptionalString();
-    if (resourceTypeStr != null) {
-      request.setResourceTypeFromString(resourceTypeStr);
+    public ReadDirectQueryResourcesActionRequest(GetDirectQueryResourcesRequest directQueryRequest) {
+        super();
+        this.directQueryRequest = directQueryRequest;
     }
-    request.setResourceName(in.readOptionalString());
-    request.setQueryParams(in.readMap(StreamInput::readString, StreamInput::readString));
-    this.directQueryRequest = request;
-  }
 
-  @Override
-  public void writeTo(StreamOutput out) throws IOException {
-    super.writeTo(out);
-    out.writeOptionalString(directQueryRequest.getDataSource());
-    out.writeOptionalString(
-        directQueryRequest.getResourceType() != null
-            ? directQueryRequest.getResourceType().name()
-            : null);
-    out.writeOptionalString(directQueryRequest.getResourceName());
-    out.writeMap(
-        directQueryRequest.getQueryParams(), StreamOutput::writeString, StreamOutput::writeString);
-  }
+    public ReadDirectQueryResourcesActionRequest(StreamInput in) throws IOException {
+        GetDirectQueryResourcesRequest request = new GetDirectQueryResourcesRequest();
+        request.setDataSource(in.readOptionalString());
+        String resourceTypeStr = in.readOptionalString();
+        if (resourceTypeStr != null) {
+            request.setResourceTypeFromString(resourceTypeStr);
+        }
+        request.setResourceName(in.readOptionalString());
+        request.setQueryParams(in.readMap(StreamInput::readString, StreamInput::readString));
+        this.directQueryRequest = request;
+    }
 
-  @Override
-  public ActionRequestValidationException validate() {
-    return null;
-  }
+    @Override
+    public void writeTo(StreamOutput out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ActionRequestValidationException validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

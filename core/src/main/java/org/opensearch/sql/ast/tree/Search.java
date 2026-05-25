@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -25,28 +24,32 @@ import org.opensearch.sql.ast.expression.SearchExpression;
 @RequiredArgsConstructor
 public class Search extends UnresolvedPlan {
 
-  @EqualsAndHashCode.Include private final UnresolvedPlan child;
-  @EqualsAndHashCode.Include private final String queryString;
+    @EqualsAndHashCode.Include
+    private final UnresolvedPlan child;
 
-  // Currently it's only for anonymizer
-  private final @Nullable SearchExpression originalExpression;
+    @EqualsAndHashCode.Include
+    private final String queryString;
 
-  public Search(UnresolvedPlan child, String queryString) {
-    this(child, queryString, null);
-  }
+    // Currently it's only for anonymizer
+    @Nullable
+    private final SearchExpression originalExpression;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return ImmutableList.of(child);
-  }
+    public Search(UnresolvedPlan child, String queryString) {
+        this(child, queryString, null);
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitSearch(this, context);
-  }
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    return new Search(child, queryString, originalExpression);
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

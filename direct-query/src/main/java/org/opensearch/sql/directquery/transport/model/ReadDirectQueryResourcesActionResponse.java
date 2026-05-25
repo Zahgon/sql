@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.transport.model;
 
 import java.io.IOException;
@@ -19,15 +18,15 @@ import org.opensearch.core.common.io.stream.StreamOutput;
 @RequiredArgsConstructor
 public class ReadDirectQueryResourcesActionResponse extends ActionResponse {
 
-  private final String result;
+    private final String result;
 
-  public ReadDirectQueryResourcesActionResponse(StreamInput in) throws IOException {
-    super(in);
-    result = in.readString();
-  }
+    public ReadDirectQueryResourcesActionResponse(StreamInput in) throws IOException {
+        super(in);
+        result = in.readString();
+    }
 
-  @Override
-  public void writeTo(StreamOutput streamOutput) throws IOException {
-    streamOutput.writeString(result);
-  }
+    @Override
+    public void writeTo(StreamOutput streamOutput) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite;
 
 import java.util.HashMap;
@@ -19,32 +18,20 @@ import org.opensearch.sql.datasource.DataSourceService;
 @Getter
 @AllArgsConstructor
 public class OpenSearchSchema extends AbstractSchema {
-  public static final String OPEN_SEARCH_SCHEMA_NAME = "OpenSearch";
 
-  private final DataSourceService dataSourceService;
+    public static final String OPEN_SEARCH_SCHEMA_NAME = "OpenSearch";
 
-  private final Map<String, Table> tableMap =
-      new HashMap<>() {
+    private final DataSourceService dataSourceService;
+
+    private final Map<String, Table> tableMap = new HashMap<>() {
+
         @Override
         public Table get(Object key) {
-          if (!super.containsKey(key)) {
-            registerTable(new QualifiedName((String) key));
-          }
-          return super.get(key);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 
-  public void registerTable(QualifiedName qualifiedName) {
-    DataSourceSchemaIdentifierNameResolver nameResolver =
-        new DataSourceSchemaIdentifierNameResolver(dataSourceService, qualifiedName.getParts());
-    org.opensearch.sql.storage.Table table =
-        dataSourceService
-            .getDataSource(nameResolver.getDataSourceName())
-            .getStorageEngine()
-            .getTable(
-                new DataSourceSchemaName(
-                    nameResolver.getDataSourceName(), nameResolver.getSchemaName()),
-                nameResolver.getIdentifierName());
-    tableMap.put(qualifiedName.toString(), (org.apache.calcite.schema.Table) table);
-  }
+    public void registerTable(QualifiedName qualifiedName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

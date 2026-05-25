@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import static org.opensearch.sql.data.type.ExprCoreType.STRUCT;
 import static org.opensearch.sql.expression.env.Environment.extendEnv;
-
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import java.util.Collections;
@@ -40,61 +38,40 @@ import org.opensearch.sql.expression.env.Environment;
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
 public class EvalOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
-  @Getter private final List<Pair<ReferenceExpression, Expression>> expressionList;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitEval(this, context);
-  }
+    @Getter
+    private final PhysicalPlan input;
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Getter
+    private final List<Pair<ReferenceExpression, Expression>> expressionList;
 
-  @Override
-  public boolean hasNext() {
-    return input.hasNext();
-  }
-
-  @Override
-  public ExprValue next() {
-    ExprValue inputValue = input.next();
-    Map<String, ExprValue> evalMap = eval(inputValue.bindingTuples());
-
-    if (STRUCT == inputValue.type()) {
-      ImmutableMap.Builder<String, ExprValue> resultBuilder = new Builder<>();
-      Map<String, ExprValue> tupleValue = ExprValueUtils.getTupleValue(inputValue);
-      for (Entry<String, ExprValue> valueEntry : tupleValue.entrySet()) {
-        if (evalMap.containsKey(valueEntry.getKey())) {
-          resultBuilder.put(valueEntry.getKey(), evalMap.get(valueEntry.getKey()));
-          evalMap.remove(valueEntry.getKey());
-        } else {
-          resultBuilder.put(valueEntry);
-        }
-      }
-      resultBuilder.putAll(evalMap);
-      return ExprTupleValue.fromExprValueMap(resultBuilder.build());
-    } else {
-      return inputValue;
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Evaluate the expression in the {@link EvalOperator#expressionList} with {@link Environment}.
-   *
-   * @param env {@link Environment}
-   * @return The mapping of reference and {@link ExprValue} for each expression.
-   */
-  protected Map<String, ExprValue> eval(Environment<Expression, ExprValue> env) {
-    Map<String, ExprValue> evalResultMap = new LinkedHashMap<>();
-    for (Pair<ReferenceExpression, Expression> pair : expressionList) {
-      ReferenceExpression var = pair.getKey();
-      ExprValue value = pair.getValue().valueOf(env);
-      env = extendEnv(env, var, value);
-      evalResultMap.put(var.toString(), value);
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return evalResultMap;
-  }
+
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Evaluate the expression in the {@link EvalOperator#expressionList} with {@link Environment}.
+     *
+     * @param env {@link Environment}
+     * @return The mapping of reference and {@link ExprValue} for each expression.
+     */
+    protected Map<String, ExprValue> eval(Environment<Expression, ExprValue> env) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

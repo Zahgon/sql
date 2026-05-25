@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -17,7 +16,9 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.expression.Argument;
 import org.opensearch.sql.ast.expression.Field;
 
-/** AST node represent Dedupe operation. */
+/**
+ * AST node represent Dedupe operation.
+ */
 @Getter
 @Setter
 @ToString
@@ -25,23 +26,25 @@ import org.opensearch.sql.ast.expression.Field;
 @RequiredArgsConstructor
 @AllArgsConstructor
 public class Dedupe extends UnresolvedPlan {
-  private UnresolvedPlan child;
-  private final List<Argument> options;
-  private final List<Field> fields;
 
-  @Override
-  public Dedupe attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private UnresolvedPlan child;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    private final List<Argument> options;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitDedupe(this, context);
-  }
+    private final List<Field> fields;
+
+    @Override
+    public Dedupe attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

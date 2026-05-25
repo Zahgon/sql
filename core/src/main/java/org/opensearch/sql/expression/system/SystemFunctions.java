@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.system;
 
 import static org.opensearch.sql.data.type.ExprCoreType.STRING;
 import static org.opensearch.sql.lang.PPLLangSpec.PPL_SPEC;
-
 import java.util.Locale;
 import lombok.experimental.UtilityClass;
 import org.apache.commons.lang3.tuple.Pair;
@@ -27,42 +25,27 @@ import org.opensearch.sql.expression.function.FunctionSignature;
 
 @UtilityClass
 public class SystemFunctions {
-  /** Register TypeOf Operator. */
-  public static void register(BuiltinFunctionRepository repository) {
-    repository.register(typeof());
-  }
 
-  // Auxiliary function useful for debugging
-  private static FunctionResolver typeof() {
-    return new FunctionResolver() {
-      @Override
-      public Pair<FunctionSignature, FunctionBuilder> resolve(
-          FunctionSignature unresolvedSignature) {
-        return Pair.of(
-            unresolvedSignature,
-            (functionProperties, arguments) ->
-                new FunctionExpression(BuiltinFunctionName.TYPEOF.getName(), arguments) {
-                  @Override
-                  public ExprValue valueOf(Environment<Expression, ExprValue> valueEnv) {
-                    ExprType type = getArguments().get(0).type();
-                    return new ExprStringValue(
-                        (functionProperties.getQueryType() == QueryType.PPL
-                                ? PPL_SPEC.typeName(type)
-                                : type.legacyTypeName())
-                            .toUpperCase(Locale.ROOT));
-                  }
+    /**
+     * Register TypeOf Operator.
+     */
+    public static void register(BuiltinFunctionRepository repository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-                  @Override
-                  public ExprType type() {
-                    return STRING;
-                  }
-                });
-      }
+    // Auxiliary function useful for debugging
+    private static FunctionResolver typeof() {
+        return new FunctionResolver() {
 
-      @Override
-      public FunctionName getFunctionName() {
-        return BuiltinFunctionName.TYPEOF.getName();
-      }
-    };
-  }
+            @Override
+            public Pair<FunctionSignature, FunctionBuilder> resolve(FunctionSignature unresolvedSignature) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public FunctionName getFunctionName() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        };
+    }
 }

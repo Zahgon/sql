@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.flint.operation;
 
 import lombok.SneakyThrows;
@@ -15,42 +14,38 @@ import org.opensearch.sql.spark.flint.FlintIndexState;
 import org.opensearch.sql.spark.flint.FlintIndexStateModel;
 import org.opensearch.sql.spark.flint.FlintIndexStateModelService;
 
-/** Cancel refreshing job for refresh query when user clicks cancel button on UI. */
+/**
+ * Cancel refreshing job for refresh query when user clicks cancel button on UI.
+ */
 public class FlintIndexOpCancel extends FlintIndexOp {
-  private static final Logger LOG = LogManager.getLogger();
 
-  public FlintIndexOpCancel(
-      FlintIndexStateModelService flintIndexStateModelService,
-      String datasourceName,
-      EMRServerlessClientFactory emrServerlessClientFactory) {
-    super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
-  }
+    private static final Logger LOG = LogManager.getLogger();
 
-  // Only in refreshing state, the job is cancellable in case of REFRESH query.
-  public boolean validate(FlintIndexState state) {
-    return state == FlintIndexState.REFRESHING;
-  }
+    public FlintIndexOpCancel(FlintIndexStateModelService flintIndexStateModelService, String datasourceName, EMRServerlessClientFactory emrServerlessClientFactory) {
+        super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
+    }
 
-  @Override
-  FlintIndexState transitioningState() {
-    return FlintIndexState.CANCELLING;
-  }
+    // Only in refreshing state, the job is cancellable in case of REFRESH query.
+    public boolean validate(FlintIndexState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** cancel EMR-S job, wait cancelled state upto 15s. */
-  @SneakyThrows
-  @Override
-  void runOp(
-      FlintIndexMetadata flintIndexMetadata,
-      FlintIndexStateModel flintIndexStateModel,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    LOG.debug(
-        "Performing drop index operation for index: {}",
-        flintIndexMetadata.getOpensearchIndexName());
-    cancelStreamingJob(flintIndexStateModel);
-  }
+    @Override
+    FlintIndexState transitioningState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  FlintIndexState stableState() {
-    return FlintIndexState.ACTIVE;
-  }
+    /**
+     * cancel EMR-S job, wait cancelled state upto 15s.
+     */
+    @SneakyThrows
+    @Override
+    void runOp(FlintIndexMetadata flintIndexMetadata, FlintIndexStateModel flintIndexStateModel, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    FlintIndexState stableState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

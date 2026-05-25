@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan;
 
 import static org.opensearch.sql.opensearch.executor.OpenSearchQueryManager.SQL_BACKGROUND_THREAD_POOL_NAME;
-
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.concurrent.CompletableFuture;
@@ -63,147 +61,109 @@ import org.opensearch.sql.opensearch.response.OpenSearchResponse;
  * cleanup.
  */
 public class BackgroundSearchScanner {
-  private final OpenSearchClient client;
-  @Nullable private final Executor backgroundExecutor;
-  private CompletableFuture<OpenSearchResponse> nextBatchFuture = null;
-  private boolean stopIteration = false;
-  private final int maxResultWindow;
-  private final int queryBucketSize;
 
-  public BackgroundSearchScanner(
-      OpenSearchClient client, int maxResultWindow, int queryBucketSize) {
-    this.client = client;
-    this.maxResultWindow = maxResultWindow;
-    this.queryBucketSize = queryBucketSize;
-    // We can only actually do the background operation if we have the ability to access the thread
-    // pool. Otherwise, fallback to synchronous fetch.
-    if (client.getNodeClient().isPresent()) {
-      this.backgroundExecutor =
-          client.getNodeClient().get().threadPool().executor(SQL_BACKGROUND_THREAD_POOL_NAME);
-    } else {
-      this.backgroundExecutor = null;
-    }
-  }
+    private final OpenSearchClient client;
 
-  private boolean isAsync() {
-    return backgroundExecutor != null;
-  }
+    @Nullable
+    private final Executor backgroundExecutor;
 
-  /**
-   * @return Whether the search scanner has fetched all batches
-   */
-  public boolean isScanDone() {
-    return stopIteration;
-  }
+    private CompletableFuture<OpenSearchResponse> nextBatchFuture = null;
 
-  /**
-   * Initiates the scanning process. If async operations are available, this will trigger the first
-   * background fetch.
-   *
-   * @param request The OpenSearch request to execute
-   */
-  public void startScanning(OpenSearchRequest request) {
-    if (isAsync()) {
-      ProfileContext ctx = QueryProfiling.current();
-      nextBatchFuture =
-          CompletableFuture.supplyAsync(
-              () -> QueryProfiling.withCurrentContext(ctx, () -> client.search(request)),
-              backgroundExecutor);
-    }
-  }
+    private boolean stopIteration = false;
 
-  private OpenSearchResponse getCurrentResponse(OpenSearchRequest request) {
-    if (isAsync()) {
-      try {
-        return nextBatchFuture.get();
-      } catch (OpenSearchSecurityException e) {
-        throw e;
-      } catch (InterruptedException | ExecutionException e) {
-        if (e.getCause() instanceof OpenSearchSecurityException) {
-          throw (OpenSearchSecurityException) e.getCause();
+    private final int maxResultWindow;
+
+    private final int queryBucketSize;
+
+    public BackgroundSearchScanner(OpenSearchClient client, int maxResultWindow, int queryBucketSize) {
+        this.client = client;
+        this.maxResultWindow = maxResultWindow;
+        this.queryBucketSize = queryBucketSize;
+        // We can only actually do the background operation if we have the ability to access the thread
+        // pool. Otherwise, fallback to synchronous fetch.
+        if (client.getNodeClient().isPresent()) {
+            this.backgroundExecutor = client.getNodeClient().get().threadPool().executor(SQL_BACKGROUND_THREAD_POOL_NAME);
+        } else {
+            this.backgroundExecutor = null;
         }
-        if (e.getCause() instanceof OpenSearchException) {
-          if (((OpenSearchException) e.getCause()).getRootCause()
-              instanceof ArrayIndexOutOfBoundsException) {
-            // It could cause by searching CompositeAggregator with the last afterKey
-            // which is not exist in the index.
-            // In this case, we can safely ignore this exception.
-            return OpenSearchResponse.EMPTY;
-          }
+    }
+
+    private boolean isAsync() {
+        return backgroundExecutor != null;
+    }
+
+    /**
+     * @return Whether the search scanner has fetched all batches
+     */
+    public boolean isScanDone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Initiates the scanning process. If async operations are available, this will trigger the first
+     * background fetch.
+     *
+     * @param request The OpenSearch request to execute
+     */
+    public void startScanning(OpenSearchRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private OpenSearchResponse getCurrentResponse(OpenSearchRequest request) {
+        if (isAsync()) {
+            try {
+                return nextBatchFuture.get();
+            } catch (OpenSearchSecurityException e) {
+                throw e;
+            } catch (InterruptedException | ExecutionException e) {
+                if (e.getCause() instanceof OpenSearchSecurityException) {
+                    throw (OpenSearchSecurityException) e.getCause();
+                }
+                if (e.getCause() instanceof OpenSearchException) {
+                    if (((OpenSearchException) e.getCause()).getRootCause() instanceof ArrayIndexOutOfBoundsException) {
+                        // It could cause by searching CompositeAggregator with the last afterKey
+                        // which is not exist in the index.
+                        // In this case, we can safely ignore this exception.
+                        return OpenSearchResponse.EMPTY;
+                    }
+                }
+                throw new NonFallbackCalciteException("Failed to fetch data from the index: the background task failed or interrupted.\n" + "  Inner error: " + e.getMessage(), e);
+            }
+        } else {
+            return client.search(request);
         }
-        throw new NonFallbackCalciteException(
-            "Failed to fetch data from the index: the background task failed or interrupted.\n"
-                + "  Inner error: "
-                + e.getMessage(),
-            e);
-      }
-    } else {
-      return client.search(request);
-    }
-  }
-
-  /**
-   * Fetches the next batch of results. If async is enabled and more batches are expected, this will
-   * also trigger the next background fetch.
-   *
-   * @param request The OpenSearch request to execute
-   * @return SearchBatchResult containing the current batch's iterator and completion status
-   * @throws NonFallbackCalciteException if the background fetch fails or is interrupted
-   */
-  public SearchBatchResult fetchNextBatch(OpenSearchRequest request) {
-    OpenSearchResponse response = getCurrentResponse(request);
-
-    // Determine if we need future batches
-    if (response.isCountResponse()) {
-      stopIteration = true;
-    } else if (response.isCompositeAggregationResponse()) {
-      // For composite aggregations, if we get fewer buckets than requested, we're done
-      stopIteration = response.getCompositeBucketSize() < queryBucketSize;
-    } else if (response.isAggregationResponse()) {
-      stopIteration = true;
-    } else {
-      // For regular search results, if we get fewer hits than maxResultWindow, we're done
-      stopIteration = response.getHitsSize() < maxResultWindow;
     }
 
-    Iterator<ExprValue> iterator;
-    if (!response.isEmpty()) {
-      iterator = response.iterator();
-
-      // Pre-fetch next batch if needed
-      if (!stopIteration && isAsync()) {
-        nextBatchFuture =
-            CompletableFuture.supplyAsync(() -> client.search(request), backgroundExecutor);
-      }
-    } else {
-      iterator = Collections.emptyIterator();
-      stopIteration = true;
+    /**
+     * Fetches the next batch of results. If async is enabled and more batches are expected, this will
+     * also trigger the next background fetch.
+     *
+     * @param request The OpenSearch request to execute
+     * @return SearchBatchResult containing the current batch's iterator and completion status
+     * @throws NonFallbackCalciteException if the background fetch fails or is interrupted
+     */
+    public SearchBatchResult fetchNextBatch(OpenSearchRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new SearchBatchResult(iterator, stopIteration);
-  }
-
-  /**
-   * Resets the scanner to its initial state, allowing a new scan to begin. This clears all
-   * completion flags and initiates a new background fetch if async is enabled.
-   *
-   * @param request The OpenSearch request to execute
-   */
-  public void reset(OpenSearchRequest request) {
-    stopIteration = false;
-    startScanning(request);
-  }
-
-  /**
-   * Releases resources associated with this scanner. Cancels any pending background fetches and
-   * marks the scan as complete. The scanner cannot be reused after closing without calling reset().
-   */
-  public void close() {
-    stopIteration = true;
-    if (nextBatchFuture != null) {
-      nextBatchFuture.cancel(true);
+    /**
+     * Resets the scanner to its initial state, allowing a new scan to begin. This clears all
+     * completion flags and initiates a new background fetch if async is enabled.
+     *
+     * @param request The OpenSearch request to execute
+     */
+    public void reset(OpenSearchRequest request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public record SearchBatchResult(Iterator<ExprValue> iterator, boolean stopIteration) {}
+    /**
+     * Releases resources associated with this scanner. Cancels any pending background fetches and
+     * marks the scan as complete. The scanner cannot be reused after closing without calling reset().
+     */
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public record SearchBatchResult(Iterator<ExprValue> iterator, boolean stopIteration) {
+    }
 }

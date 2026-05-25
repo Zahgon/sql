@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.time.LocalDateTime;
@@ -31,76 +30,48 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class MkTimeConvertFunction extends ImplementorUDF {
 
-  public static final MkTimeConvertFunction INSTANCE = new MkTimeConvertFunction();
+    public static final MkTimeConvertFunction INSTANCE = new MkTimeConvertFunction();
 
-  private static final String DEFAULT_FORMAT = "%m/%d/%Y %H:%M:%S";
+    private static final String DEFAULT_FORMAT = "%m/%d/%Y %H:%M:%S";
 
-  public MkTimeConvertFunction() {
-    super(new MkTimeImplementor(), NullPolicy.ANY);
-  }
+    public MkTimeConvertFunction() {
+        super(new MkTimeImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.explicit(
-        factory ->
-            factory.createTypeWithNullability(factory.createSqlType(SqlTypeName.DOUBLE), true));
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.ANY_OPTIONAL_STRING;
-  }
-
-  public static class MkTimeImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      if (translatedOperands.isEmpty()) {
-        return Expressions.constant(null, Double.class);
-      }
-      Expression fieldValue = Expressions.box(translatedOperands.get(0));
-      if (translatedOperands.size() == 1) {
-        return Expressions.call(MkTimeConvertFunction.class, "convert", fieldValue);
-      }
-      Expression timeFormat = Expressions.box(translatedOperands.get(1));
-      return Expressions.call(
-          MkTimeConvertFunction.class, "convertWithFormat", fieldValue, timeFormat);
-    }
-  }
-
-  public static Object convert(Object value) {
-    return convertWithFormat(value, null);
-  }
-
-  public static Object convertWithFormat(Object value, Object timeFormatObj) {
-    Double numeric = CTimeConvertFunction.toEpochSeconds(value);
-    if (numeric != null) {
-      return numeric;
-    }
-    if (value == null) {
-      return null;
-    }
-    String str = value instanceof String ? ((String) value).trim() : value.toString().trim();
-    if (str.isEmpty()) {
-      return null;
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String strftimeFormat =
-        (timeFormatObj != null) ? timeFormatObj.toString().trim() : DEFAULT_FORMAT;
-    if (strftimeFormat.isEmpty()) {
-      return null;
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return parseWithFormat(str, strftimeFormat);
-  }
 
-  private static Object parseWithFormat(String dateStr, String strftimeFormat) {
-    try {
-      String javaPattern = StrftimeFormatterUtil.toJavaPattern(strftimeFormat);
-      DateTimeFormatter formatter = DateTimeFormatter.ofPattern(javaPattern, Locale.ROOT);
-      LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
-      return (double) dateTime.toEpochSecond(ZoneOffset.UTC);
-    } catch (DateTimeParseException | IllegalArgumentException e) {
-      return null;
+    public static class MkTimeImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    public static Object convert(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Object convertWithFormat(Object value, Object timeFormatObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static Object parseWithFormat(String dateStr, String strftimeFormat) {
+        try {
+            String javaPattern = StrftimeFormatterUtil.toJavaPattern(strftimeFormat);
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(javaPattern, Locale.ROOT);
+            LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
+            return (double) dateTime.toEpochSecond(ZoneOffset.UTC);
+        } catch (DateTimeParseException | IllegalArgumentException e) {
+            return null;
+        }
+    }
 }

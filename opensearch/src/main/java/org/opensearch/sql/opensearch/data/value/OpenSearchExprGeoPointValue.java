@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.data.value;
 
 import java.util.Objects;
@@ -21,51 +20,47 @@ import org.opensearch.sql.opensearch.data.utils.GeometryUtils;
  */
 public class OpenSearchExprGeoPointValue extends AbstractExprValue {
 
-  private final GeoPoint geoPoint;
+    private final GeoPoint geoPoint;
 
-  public OpenSearchExprGeoPointValue(Double lat, Double lon) {
-    this.geoPoint = new GeoPoint(lat, lon);
-  }
+    public OpenSearchExprGeoPointValue(Double lat, Double lon) {
+        this.geoPoint = new GeoPoint(lat, lon);
+    }
 
-  @Override
-  public Object value() {
-    return geoPoint;
-  }
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Point valueForCalcite() {
-    // Usually put longitude on x, latitude on y for a Geometry point.
-    return GeometryUtils.defaultFactory.createPoint(
-        new Coordinate(this.geoPoint.lon, this.geoPoint.lat));
-  }
+    @Override
+    public Point valueForCalcite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprType type() {
-    return OpenSearchGeoPointType.of();
-  }
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int compare(ExprValue other) {
-    return geoPoint
-        .toString()
-        .compareTo((((OpenSearchExprGeoPointValue) other).geoPoint).toString());
-  }
+    @Override
+    public int compare(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equal(ExprValue other) {
-    return geoPoint.equals(((OpenSearchExprGeoPointValue) other).geoPoint);
-  }
+    @Override
+    public boolean equal(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(geoPoint);
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Data
-  public static class GeoPoint {
+    @Data
+    public static class GeoPoint {
 
-    private final Double lat;
+        private final Double lat;
 
-    private final Double lon;
-  }
+        private final Double lon;
+    }
 }

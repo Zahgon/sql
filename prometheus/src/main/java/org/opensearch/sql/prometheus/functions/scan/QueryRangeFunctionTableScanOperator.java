@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.prometheus.functions.scan;
 
 import java.io.IOException;
@@ -21,64 +20,47 @@ import org.opensearch.sql.prometheus.functions.response.QueryRangeFunctionRespon
 import org.opensearch.sql.prometheus.request.PrometheusQueryRequest;
 import org.opensearch.sql.storage.TableScanOperator;
 
-/** This a table scan operator to handle Query Range table function. */
+/**
+ * This a table scan operator to handle Query Range table function.
+ */
 @RequiredArgsConstructor
 public class QueryRangeFunctionTableScanOperator extends TableScanOperator {
 
-  private final PrometheusClient prometheusClient;
+    private final PrometheusClient prometheusClient;
 
-  private final PrometheusQueryRequest request;
-  private PrometheusFunctionResponseHandle prometheusResponseHandle;
+    private final PrometheusQueryRequest request;
 
-  private static final Logger LOG = LogManager.getLogger();
+    private PrometheusFunctionResponseHandle prometheusResponseHandle;
 
-  @Override
-  public void open() {
-    super.open();
-    try {
-      JSONObject responseObject =
-          prometheusClient.queryRange(
-              request.getPromQl(),
-              request.getStartTime(),
-              request.getEndTime(),
-              request.getStep());
-      this.prometheusResponseHandle = new QueryRangeFunctionResponseHandle(responseObject);
-    } catch (IOException e) {
-      LOG.error(e.getMessage());
-      throw new RuntimeException(
-          String.format(
-              "Error fetching data from prometheus server: %s", e.getMessage()));
+    private static final Logger LOG = LogManager.getLogger();
+
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void close() {
-    super.close();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean hasNext() {
-    return this.prometheusResponseHandle.hasNext();
-  }
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    return this.prometheusResponseHandle.next();
-  }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String explain() {
-    return String.format(
-        Locale.ROOT,
-        "query_range(%s, %s, %s, %s)",
-        request.getPromQl(),
-        request.getStartTime(),
-        request.getEndTime(),
-        request.getStep());
-  }
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExecutionEngine.Schema schema() {
-    return this.prometheusResponseHandle.schema();
-  }
+    @Override
+    public ExecutionEngine.Schema schema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

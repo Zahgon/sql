@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.data.model.ExprValueUtils.fromObjectValue;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -61,69 +59,46 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class DatePartFunction extends ImplementorUDF {
-  public DatePartFunction(TimeUnit timeUnit) {
-    super(new DatePartImplementor(timeUnit), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.INTEGER_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_OR_STRING;
-  }
-
-  @RequiredArgsConstructor
-  public static class DatePartImplementor implements NotNullImplementor {
-    static final Set<String> TIME_UNITS = Set.of("MICROSECOND", "SECOND", "MINUTE", "HOUR");
-    private final TimeUnit timeUnit;
+    public DatePartFunction(TimeUnit timeUnit) {
+        super(new DatePartImplementor(timeUnit), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> operands) {
-
-      Expression unit = Expressions.constant(timeUnit.name());
-      List<Expression> exprOperands = UserDefinedFunctionUtils.convertToExprValues(operands, call);
-      List<Expression> exprOperandsWithProperties =
-          UserDefinedFunctionUtils.prependFunctionProperties(exprOperands, translator);
-      return Expressions.call(
-          DatePartImplementor.class,
-          "datePart",
-          exprOperandsWithProperties.get(0),
-          exprOperandsWithProperties.get(1),
-          Expressions.convert_(unit, String.class));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int datePart(FunctionProperties properties, ExprValue datetime, String part) {
-
-      // This throws errors when date_part expects a date but gets a time, or vice versa.
-      if (ExprCoreType.STRING.isCompatible(datetime.type())) {
-        ensureDatetimeParsable(part, datetime.stringValue());
-      }
-
-      ExprTimestampValue candidate =
-          DateTimeConversionUtils.forceConvertToTimestampValue(datetime, properties);
-
-      if (datetime.type() == ExprCoreType.TIME) {
-        return DateTimeFunctions.exprExtractForTime(
-                properties, new ExprStringValue(part), candidate)
-            .integerValue();
-      }
-      return DateTimeFunctions.formatExtractFunction(new ExprStringValue(part), candidate)
-          .integerValue();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static void ensureDatetimeParsable(String part, String datetime) {
-      part = part.toUpperCase(Locale.ROOT);
-      if (TIME_UNITS.contains(part)) {
-        // Ensure the input is parsable as a time value
-        fromObjectValue(datetime, ExprCoreType.TIME);
-      } else {
-        // Ensure the input is parsable as a date value
-        fromObjectValue(datetime, ExprCoreType.DATE);
-      }
+    @RequiredArgsConstructor
+    public static class DatePartImplementor implements NotNullImplementor {
+
+        static final Set<String> TIME_UNITS = Set.of("MICROSECOND", "SECOND", "MINUTE", "HOUR");
+
+        private final TimeUnit timeUnit;
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> operands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static int datePart(FunctionProperties properties, ExprValue datetime, String part) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static void ensureDatetimeParsable(String part, String datetime) {
+            part = part.toUpperCase(Locale.ROOT);
+            if (TIME_UNITS.contains(part)) {
+                // Ensure the input is parsable as a time value
+                fromObjectValue(datetime, ExprCoreType.TIME);
+            } else {
+                // Ensure the input is parsable as a date value
+                fromObjectValue(datetime, ExprCoreType.DATE);
+            }
+        }
     }
-  }
 }

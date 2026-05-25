@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.math.BigDecimal;
@@ -35,84 +34,60 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * HH:MM:SS. if not format parameter provided, then consider value as boolean
  */
 public class ToStringFunction extends ImplementorUDF {
-  public ToStringFunction() {
-    super(
-        new org.opensearch.sql.expression.function.udf.ToStringFunction.ToStringImplementor(),
-        NullPolicy.ANY);
-  }
 
-  public static final String DURATION_FORMAT = "duration";
-  public static final String DURATION_MILLIS_FORMAT = "duration_millis";
-  public static final String HEX_FORMAT = "hex";
-  public static final String COMMAS_FORMAT = "commas";
-  public static final String BINARY_FORMAT = "binary";
-  public static final SqlFunctions.DateFormatFunction dateTimeFormatter =
-      new SqlFunctions.DateFormatFunction();
-  public static final String FORMAT_24_HOUR = "%H:%M:%S";
+    public ToStringFunction() {
+        super(new org.opensearch.sql.expression.function.udf.ToStringFunction.ToStringImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.STRING_FORCE_NULLABLE;
-  }
+    public static final String DURATION_FORMAT = "duration";
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.NUMERIC_STRING_OR_STRING_STRING;
-  }
+    public static final String DURATION_MILLIS_FORMAT = "duration_millis";
 
-  public static class ToStringImplementor implements NotNullImplementor {
+    public static final String HEX_FORMAT = "hex";
+
+    public static final String COMMAS_FORMAT = "commas";
+
+    public static final String BINARY_FORMAT = "binary";
+
+    public static final SqlFunctions.DateFormatFunction dateTimeFormatter = new SqlFunctions.DateFormatFunction();
+
+    public static final String FORMAT_24_HOUR = "%H:%M:%S";
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression fieldValue = translatedOperands.get(0);
-      Expression format = translatedOperands.get(1);
-      return Expressions.call(ToStringFunction.class, "toString", fieldValue, format);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Strict
-  public static String toString(BigDecimal num, String format) {
-    if (format.equals(DURATION_FORMAT)) {
-
-      return dateTimeFormatter.formatTime(FORMAT_24_HOUR, num.toBigInteger().intValue() * 1000);
-
-    } else if (format.equals(DURATION_MILLIS_FORMAT)) {
-
-      return dateTimeFormatter.formatTime(FORMAT_24_HOUR, num.toBigInteger().intValue());
-
-    } else if (format.equals(HEX_FORMAT)) {
-      return num.toBigInteger().toString(16);
-    } else if (format.equals(COMMAS_FORMAT)) {
-      NumberFormat nf = NumberFormat.getNumberInstance(Locale.getDefault());
-      nf.setMinimumFractionDigits(0);
-      nf.setMaximumFractionDigits(2);
-      return nf.format(num);
-
-    } else if (format.equals(BINARY_FORMAT)) {
-      BigInteger integerPart = num.toBigInteger(); // 42
-      return integerPart.toString(2);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return num.toString();
-  }
 
-  @Strict
-  public static String toString(double num, String format) {
-    return toString(BigDecimal.valueOf(num), format);
-  }
+    public static class ToStringImplementor implements NotNullImplementor {
 
-  @Strict
-  public static String toString(int num, String format) {
-    return toString(BigDecimal.valueOf(num), format);
-  }
-
-  @Strict
-  public static String toString(String str, String format) {
-    try {
-      BigDecimal bd = new BigDecimal(str);
-      return toString(bd, format);
-    } catch (Exception e) {
-      return null;
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    @Strict
+    public static String toString(BigDecimal num, String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Strict
+    public static String toString(double num, String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Strict
+    public static String toString(int num, String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Strict
+    public static String toString(String str, String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

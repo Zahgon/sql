@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.utils;
 
 import java.util.regex.Pattern;
@@ -13,101 +12,92 @@ import org.opensearch.sql.data.model.ExprValue;
 
 @UtilityClass
 public class OperatorUtils {
-  /**
-   * Wildcard pattern matcher util.<br>
-   * Percent (%) character for wildcard,<br>
-   * Underscore (_) character for a single character match.
-   *
-   * @param pattern string pattern to match.
-   * @return if text matches pattern returns true; else return false.
-   */
-  public static ExprBooleanValue matches2(ExprValue text, ExprValue pattern) {
-    return ExprBooleanValue.of(
-        Pattern.compile(patternToRegex(pattern.stringValue()), Pattern.CASE_INSENSITIVE)
-            .matcher(text.stringValue())
-            .matches());
-  }
 
-  /**
-   * Wildcard pattern matcher util.<br>
-   * Percent (%) character for wildcard,<br>
-   * Underscore (_) character for a single character match.
-   *
-   * @param pattern string pattern to match.
-   * @param caseSensitive indicate the case sensitivity of the pattern.
-   * @return if text matches pattern returns true; else return false.
-   */
-  public static ExprBooleanValue matches3(
-      ExprValue text, ExprValue pattern, ExprValue caseSensitive) {
-    Pattern p =
-        caseSensitive.booleanValue()
-            ? Pattern.compile(patternToRegex(pattern.stringValue()))
-            : Pattern.compile(patternToRegex(pattern.stringValue()), Pattern.CASE_INSENSITIVE);
-    return ExprBooleanValue.of(p.matcher(text.stringValue()).matches());
-  }
-
-  /**
-   * Checks if text matches regular expression pattern.
-   *
-   * @param pattern string pattern to match.
-   * @return if text matches pattern returns true; else return false.
-   */
-  public static ExprIntegerValue matchesRegexp(ExprValue text, ExprValue pattern) {
-    return new ExprIntegerValue(
-        Pattern.compile(pattern.stringValue()).matcher(text.stringValue()).matches() ? 1 : 0);
-  }
-
-  private static final char DEFAULT_ESCAPE = '\\';
-
-  private static String patternToRegex(String patternString) {
-    StringBuilder regex = new StringBuilder(patternString.length() * 2);
-    regex.append('^');
-    boolean escaped = false;
-    for (char currentChar : patternString.toCharArray()) {
-      if (!escaped && currentChar == DEFAULT_ESCAPE) {
-        escaped = true;
-      } else {
-        switch (currentChar) {
-          case '%':
-            if (escaped) {
-              regex.append("%");
-            } else {
-              regex.append(".*");
-            }
-            escaped = false;
-            break;
-          case '_':
-            if (escaped) {
-              regex.append("_");
-            } else {
-              regex.append('.');
-            }
-            escaped = false;
-            break;
-          default:
-            switch (currentChar) {
-              case '\\':
-              case '^':
-              case '$':
-              case '.':
-              case '*':
-              case '[':
-              case ']':
-              case '(':
-              case ')':
-              case '|':
-              case '+':
-                regex.append('\\');
-                break;
-              default:
-            }
-
-            regex.append(currentChar);
-            escaped = false;
-        }
-      }
+    /**
+     * Wildcard pattern matcher util.<br>
+     * Percent (%) character for wildcard,<br>
+     * Underscore (_) character for a single character match.
+     *
+     * @param pattern string pattern to match.
+     * @return if text matches pattern returns true; else return false.
+     */
+    public static ExprBooleanValue matches2(ExprValue text, ExprValue pattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    regex.append('$');
-    return regex.toString();
-  }
+
+    /**
+     * Wildcard pattern matcher util.<br>
+     * Percent (%) character for wildcard,<br>
+     * Underscore (_) character for a single character match.
+     *
+     * @param pattern string pattern to match.
+     * @param caseSensitive indicate the case sensitivity of the pattern.
+     * @return if text matches pattern returns true; else return false.
+     */
+    public static ExprBooleanValue matches3(ExprValue text, ExprValue pattern, ExprValue caseSensitive) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Checks if text matches regular expression pattern.
+     *
+     * @param pattern string pattern to match.
+     * @return if text matches pattern returns true; else return false.
+     */
+    public static ExprIntegerValue matchesRegexp(ExprValue text, ExprValue pattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static final char DEFAULT_ESCAPE = '\\';
+
+    private static String patternToRegex(String patternString) {
+        StringBuilder regex = new StringBuilder(patternString.length() * 2);
+        regex.append('^');
+        boolean escaped = false;
+        for (char currentChar : patternString.toCharArray()) {
+            if (!escaped && currentChar == DEFAULT_ESCAPE) {
+                escaped = true;
+            } else {
+                switch(currentChar) {
+                    case '%':
+                        if (escaped) {
+                            regex.append("%");
+                        } else {
+                            regex.append(".*");
+                        }
+                        escaped = false;
+                        break;
+                    case '_':
+                        if (escaped) {
+                            regex.append("_");
+                        } else {
+                            regex.append('.');
+                        }
+                        escaped = false;
+                        break;
+                    default:
+                        switch(currentChar) {
+                            case '\\':
+                            case '^':
+                            case '$':
+                            case '.':
+                            case '*':
+                            case '[':
+                            case ']':
+                            case '(':
+                            case ')':
+                            case '|':
+                            case '+':
+                                regex.append('\\');
+                                break;
+                            default:
+                        }
+                        regex.append(currentChar);
+                        escaped = false;
+                }
+            }
+        }
+        regex.append('$');
+        return regex.toString();
+    }
 }

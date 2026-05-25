@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.expression.model;
 
 import java.util.Map;
@@ -13,22 +12,21 @@ import lombok.RequiredArgsConstructor;
 @EqualsAndHashCode
 @RequiredArgsConstructor
 public class ExprTupleValue implements ExprValue {
-  private final Map<String, ExprValue> valueMap;
 
-  @Override
-  public Object value() {
-    return valueMap;
-  }
+    private final Map<String, ExprValue> valueMap;
 
-  @Override
-  public ExprValueKind kind() {
-    return ExprValueKind.TUPLE_VALUE;
-  }
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return valueMap.entrySet().stream()
-        .map(entry -> String.format("%s:%s", entry.getKey(), entry.getValue()))
-        .collect(Collectors.joining(",", "{", "}"));
-  }
+    @Override
+    public ExprValueKind kind() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

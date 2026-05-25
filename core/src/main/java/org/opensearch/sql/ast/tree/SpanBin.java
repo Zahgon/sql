@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import javax.annotation.Nullable;
@@ -21,22 +20,22 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @EqualsAndHashCode(callSuper = true)
 public class SpanBin extends Bin {
 
-  private final UnresolvedExpression span;
+    private final UnresolvedExpression span;
 
-  @Nullable private final UnresolvedExpression aligntime; // Only valid for time-based fields
+    // Only valid for time-based fields
+    @Nullable
+    private final UnresolvedExpression aligntime;
 
-  @Builder
-  public SpanBin(
-      UnresolvedExpression field,
-      @Nullable String alias,
-      UnresolvedExpression span,
-      @Nullable UnresolvedExpression aligntime) {
-    super(field, alias);
-    this.span = span;
-    this.aligntime = aligntime;
-    validate();
-  }
+    @Builder
+    public SpanBin(UnresolvedExpression field, @Nullable String alias, UnresolvedExpression span, @Nullable UnresolvedExpression aligntime) {
+        super(field, alias);
+        this.span = span;
+        this.aligntime = aligntime;
+        validate();
+    }
 
-  @Override
-  public void validate() {}
+    @Override
+    public void validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

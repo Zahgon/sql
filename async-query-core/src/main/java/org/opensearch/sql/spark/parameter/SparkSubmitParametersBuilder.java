@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.parameter;
 
 import static org.opensearch.sql.spark.data.constants.SparkConstants.AWS_SNAPSHOT_REPOSITORY;
@@ -40,7 +39,6 @@ import static org.opensearch.sql.spark.data.constants.SparkConstants.SPARK_JAR_R
 import static org.opensearch.sql.spark.data.constants.SparkConstants.SPARK_LAUNCHER_PACKAGE;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.SPARK_SQL_EXTENSIONS_KEY;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.SPARK_STANDALONE_PACKAGE;
-
 import lombok.Getter;
 import org.apache.commons.text.StringEscapeUtils;
 import org.opensearch.sql.datasource.model.DataSourceMetadata;
@@ -50,118 +48,89 @@ import org.opensearch.sql.spark.dispatcher.model.DispatchQueryRequest;
 import org.opensearch.sql.spark.execution.statestore.OpenSearchStateStoreUtil;
 
 public class SparkSubmitParametersBuilder {
-  private final SparkParameterComposerCollection sparkParameterComposerCollection;
-  @Getter private final SparkSubmitParameters sparkSubmitParameters;
 
-  public SparkSubmitParametersBuilder(
-      SparkParameterComposerCollection sparkParameterComposerCollection) {
-    this.sparkParameterComposerCollection = sparkParameterComposerCollection;
-    sparkSubmitParameters = new SparkSubmitParameters();
-    setDefaultConfigs();
-  }
+    private final SparkParameterComposerCollection sparkParameterComposerCollection;
 
-  private void setDefaultConfigs() {
-    setConfigItem(S3_AWS_CREDENTIALS_PROVIDER_KEY, DEFAULT_S3_AWS_CREDENTIALS_PROVIDER_VALUE);
-    setConfigItem(
-        HADOOP_CATALOG_CREDENTIALS_PROVIDER_FACTORY_KEY,
-        DEFAULT_GLUE_CATALOG_CREDENTIALS_PROVIDER_FACTORY_KEY);
-    setConfigItem(
-        SPARK_JAR_PACKAGES_KEY,
-        SPARK_STANDALONE_PACKAGE + "," + SPARK_LAUNCHER_PACKAGE + "," + PPL_STANDALONE_PACKAGE);
-    setConfigItem(SPARK_JAR_REPOSITORIES_KEY, AWS_SNAPSHOT_REPOSITORY);
-    setConfigItem(SPARK_DRIVER_ENV_JAVA_HOME_KEY, JAVA_HOME_LOCATION);
-    setConfigItem(SPARK_EXECUTOR_ENV_JAVA_HOME_KEY, JAVA_HOME_LOCATION);
-    setConfigItem(SPARK_DRIVER_ENV_FLINT_CLUSTER_NAME_KEY, FLINT_DEFAULT_CLUSTER_NAME);
-    setConfigItem(SPARK_EXECUTOR_ENV_FLINT_CLUSTER_NAME_KEY, FLINT_DEFAULT_CLUSTER_NAME);
-    setConfigItem(FLINT_INDEX_STORE_HOST_KEY, FLINT_DEFAULT_HOST);
-    setConfigItem(FLINT_INDEX_STORE_PORT_KEY, FLINT_DEFAULT_PORT);
-    setConfigItem(FLINT_INDEX_STORE_SCHEME_KEY, FLINT_DEFAULT_SCHEME);
-    setConfigItem(FLINT_INDEX_STORE_AUTH_KEY, FLINT_DEFAULT_AUTH);
-    setConfigItem(FLINT_CREDENTIALS_PROVIDER_KEY, EMR_ASSUME_ROLE_CREDENTIALS_PROVIDER);
-    setConfigItem(SPARK_SQL_EXTENSIONS_KEY, FLINT_SQL_EXTENSION + "," + FLINT_PPL_EXTENSION);
-    setConfigItem(HIVE_METASTORE_CLASS_KEY, GLUE_HIVE_CATALOG_FACTORY_CLASS);
-  }
+    @Getter
+    private final SparkSubmitParameters sparkSubmitParameters;
 
-  private void setConfigItem(String key, String value) {
-    sparkSubmitParameters.setConfigItem(key, value);
-  }
-
-  public SparkSubmitParametersBuilder className(String className) {
-    sparkSubmitParameters.setClassName(className);
-    return this;
-  }
-
-  /** clusterName will be used for logging and metrics in Spark */
-  public SparkSubmitParametersBuilder clusterName(String clusterName) {
-    setConfigItem(SPARK_DRIVER_ENV_FLINT_CLUSTER_NAME_KEY, clusterName);
-    setConfigItem(SPARK_EXECUTOR_ENV_FLINT_CLUSTER_NAME_KEY, clusterName);
-    return this;
-  }
-
-  /**
-   * For query in spark submit parameters to be parsed correctly, escape the characters in the
-   * query, then wrap the query with double quotes.
-   */
-  public SparkSubmitParametersBuilder query(String query) {
-    String escapedQuery = StringEscapeUtils.escapeJava(query);
-    String wrappedQuery = "\"" + escapedQuery + "\"";
-    setConfigItem(FLINT_JOB_QUERY, wrappedQuery);
-    return this;
-  }
-
-  public SparkSubmitParametersBuilder queryId(String queryId) {
-    setConfigItem(FLINT_JOB_QUERY_ID, queryId);
-    return this;
-  }
-
-  public SparkSubmitParametersBuilder dataSource(
-      DataSourceMetadata metadata,
-      DispatchQueryRequest dispatchQueryRequest,
-      AsyncQueryRequestContext context) {
-    if (sparkParameterComposerCollection.isComposerRegistered(metadata.getConnector())) {
-      sparkParameterComposerCollection.composeByDataSource(
-          metadata, sparkSubmitParameters, dispatchQueryRequest, context);
-      return this;
-    } else {
-      throw new UnsupportedOperationException(
-          String.format(
-              "UnSupported datasource type for async queries:: %s", metadata.getConnector()));
+    public SparkSubmitParametersBuilder(SparkParameterComposerCollection sparkParameterComposerCollection) {
+        this.sparkParameterComposerCollection = sparkParameterComposerCollection;
+        sparkSubmitParameters = new SparkSubmitParameters();
+        setDefaultConfigs();
     }
-  }
 
-  public SparkSubmitParametersBuilder structuredStreaming(Boolean isStructuredStreaming) {
-    if (isStructuredStreaming) {
-      setConfigItem("spark.flint.job.type", "streaming");
+    private void setDefaultConfigs() {
+        setConfigItem(S3_AWS_CREDENTIALS_PROVIDER_KEY, DEFAULT_S3_AWS_CREDENTIALS_PROVIDER_VALUE);
+        setConfigItem(HADOOP_CATALOG_CREDENTIALS_PROVIDER_FACTORY_KEY, DEFAULT_GLUE_CATALOG_CREDENTIALS_PROVIDER_FACTORY_KEY);
+        setConfigItem(SPARK_JAR_PACKAGES_KEY, SPARK_STANDALONE_PACKAGE + "," + SPARK_LAUNCHER_PACKAGE + "," + PPL_STANDALONE_PACKAGE);
+        setConfigItem(SPARK_JAR_REPOSITORIES_KEY, AWS_SNAPSHOT_REPOSITORY);
+        setConfigItem(SPARK_DRIVER_ENV_JAVA_HOME_KEY, JAVA_HOME_LOCATION);
+        setConfigItem(SPARK_EXECUTOR_ENV_JAVA_HOME_KEY, JAVA_HOME_LOCATION);
+        setConfigItem(SPARK_DRIVER_ENV_FLINT_CLUSTER_NAME_KEY, FLINT_DEFAULT_CLUSTER_NAME);
+        setConfigItem(SPARK_EXECUTOR_ENV_FLINT_CLUSTER_NAME_KEY, FLINT_DEFAULT_CLUSTER_NAME);
+        setConfigItem(FLINT_INDEX_STORE_HOST_KEY, FLINT_DEFAULT_HOST);
+        setConfigItem(FLINT_INDEX_STORE_PORT_KEY, FLINT_DEFAULT_PORT);
+        setConfigItem(FLINT_INDEX_STORE_SCHEME_KEY, FLINT_DEFAULT_SCHEME);
+        setConfigItem(FLINT_INDEX_STORE_AUTH_KEY, FLINT_DEFAULT_AUTH);
+        setConfigItem(FLINT_CREDENTIALS_PROVIDER_KEY, EMR_ASSUME_ROLE_CREDENTIALS_PROVIDER);
+        setConfigItem(SPARK_SQL_EXTENSIONS_KEY, FLINT_SQL_EXTENSION + "," + FLINT_PPL_EXTENSION);
+        setConfigItem(HIVE_METASTORE_CLASS_KEY, GLUE_HIVE_CATALOG_FACTORY_CLASS);
     }
-    return this;
-  }
 
-  public SparkSubmitParametersBuilder extraParameters(String params) {
-    sparkSubmitParameters.setExtraParameters(params);
-    return this;
-  }
-
-  public SparkSubmitParametersBuilder sessionExecution(String sessionId, String datasourceName) {
-    setConfigItem(FLINT_JOB_REQUEST_INDEX, OpenSearchStateStoreUtil.getIndexName(datasourceName));
-    setConfigItem(FLINT_JOB_SESSION_ID, sessionId);
-    return this;
-  }
-
-  public SparkSubmitParametersBuilder acceptModifier(SparkSubmitParameterModifier modifier) {
-    if (modifier != null) {
-      modifier.modifyParameters(this);
+    private void setConfigItem(String key, String value) {
+        sparkSubmitParameters.setConfigItem(key, value);
     }
-    return this;
-  }
 
-  public SparkSubmitParametersBuilder acceptComposers(
-      DispatchQueryRequest dispatchQueryRequest, AsyncQueryRequestContext context) {
-    sparkParameterComposerCollection.compose(sparkSubmitParameters, dispatchQueryRequest, context);
-    return this;
-  }
+    public SparkSubmitParametersBuilder className(String className) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return sparkSubmitParameters.toString();
-  }
+    /**
+     * clusterName will be used for logging and metrics in Spark
+     */
+    public SparkSubmitParametersBuilder clusterName(String clusterName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * For query in spark submit parameters to be parsed correctly, escape the characters in the
+     * query, then wrap the query with double quotes.
+     */
+    public SparkSubmitParametersBuilder query(String query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder queryId(String queryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder dataSource(DataSourceMetadata metadata, DispatchQueryRequest dispatchQueryRequest, AsyncQueryRequestContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder structuredStreaming(Boolean isStructuredStreaming) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder extraParameters(String params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder sessionExecution(String sessionId, String datasourceName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder acceptModifier(SparkSubmitParameterModifier modifier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public SparkSubmitParametersBuilder acceptComposers(DispatchQueryRequest dispatchQueryRequest, AsyncQueryRequestContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

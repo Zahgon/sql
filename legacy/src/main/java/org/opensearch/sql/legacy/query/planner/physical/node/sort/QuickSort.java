@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.physical.node.sort;
 
 import static java.util.Collections.emptyList;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -29,73 +27,61 @@ import org.opensearch.sql.legacy.query.planner.physical.node.BatchPhysicalOperat
  */
 public class QuickSort<T> extends BatchPhysicalOperator<T> {
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  private final PhysicalOperator<T> next;
+    private final PhysicalOperator<T> next;
 
-  /** Column name list in ORDER BY */
-  private final String[] orderByColNames;
+    /**
+     * Column name list in ORDER BY
+     */
+    private final String[] orderByColNames;
 
-  /** Order by type, ex. ASC, DESC */
-  private final String orderByType;
+    /**
+     * Order by type, ex. ASC, DESC
+     */
+    private final String orderByType;
 
-  private boolean isDone = false;
+    private boolean isDone = false;
 
-  public QuickSort(PhysicalOperator<T> next, List<String> orderByColNames, String orderByType) {
-    this.next = next;
-    this.orderByColNames = orderByColNames.toArray(new String[0]);
-    this.orderByType = orderByType;
-  }
-
-  @Override
-  public PlanNode[] children() {
-    return new PlanNode[] {next};
-  }
-
-  @Override
-  public Cost estimate() {
-    return new Cost();
-  }
-
-  @Override
-  public void open(ExecuteParams params) throws Exception {
-    super.open(params);
-    next.open(params);
-  }
-
-  /** Only load all data once and return one batch */
-  @Override
-  protected Collection<Row<T>> prefetch() {
-    if (isDone) {
-      return emptyList();
+    public QuickSort(PhysicalOperator<T> next, List<String> orderByColNames, String orderByType) {
+        this.next = next;
+        this.orderByColNames = orderByColNames.toArray(new String[0]);
+        this.orderByType = orderByType;
     }
 
-    List<Row<T>> allRowsSorted = new ArrayList<>();
-    next.forEachRemaining(allRowsSorted::add);
-    allRowsSorted.sort(createRowComparator());
-
-    if (LOG.isTraceEnabled()) {
-      LOG.trace("All rows being sorted in RB-Tree: {}", allRowsSorted);
+    @Override
+    public PlanNode[] children() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    isDone = true;
-    return allRowsSorted;
-  }
-
-  private Comparator<Row<T>> createRowComparator() {
-    Comparator<Row<T>> comparator = Comparator.comparing(o -> o.key(orderByColNames));
-    if ("DESC".equals(orderByType)) {
-      comparator = comparator.reversed();
+    @Override
+    public Cost estimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return comparator;
-  }
 
-  @Override
-  public String toString() {
-    return "QuickSort [ columns="
-        + Arrays.toString(orderByColNames)
-        + ", order="
-        + orderByType
-        + " ]";
-  }
+    @Override
+    public void open(ExecuteParams params) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Only load all data once and return one batch
+     */
+    @Override
+    protected Collection<Row<T>> prefetch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Comparator<Row<T>> createRowComparator() {
+        Comparator<Row<T>> comparator = Comparator.comparing(o -> o.key(orderByColNames));
+        if ("DESC".equals(orderByType)) {
+            comparator = comparator.reversed();
+        }
+        return comparator;
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

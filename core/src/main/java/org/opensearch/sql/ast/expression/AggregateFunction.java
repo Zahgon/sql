@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.Collections;
@@ -23,54 +22,57 @@ import org.opensearch.sql.common.utils.StringUtils;
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
 public class AggregateFunction extends UnresolvedExpression {
-  private final String funcName;
-  private final UnresolvedExpression field;
-  private final List<UnresolvedExpression> argList;
 
-  @Setter
-  @Accessors(fluent = true)
-  private UnresolvedExpression condition;
+    private final String funcName;
 
-  private Boolean distinct = false;
+    private final UnresolvedExpression field;
 
-  /**
-   * Constructor.
-   *
-   * @param funcName function name.
-   * @param field {@link UnresolvedExpression}.
-   */
-  public AggregateFunction(String funcName, UnresolvedExpression field) {
-    this.funcName = funcName;
-    this.field = field;
-    this.argList = Collections.emptyList();
-  }
+    private final List<UnresolvedExpression> argList;
 
-  /**
-   * Constructor.
-   *
-   * @param funcName function name.
-   * @param field {@link UnresolvedExpression}.
-   * @param distinct whether distinct field is specified or not.
-   */
-  public AggregateFunction(String funcName, UnresolvedExpression field, Boolean distinct) {
-    this.funcName = funcName;
-    this.field = field;
-    this.argList = Collections.emptyList();
-    this.distinct = distinct;
-  }
+    @Setter
+    @Accessors(fluent = true)
+    private UnresolvedExpression condition;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return Collections.singletonList(field);
-  }
+    private Boolean distinct = false;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitAggregateFunction(this, context);
-  }
+    /**
+     * Constructor.
+     *
+     * @param funcName function name.
+     * @param field {@link UnresolvedExpression}.
+     */
+    public AggregateFunction(String funcName, UnresolvedExpression field) {
+        this.funcName = funcName;
+        this.field = field;
+        this.argList = Collections.emptyList();
+    }
 
-  @Override
-  public String toString() {
-    return StringUtils.format("%s(%s)", funcName, field);
-  }
+    /**
+     * Constructor.
+     *
+     * @param funcName function name.
+     * @param field {@link UnresolvedExpression}.
+     * @param distinct whether distinct field is specified or not.
+     */
+    public AggregateFunction(String funcName, UnresolvedExpression field, Boolean distinct) {
+        this.funcName = funcName;
+        this.field = field;
+        this.argList = Collections.emptyList();
+        this.distinct = distinct;
+    }
+
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

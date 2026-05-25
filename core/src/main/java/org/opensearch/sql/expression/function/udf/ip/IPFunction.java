@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.ip;
 
 import java.util.List;
@@ -34,43 +33,25 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class IPFunction extends ImplementorUDF {
 
-  public IPFunction() {
-    super(new CastImplementor(), NullPolicy.ANY);
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrapUDT(
-        List.of(List.of(ExprCoreType.IP), List.of(ExprCoreType.STRING)));
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.IP_FORCE_NULLABLE;
-  }
-
-  public static class CastImplementor
-      implements org.apache.calcite.adapter.enumerable.NotNullImplementor {
-    @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      if (call.getOperands().size() != 1) {
-        throw new IllegalArgumentException("IP function requires exactly one operand");
-      }
-      ExprType argType =
-          OpenSearchTypeFactory.convertRelDataTypeToExprType(
-              call.getOperands().getFirst().getType());
-      if (argType == ExprCoreType.IP) {
-        return translatedOperands.getFirst();
-      } else if (argType == ExprCoreType.STRING) {
-        return Expressions.new_(ExprIpValue.class, translatedOperands);
-      } else {
-        throw new ExpressionEvaluationException(
-            String.format(
-                Locale.ROOT,
-                "Cannot convert %s to IP, only STRING and IP types are supported",
-                argType));
-      }
+    public IPFunction() {
+        super(new CastImplementor(), NullPolicy.ANY);
     }
-  }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class CastImplementor implements org.apache.calcite.adapter.enumerable.NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

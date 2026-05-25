@@ -4,13 +4,11 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.model.transport;
 
 import static org.opensearch.sql.analysis.DataSourceSchemaIdentifierNameResolver.DEFAULT_DATASOURCE_NAME;
 import static org.opensearch.sql.datasources.utils.XContentParserUtils.CONNECTOR_FIELD;
 import static org.opensearch.sql.datasources.utils.XContentParserUtils.NAME_FIELD;
-
 import java.io.IOException;
 import java.util.Map;
 import lombok.Getter;
@@ -20,30 +18,22 @@ import org.opensearch.core.common.io.stream.StreamInput;
 
 public class PatchDataSourceActionRequest extends ActionRequest {
 
-  @Getter private Map<String, Object> dataSourceData;
+    @Getter
+    private Map<String, Object> dataSourceData;
 
-  /** Constructor of UpdateDataSourceActionRequest from StreamInput. */
-  public PatchDataSourceActionRequest(StreamInput in) throws IOException {
-    super(in);
-  }
-
-  public PatchDataSourceActionRequest(Map<String, Object> dataSourceData) {
-    this.dataSourceData = dataSourceData;
-  }
-
-  @Override
-  public ActionRequestValidationException validate() {
-    if (this.dataSourceData.get(NAME_FIELD).equals(DEFAULT_DATASOURCE_NAME)) {
-      ActionRequestValidationException exception = new ActionRequestValidationException();
-      exception.addValidationError(
-          "Not allowed to update datasource with name : " + DEFAULT_DATASOURCE_NAME);
-      return exception;
-    } else if (this.dataSourceData.get(CONNECTOR_FIELD) != null) {
-      ActionRequestValidationException exception = new ActionRequestValidationException();
-      exception.addValidationError("Not allowed to update connector for datasource");
-      return exception;
-    } else {
-      return null;
+    /**
+     * Constructor of UpdateDataSourceActionRequest from StreamInput.
+     */
+    public PatchDataSourceActionRequest(StreamInput in) throws IOException {
+        super(in);
     }
-  }
+
+    public PatchDataSourceActionRequest(Map<String, Object> dataSourceData) {
+        this.dataSourceData = dataSourceData;
+    }
+
+    @Override
+    public ActionRequestValidationException validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

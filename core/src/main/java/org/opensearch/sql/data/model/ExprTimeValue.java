@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.data.model;
 
 import static java.time.format.DateTimeFormatter.ISO_LOCAL_TIME;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -23,87 +21,82 @@ import org.opensearch.sql.exception.ExpressionEvaluationException;
 import org.opensearch.sql.expression.function.FunctionProperties;
 import org.opensearch.sql.utils.DateTimeFormatters;
 
-/** Expression Time Value. */
+/**
+ * Expression Time Value.
+ */
 @RequiredArgsConstructor
 public class ExprTimeValue extends AbstractExprValue {
 
-  private final LocalTime time;
+    private final LocalTime time;
 
-  /**
-   * Constructor with time string.
-   *
-   * @param time a time or timestamp string (does not accept date string)
-   */
-  public ExprTimeValue(String time) {
-    try {
-      LocalTime lt;
-      try {
-        lt = LocalTime.parse(time, DateTimeFormatters.TIME_TIMESTAMP_FORMATTER);
-      } catch (DateTimeParseException ignore) {
+    /**
+     * Constructor with time string.
+     *
+     * @param time a time or timestamp string (does not accept date string)
+     */
+    public ExprTimeValue(String time) {
         try {
-          lt =
-              ZonedDateTime.parse(time, DateTimeFormatter.ISO_DATE_TIME)
-                  .withZoneSameInstant(ZoneOffset.UTC)
-                  .toLocalTime();
-        } catch (DateTimeParseException ignore2) {
-          lt =
-              OffsetTime.parse(time, DateTimeFormatter.ISO_TIME)
-                  .withOffsetSameInstant(ZoneOffset.UTC)
-                  .toLocalTime();
+            LocalTime lt;
+            try {
+                lt = LocalTime.parse(time, DateTimeFormatters.TIME_TIMESTAMP_FORMATTER);
+            } catch (DateTimeParseException ignore) {
+                try {
+                    lt = ZonedDateTime.parse(time, DateTimeFormatter.ISO_DATE_TIME).withZoneSameInstant(ZoneOffset.UTC).toLocalTime();
+                } catch (DateTimeParseException ignore2) {
+                    lt = OffsetTime.parse(time, DateTimeFormatter.ISO_TIME).withOffsetSameInstant(ZoneOffset.UTC).toLocalTime();
+                }
+            }
+            this.time = lt;
+        } catch (DateTimeParseException e) {
+            throw new ExpressionEvaluationException(String.format("time:%s in unsupported format, please use 'HH:mm:ss[.SSSSSSSSS]'", time));
         }
-      }
-      this.time = lt;
-    } catch (DateTimeParseException e) {
-      throw new ExpressionEvaluationException(
-          String.format("time:%s in unsupported format, please use 'HH:mm:ss[.SSSSSSSSS]'", time));
     }
-  }
 
-  @Override
-  public String value() {
-    return ISO_LOCAL_TIME.format(time);
-  }
+    @Override
+    public String value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprType type() {
-    return ExprCoreType.TIME;
-  }
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public LocalTime timeValue() {
-    return time;
-  }
+    @Override
+    public LocalTime timeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public LocalDate dateValue(FunctionProperties functionProperties) {
-    return LocalDate.now(functionProperties.getQueryStartClock());
-  }
+    public LocalDate dateValue(FunctionProperties functionProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Instant timestampValue(FunctionProperties functionProperties) {
-    return ZonedDateTime.of(dateValue(functionProperties), timeValue(), ZoneOffset.UTC).toInstant();
-  }
+    public Instant timestampValue(FunctionProperties functionProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isDateTime() {
-    return true;
-  }
+    @Override
+    public boolean isDateTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format("TIME '%s'", value());
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int compare(ExprValue other) {
-    return time.compareTo(other.timeValue());
-  }
+    @Override
+    public int compare(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equal(ExprValue other) {
-    return time.equals(other.timeValue());
-  }
+    @Override
+    public boolean equal(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(time);
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

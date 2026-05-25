@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -15,29 +14,35 @@ import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.expression.Field;
 
-/** AST node representing a {@code flatten <field>} operation. */
+/**
+ * AST node representing a {@code flatten <field>} operation.
+ */
 @ToString
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class Flatten extends UnresolvedPlan {
 
-  private UnresolvedPlan child;
-  @Getter private final Field field;
-  @Getter @Nullable private final List<String> aliases;
+    private UnresolvedPlan child;
 
-  @Override
-  public Flatten attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    @Getter
+    private final Field field;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    @Getter
+    @Nullable
+    private final List<String> aliases;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitFlatten(this, context);
-  }
+    @Override
+    public Flatten attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

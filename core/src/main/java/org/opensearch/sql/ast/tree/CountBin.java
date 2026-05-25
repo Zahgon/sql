@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import javax.annotation.Nullable;
@@ -22,34 +21,25 @@ import org.opensearch.sql.calcite.utils.binning.BinConstants;
 @EqualsAndHashCode(callSuper = true)
 public class CountBin extends Bin {
 
-  private final Integer bins;
+    private final Integer bins;
 
-  @Nullable private final UnresolvedExpression start;
+    @Nullable
+    private final UnresolvedExpression start;
 
-  @Nullable private final UnresolvedExpression end;
+    @Nullable
+    private final UnresolvedExpression end;
 
-  @Builder
-  public CountBin(
-      UnresolvedExpression field,
-      @Nullable String alias,
-      Integer bins,
-      @Nullable UnresolvedExpression start,
-      @Nullable UnresolvedExpression end) {
-    super(field, alias);
-    this.bins = bins;
-    this.start = start;
-    this.end = end;
-    validate();
-  }
-
-  @Override
-  public void validate() {
-    // Bins count validation based on documentation
-    if (bins < BinConstants.MIN_BINS || bins > BinConstants.MAX_BINS) {
-      throw new IllegalArgumentException(
-          String.format(
-              "The bins parameter must be between %d and %d, got: %d",
-              BinConstants.MIN_BINS, BinConstants.MAX_BINS, bins));
+    @Builder
+    public CountBin(UnresolvedExpression field, @Nullable String alias, Integer bins, @Nullable UnresolvedExpression start, @Nullable UnresolvedExpression end) {
+        super(field, alias);
+        this.bins = bins;
+        this.start = start;
+        this.end = end;
+        validate();
     }
-  }
+
+    @Override
+    public void validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical.datasource;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -25,27 +24,27 @@ import org.opensearch.sql.storage.Table;
 @EqualsAndHashCode
 public class DataSourceTable implements Table {
 
-  private final DataSourceService dataSourceService;
-
-  @Override
-  public Map<String, ExprType> getFieldTypes() {
-    return DataSourceTableSchema.DATASOURCE_TABLE_SCHEMA.getMapping();
-  }
-
-  @Override
-  public PhysicalPlan implement(LogicalPlan plan) {
-    return plan.accept(new DataSourceTableDefaultImplementor(dataSourceService), null);
-  }
-
-  @VisibleForTesting
-  @RequiredArgsConstructor
-  public static class DataSourceTableDefaultImplementor extends DefaultImplementor<Object> {
-
     private final DataSourceService dataSourceService;
 
     @Override
-    public PhysicalPlan visitRelation(LogicalRelation node, Object context) {
-      return new DataSourceTableScan(dataSourceService);
+    public Map<String, ExprType> getFieldTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public PhysicalPlan implement(LogicalPlan plan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    @RequiredArgsConstructor
+    public static class DataSourceTableDefaultImplementor extends DefaultImplementor<Object> {
+
+        private final DataSourceService dataSourceService;
+
+        @Override
+        public PhysicalPlan visitRelation(LogicalRelation node, Object context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

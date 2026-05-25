@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan.context;
 
 /**
@@ -13,7 +12,8 @@ package org.opensearch.sql.opensearch.storage.scan.context;
  * @param action the lambda action to apply on the OpenSearchRequestBuilder
  */
 public record PushDownOperation(PushDownType type, Object digest, AbstractAction<?> action) {
-  public String toString() {
-    return type + "->" + digest;
-  }
+
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

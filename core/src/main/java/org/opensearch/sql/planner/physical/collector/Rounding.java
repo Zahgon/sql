@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical.collector;
 
 import static org.opensearch.sql.data.type.ExprCoreType.DATE;
@@ -10,7 +9,6 @@ import static org.opensearch.sql.data.type.ExprCoreType.DOUBLE;
 import static org.opensearch.sql.data.type.ExprCoreType.LONG;
 import static org.opensearch.sql.data.type.ExprCoreType.TIME;
 import static org.opensearch.sql.data.type.ExprCoreType.TIMESTAMP;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -31,219 +29,202 @@ import org.opensearch.sql.exception.ExpressionEvaluationException;
 import org.opensearch.sql.expression.span.SpanExpression;
 import org.opensearch.sql.utils.DateTimeUtils;
 
-/** Rounding. */
+/**
+ * Rounding.
+ */
 @EqualsAndHashCode
 public abstract class Rounding<T> {
 
-  /** Create Rounding instance. */
-  public static Rounding<?> createRounding(SpanExpression span) {
-    ExprValue interval = span.getValue().valueOf();
-    ExprType type = span.type();
-
-    if (LONG.isCompatible(type)) {
-      return new LongRounding(interval);
-    }
-    if (DOUBLE.isCompatible(type)) {
-      return new DoubleRounding(interval);
-    }
-    if (type.equals(TIMESTAMP) || type.typeName().equalsIgnoreCase(TIMESTAMP.typeName())) {
-      return new TimestampRounding(interval, span.getUnit().getName());
-    }
-    if (type.equals(DATE) || type.typeName().equalsIgnoreCase(DATE.typeName())) {
-      return new DateRounding(interval, span.getUnit().getName());
-    }
-    if (type.equals(TIME) || type.typeName().equalsIgnoreCase(TIME.typeName())) {
-      return new TimeRounding(interval, span.getUnit().getName());
-    }
-    return new UnknownRounding();
-  }
-
-  public abstract ExprValue round(ExprValue value);
-
-  public static class TimestampRounding extends Rounding<Instant> {
-    private final ExprValue interval;
-    private final DateTimeUnit dateTimeUnit;
-
-    public TimestampRounding(ExprValue interval, String unit) {
-      this.interval = interval;
-      this.dateTimeUnit = DateTimeUnit.resolve(unit);
+    /**
+     * Create Rounding instance.
+     */
+    public static Rounding<?> createRounding(SpanExpression span) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public ExprValue round(ExprValue var) {
-      Instant instant =
-          Instant.ofEpochMilli(
-              dateTimeUnit.round(var.timestampValue().toEpochMilli(), interval.integerValue()));
-      return new ExprTimestampValue(instant);
-    }
-  }
+    public abstract ExprValue round(ExprValue value);
 
-  public static class DateRounding extends Rounding<LocalDate> {
-    private final ExprValue interval;
-    private final DateTimeUnit dateTimeUnit;
+    public static class TimestampRounding extends Rounding<Instant> {
 
-    public DateRounding(ExprValue interval, String unit) {
-      this.interval = interval;
-      this.dateTimeUnit = DateTimeUnit.resolve(unit);
-    }
+        private final ExprValue interval;
 
-    @Override
-    public ExprValue round(ExprValue var) {
-      Instant instant =
-          Instant.ofEpochMilli(
-              dateTimeUnit.round(
-                  var.dateValue().atStartOfDay().atZone(ZoneOffset.UTC).toInstant().toEpochMilli(),
-                  interval.integerValue()));
-      return new ExprDateValue(instant.atZone(ZoneOffset.UTC).toLocalDate());
-    }
-  }
+        private final DateTimeUnit dateTimeUnit;
 
-  public static class TimeRounding extends Rounding<LocalTime> {
-    private final ExprValue interval;
-    private final DateTimeUnit dateTimeUnit;
+        public TimestampRounding(ExprValue interval, String unit) {
+            this.interval = interval;
+            this.dateTimeUnit = DateTimeUnit.resolve(unit);
+        }
 
-    public TimeRounding(ExprValue interval, String unit) {
-      this.interval = interval;
-      this.dateTimeUnit = DateTimeUnit.resolve(unit);
+        @Override
+        public ExprValue round(ExprValue var) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public ExprValue round(ExprValue var) {
-      if (dateTimeUnit.id > 4) {
-        throw new ExpressionEvaluationException(
-            String.format("Unable to set span unit %s for TIME type", dateTimeUnit.getName()));
-      }
+    public static class DateRounding extends Rounding<LocalDate> {
 
-      Instant instant =
-          Instant.ofEpochMilli(
-              dateTimeUnit.round(
-                  var.timeValue().getLong(ChronoField.MILLI_OF_DAY), interval.integerValue()));
-      return new ExprTimeValue(instant.atZone(ZoneOffset.UTC).toLocalTime());
-    }
-  }
+        private final ExprValue interval;
 
-  static class LongRounding extends Rounding<Long> {
-    private final Long longInterval;
+        private final DateTimeUnit dateTimeUnit;
 
-    protected LongRounding(ExprValue interval) {
-      longInterval = interval.longValue();
+        public DateRounding(ExprValue interval, String unit) {
+            this.interval = interval;
+            this.dateTimeUnit = DateTimeUnit.resolve(unit);
+        }
+
+        @Override
+        public ExprValue round(ExprValue var) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public ExprValue round(ExprValue value) {
-      long rounded = Math.floorDiv(value.longValue(), longInterval) * longInterval;
-      return ExprValueUtils.longValue(rounded);
+    public static class TimeRounding extends Rounding<LocalTime> {
+
+        private final ExprValue interval;
+
+        private final DateTimeUnit dateTimeUnit;
+
+        public TimeRounding(ExprValue interval, String unit) {
+            this.interval = interval;
+            this.dateTimeUnit = DateTimeUnit.resolve(unit);
+        }
+
+        @Override
+        public ExprValue round(ExprValue var) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  static class DoubleRounding extends Rounding<Double> {
-    private final Double doubleInterval;
+    static class LongRounding extends Rounding<Long> {
 
-    protected DoubleRounding(ExprValue interval) {
-      doubleInterval = interval.doubleValue();
+        private final Long longInterval;
+
+        protected LongRounding(ExprValue interval) {
+            longInterval = interval.longValue();
+        }
+
+        @Override
+        public ExprValue round(ExprValue value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public ExprValue round(ExprValue value) {
-      double rounded =
-          Double.valueOf(value.doubleValue() / doubleInterval).intValue() * doubleInterval;
-      return ExprValueUtils.doubleValue(rounded);
+    static class DoubleRounding extends Rounding<Double> {
+
+        private final Double doubleInterval;
+
+        protected DoubleRounding(ExprValue interval) {
+            doubleInterval = interval.doubleValue();
+        }
+
+        @Override
+        public ExprValue round(ExprValue value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  @RequiredArgsConstructor
-  static class UnknownRounding extends Rounding<Object> {
-    @Override
-    public ExprValue round(ExprValue var) {
-      return null;
+    @RequiredArgsConstructor
+    static class UnknownRounding extends Rounding<Object> {
+
+        @Override
+        public ExprValue round(ExprValue var) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  @RequiredArgsConstructor
-  public enum DateTimeUnit {
-    MILLISECOND(1, "ms", true, ChronoField.MILLI_OF_SECOND.getBaseUnit().getDuration().toMillis()) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundFloor(utcMillis, ratio * interval);
-      }
-    },
+    @RequiredArgsConstructor
+    public enum DateTimeUnit {
 
-    SECOND(2, "s", true, ChronoField.SECOND_OF_MINUTE.getBaseUnit().getDuration().toMillis()) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundFloor(utcMillis, ratio * interval);
-      }
-    },
+        MILLISECOND(1, "ms", true, ChronoField.MILLI_OF_SECOND.getBaseUnit().getDuration().toMillis()) {
 
-    MINUTE(3, "m", true, ChronoField.MINUTE_OF_HOUR.getBaseUnit().getDuration().toMillis()) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundFloor(utcMillis, ratio * interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        SECOND(2, "s", true, ChronoField.SECOND_OF_MINUTE.getBaseUnit().getDuration().toMillis()) {
 
-    HOUR(4, "h", true, ChronoField.HOUR_OF_DAY.getBaseUnit().getDuration().toMillis()) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundFloor(utcMillis, ratio * interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        MINUTE(3, "m", true, ChronoField.MINUTE_OF_HOUR.getBaseUnit().getDuration().toMillis()) {
 
-    DAY(5, "d", true, ChronoField.DAY_OF_MONTH.getBaseUnit().getDuration().toMillis()) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundFloor(utcMillis, ratio * interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        HOUR(4, "h", true, ChronoField.HOUR_OF_DAY.getBaseUnit().getDuration().toMillis()) {
 
-    WEEK(6, "w", true, TimeUnit.DAYS.toMillis(7L)) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundWeek(utcMillis, interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        DAY(5, "d", true, ChronoField.DAY_OF_MONTH.getBaseUnit().getDuration().toMillis()) {
 
-    MONTH(7, "M", false, 1) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundMonth(utcMillis, interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        WEEK(6, "w", true, TimeUnit.DAYS.toMillis(7L)) {
 
-    QUARTER(8, "q", false, 3) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundQuarter(utcMillis, interval);
-      }
-    },
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        MONTH(7, "M", false, 1) {
 
-    YEAR(9, "y", false, 12) {
-      @Override
-      public long round(long utcMillis, int interval) {
-        return DateTimeUtils.roundYear(utcMillis, interval);
-      }
-    };
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        QUARTER(8, "q", false, 3) {
 
-    @Getter private final int id;
-    @Getter private final String name;
-    protected final boolean isMillisBased;
-    protected final long ratio;
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ,
+        YEAR(9, "y", false, 12) {
 
-    public abstract long round(long utcMillis, int interval);
+            @Override
+            public long round(long utcMillis, int interval) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+        ;
 
-    /** Resolve the date time unit. */
-    public static Rounding.DateTimeUnit resolve(String name) {
-      switch (name) {
-        case "M":
-          return MONTH;
-        case "m":
-          return MINUTE;
-        default:
-          return Arrays.stream(values())
-              .filter(v -> v.getName().equalsIgnoreCase(name))
-              .findFirst()
-              .orElseThrow(() -> new IllegalArgumentException("Unable to resolve unit " + name));
-      }
+        @Getter
+        private final int id;
+
+        @Getter
+        private final String name;
+
+        protected final boolean isMillisBased;
+
+        protected final long ratio;
+
+        public abstract long round(long utcMillis, int interval);
+
+        /**
+         * Resolve the date time unit.
+         */
+        public static Rounding.DateTimeUnit resolve(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.storage;
 
 import java.util.Collections;
@@ -16,29 +15,29 @@ import org.opensearch.sql.planner.physical.PhysicalPlanNodeVisitor;
  */
 public abstract class TableScanOperator extends PhysicalPlan {
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitTableScan(this, context);
-  }
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.emptyList();
-  }
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Force cleanup of server-side resources (e.g. PIT, scroll) regardless of pagination state. Used
-   * when the client explicitly closes a cursor mid-pagination. Default implementation delegates to
-   * {@link #close()}.
-   */
-  public void forceClose() {
-    close();
-  }
+    /**
+     * Force cleanup of server-side resources (e.g. PIT, scroll) regardless of pagination state. Used
+     * when the client explicitly closes a cursor mid-pagination. Default implementation delegates to
+     * {@link #close()}.
+     */
+    public void forceClose() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Explain the execution plan.
-   *
-   * @return execution plan.
-   */
-  public abstract String explain();
+    /**
+     * Explain the execution plan.
+     *
+     * @return execution plan.
+     */
+    public abstract String explain();
 }

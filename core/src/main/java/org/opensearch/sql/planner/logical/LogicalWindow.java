@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import java.util.Collections;
@@ -21,19 +20,22 @@ import org.opensearch.sql.expression.window.WindowDefinition;
 @Getter
 @ToString
 public class LogicalWindow extends LogicalPlan {
-  private final NamedExpression windowFunction;
-  private final WindowDefinition windowDefinition;
 
-  /** Constructor of logical window. */
-  public LogicalWindow(
-      LogicalPlan child, NamedExpression windowFunction, WindowDefinition windowDefinition) {
-    super(Collections.singletonList(child));
-    this.windowFunction = windowFunction;
-    this.windowDefinition = windowDefinition;
-  }
+    private final NamedExpression windowFunction;
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitWindow(this, context);
-  }
+    private final WindowDefinition windowDefinition;
+
+    /**
+     * Constructor of logical window.
+     */
+    public LogicalWindow(LogicalPlan child, NamedExpression windowFunction, WindowDefinition windowDefinition) {
+        super(Collections.singletonList(child));
+        this.windowFunction = windowFunction;
+        this.windowDefinition = windowDefinition;
+    }
+
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

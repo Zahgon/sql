@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -32,30 +31,38 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @AllArgsConstructor
 public class Patterns extends UnresolvedPlan {
 
-  private final UnresolvedExpression sourceField;
-  private final List<UnresolvedExpression> partitionByList;
-  private final String alias;
-  private final PatternMethod patternMethod;
-  private final PatternMode patternMode;
-  private final UnresolvedExpression patternMaxSampleCount;
-  private final UnresolvedExpression patternBufferLimit;
-  private final UnresolvedExpression showNumberedToken;
-  private final Map<String, Literal> arguments;
-  private UnresolvedPlan child;
+    private final UnresolvedExpression sourceField;
 
-  @Override
-  public Patterns attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private final List<UnresolvedExpression> partitionByList;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    private final String alias;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitPatterns(this, context);
-  }
+    private final PatternMethod patternMethod;
+
+    private final PatternMode patternMode;
+
+    private final UnresolvedExpression patternMaxSampleCount;
+
+    private final UnresolvedExpression patternBufferLimit;
+
+    private final UnresolvedExpression showNumberedToken;
+
+    private final Map<String, Literal> arguments;
+
+    private UnresolvedPlan child;
+
+    @Override
+    public Patterns attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

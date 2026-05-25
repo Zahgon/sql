@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.PPLReturnTypes.INTEGER_FORCE_NULLABLE;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -39,37 +37,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class WeekFunction extends ImplementorUDF {
-  public WeekFunction() {
-    super(new WeekImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return INTEGER_FORCE_NULLABLE;
-  }
+    public WeekFunction() {
+        super(new WeekImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_OPTIONAL_INTEGER;
-  }
-
-  public static class WeekImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
-      return Expressions.call(WeekImplementor.class, "week", list);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int week(String date) {
-      ExprValue dateValue = new ExprDateValue(date);
-      return (int) DateTimeFunctions.exprWeekWithoutMode(dateValue).valueForCalcite();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int week(String date, int mode) {
-      ExprValue dateValue = new ExprDateValue(date);
-      ExprValue modeValue = new ExprIntegerValue(mode);
-      ExprValue woyExpr = DateTimeFunctions.exprWeek(dateValue, modeValue);
-      return (int) woyExpr.valueForCalcite();
+    public static class WeekImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static int week(String date) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static int week(String date, int mode) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

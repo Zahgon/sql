@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage;
 
 import static org.opensearch.sql.utils.SystemIndexUtils.isSystemIndex;
-
 import java.util.Collection;
 import java.util.List;
 import lombok.Getter;
@@ -19,26 +17,28 @@ import org.opensearch.sql.opensearch.storage.system.OpenSearchSystemIndex;
 import org.opensearch.sql.storage.StorageEngine;
 import org.opensearch.sql.storage.Table;
 
-/** OpenSearch storage engine implementation. */
+/**
+ * OpenSearch storage engine implementation.
+ */
 @RequiredArgsConstructor
 public class OpenSearchStorageEngine implements StorageEngine {
 
-  /** OpenSearch client connection. */
-  @Getter private final OpenSearchClient client;
+    /**
+     * OpenSearch client connection.
+     */
+    @Getter
+    private final OpenSearchClient client;
 
-  @Getter private final Settings settings;
+    @Getter
+    private final Settings settings;
 
-  @Override
-  public Collection<FunctionResolver> getFunctions() {
-    return List.of(new VectorSearchTableFunctionResolver(client, settings));
-  }
-
-  @Override
-  public Table getTable(DataSourceSchemaName dataSourceSchemaName, String name) {
-    if (isSystemIndex(name)) {
-      return new OpenSearchSystemIndex(client, settings, name);
-    } else {
-      return new OpenSearchIndex(client, settings, name);
+    @Override
+    public Collection<FunctionResolver> getFunctions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public Table getTable(DataSourceSchemaName dataSourceSchemaName, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

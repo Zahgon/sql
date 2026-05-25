@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor;
 
 import java.io.IOException;
@@ -30,85 +29,44 @@ import org.opensearch.sql.legacy.query.multi.MultiQueryAction;
 import org.opensearch.sql.legacy.query.multi.MultiQueryRequestBuilder;
 import org.opensearch.transport.client.Client;
 
-/** Created by Eliran on 3/10/2015. */
+/**
+ * Created by Eliran on 3/10/2015.
+ */
 public class QueryActionElasticExecutor {
-  public static SearchHits executeSearchAction(DefaultQueryAction searchQueryAction)
-      throws SqlParseException {
-    SqlOpenSearchRequestBuilder builder = searchQueryAction.explain();
-    return ((SearchResponse) builder.get()).getHits();
-  }
 
-  public static SearchHits executeJoinSearchAction(
-      Client client, OpenSearchJoinQueryAction joinQueryAction)
-      throws IOException, SqlParseException {
-    SqlElasticRequestBuilder joinRequestBuilder = joinQueryAction.explain();
-    ElasticJoinExecutor executor =
-        ElasticJoinExecutor.createJoinExecutor(client, joinRequestBuilder);
-    executor.run();
-    return executor.getHits();
-  }
+    public static SearchHits executeSearchAction(DefaultQueryAction searchQueryAction) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Aggregations executeAggregationAction(AggregationQueryAction aggregationQueryAction)
-      throws SqlParseException {
-    SqlOpenSearchRequestBuilder select = aggregationQueryAction.explain();
-    return ((SearchResponse) select.get()).getAggregations();
-  }
+    public static SearchHits executeJoinSearchAction(Client client, OpenSearchJoinQueryAction joinQueryAction) throws IOException, SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static List<BindingTuple> executeQueryPlanQueryAction(
-      QueryPlanQueryAction queryPlanQueryAction) {
-    QueryPlanRequestBuilder select = (QueryPlanRequestBuilder) queryPlanQueryAction.explain();
-    return select.execute();
-  }
+    public static Aggregations executeAggregationAction(AggregationQueryAction aggregationQueryAction) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ActionResponse executeShowQueryAction(ShowQueryAction showQueryAction) {
-    return showQueryAction.explain().get();
-  }
+    public static List<BindingTuple> executeQueryPlanQueryAction(QueryPlanQueryAction queryPlanQueryAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ActionResponse executeDescribeQueryAction(DescribeQueryAction describeQueryAction) {
-    return describeQueryAction.explain().get();
-  }
+    public static ActionResponse executeShowQueryAction(ShowQueryAction showQueryAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ActionResponse executeDeleteAction(DeleteQueryAction deleteQueryAction)
-      throws SqlParseException {
-    return deleteQueryAction.explain().get();
-  }
+    public static ActionResponse executeDescribeQueryAction(DescribeQueryAction describeQueryAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static SearchHits executeMultiQueryAction(Client client, MultiQueryAction queryAction)
-      throws SqlParseException, IOException {
-    SqlElasticRequestBuilder multiRequestBuilder = queryAction.explain();
-    ElasticHitsExecutor executor =
-        MultiRequestExecutorFactory.createExecutor(
-            client, (MultiQueryRequestBuilder) multiRequestBuilder);
-    executor.run();
-    return executor.getHits();
-  }
+    public static ActionResponse executeDeleteAction(DeleteQueryAction deleteQueryAction) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Object executeAnyAction(Client client, QueryAction queryAction)
-      throws SqlParseException, IOException {
-    if (queryAction instanceof DefaultQueryAction) {
-      return executeSearchAction((DefaultQueryAction) queryAction);
+    public static SearchHits executeMultiQueryAction(Client client, MultiQueryAction queryAction) throws SqlParseException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (queryAction instanceof AggregationQueryAction) {
-      return executeAggregationAction((AggregationQueryAction) queryAction);
+
+    public static Object executeAnyAction(Client client, QueryAction queryAction) throws SqlParseException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (queryAction instanceof QueryPlanQueryAction) {
-      return executeQueryPlanQueryAction((QueryPlanQueryAction) queryAction);
-    }
-    if (queryAction instanceof ShowQueryAction) {
-      return executeShowQueryAction((ShowQueryAction) queryAction);
-    }
-    if (queryAction instanceof DescribeQueryAction) {
-      return executeDescribeQueryAction((DescribeQueryAction) queryAction);
-    }
-    if (queryAction instanceof OpenSearchJoinQueryAction) {
-      return executeJoinSearchAction(client, (OpenSearchJoinQueryAction) queryAction);
-    }
-    if (queryAction instanceof MultiQueryAction) {
-      return executeMultiQueryAction(client, (MultiQueryAction) queryAction);
-    }
-    if (queryAction instanceof DeleteQueryAction) {
-      return executeDeleteAction((DeleteQueryAction) queryAction);
-    }
-    return null;
-  }
 }

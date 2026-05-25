@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.execution.statement;
 
 import static org.opensearch.sql.spark.execution.statement.StatementModel.submitStatement;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
@@ -16,65 +14,56 @@ import org.opensearch.sql.spark.asyncquery.model.AsyncQueryRequestContext;
 import org.opensearch.sql.spark.execution.statestore.StatementStorageService;
 import org.opensearch.sql.spark.rest.model.LangType;
 
-/** Statement represent query to execute in session. One statement map to one session. */
+/**
+ * Statement represent query to execute in session. One statement map to one session.
+ */
 @Getter
 @Builder
 public class Statement {
-  private static final Logger LOG = LogManager.getLogger();
 
-  private final String sessionId;
-  // optional
-  private final String accountId;
-  private final String applicationId;
-  private final String jobId;
-  private final StatementId statementId;
-  private final LangType langType;
-  private final String datasourceName;
-  private final String query;
-  private final String queryId;
-  private final AsyncQueryRequestContext asyncQueryRequestContext;
-  private final StatementStorageService statementStorageService;
+    private static final Logger LOG = LogManager.getLogger();
 
-  @Setter private StatementModel statementModel;
+    private final String sessionId;
 
-  /** Open a statement. */
-  public void open() {
-    statementModel =
-        submitStatement(
-            sessionId,
-            accountId,
-            applicationId,
-            jobId,
-            statementId,
-            langType,
-            datasourceName,
-            query,
-            queryId);
-    statementModel =
-        statementStorageService.createStatement(statementModel, asyncQueryRequestContext);
-  }
+    // optional
+    private final String accountId;
 
-  /** Cancel a statement. */
-  public void cancel() {
-    StatementState statementState = statementModel.getStatementState();
+    private final String applicationId;
 
-    if (statementState.equals(StatementState.SUCCESS)
-        || statementState.equals(StatementState.FAILED)
-        || statementState.equals(StatementState.TIMEOUT)
-        || statementState.equals(StatementState.CANCELLED)) {
-      String errorMsg =
-          String.format(
-              "can't cancel statement in %s state. statement: %s.",
-              statementState.getState(), statementId);
-      LOG.error(errorMsg);
-      throw new IllegalStateException(errorMsg);
+    private final String jobId;
+
+    private final StatementId statementId;
+
+    private final LangType langType;
+
+    private final String datasourceName;
+
+    private final String query;
+
+    private final String queryId;
+
+    private final AsyncQueryRequestContext asyncQueryRequestContext;
+
+    private final StatementStorageService statementStorageService;
+
+    @Setter
+    private StatementModel statementModel;
+
+    /**
+     * Open a statement.
+     */
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.statementModel =
-        statementStorageService.updateStatementState(
-            statementModel, StatementState.CANCELLED, asyncQueryRequestContext);
-  }
 
-  public StatementState getStatementState() {
-    return statementModel.getStatementState();
-  }
+    /**
+     * Cancel a statement.
+     */
+    public void cancel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StatementState getStatementState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

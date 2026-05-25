@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import java.time.LocalDateTime;
@@ -39,68 +38,48 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * <p>It returns the current date, time, or timestamp based on the specified return type.
  */
 public class CurrentFunction extends ImplementorUDF {
-  private final ExprType returnType;
 
-  public CurrentFunction(ExprType returnType) {
-    super(new CurrentFunctionImplementor(returnType), NullPolicy.NONE);
-    this.returnType = returnType;
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return opBinding ->
-        switch (returnType) {
-          case ExprCoreType.DATE -> UserDefinedFunctionUtils.NULLABLE_DATE_UDT;
-          case ExprCoreType.TIME -> UserDefinedFunctionUtils.NULLABLE_TIME_UDT;
-          case ExprCoreType.TIMESTAMP -> UserDefinedFunctionUtils.NULLABLE_TIMESTAMP_UDT;
-          default -> throw new IllegalArgumentException("Unsupported return type: " + returnType);
-        };
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.NONE;
-  }
-
-  @RequiredArgsConstructor
-  public static class CurrentFunctionImplementor implements NotNullImplementor {
     private final ExprType returnType;
 
+    public CurrentFunction(ExprType returnType) {
+        super(new CurrentFunctionImplementor(returnType), NullPolicy.NONE);
+        this.returnType = returnType;
+    }
+
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-
-      String functionName =
-          switch (returnType) {
-            case ExprCoreType.DATE -> "currentDate";
-            case ExprCoreType.TIME -> "currentTime";
-            case ExprCoreType.TIMESTAMP -> "currentTimestamp";
-            default -> throw new IllegalArgumentException("Unsupported return type: " + returnType);
-          };
-
-      Expression properties =
-          Expressions.call(
-              UserDefinedFunctionUtils.class, "restoreFunctionProperties", translator.getRoot());
-      Expression now =
-          Expressions.call(CurrentFunctionImplementor.class, "getNowFromProperties", properties);
-
-      return Expressions.call(CurrentFunctionImplementor.class, functionName, now);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static LocalDateTime getNowFromProperties(FunctionProperties functionProperties) {
-      return DateTimeFunctions.formatNow(functionProperties.getQueryStartClock());
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String currentDate(LocalDateTime now) {
-      return (String) new ExprDateValue(now.toLocalDate()).valueForCalcite();
-    }
+    @RequiredArgsConstructor
+    public static class CurrentFunctionImplementor implements NotNullImplementor {
 
-    public static String currentTime(LocalDateTime now) {
-      return (String) new ExprTimeValue(now.toLocalTime()).valueForCalcite();
-    }
+        private final ExprType returnType;
 
-    public static String currentTimestamp(LocalDateTime now) {
-      return (String) new ExprTimestampValue(now).valueForCalcite();
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static LocalDateTime getNowFromProperties(FunctionProperties functionProperties) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String currentDate(LocalDateTime now) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String currentTime(LocalDateTime now) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String currentTimestamp(LocalDateTime now) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

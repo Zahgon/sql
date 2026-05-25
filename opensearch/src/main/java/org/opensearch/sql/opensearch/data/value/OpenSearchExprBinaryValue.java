@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.data.value;
 
 import lombok.EqualsAndHashCode;
@@ -17,29 +16,30 @@ import org.opensearch.sql.opensearch.data.type.OpenSearchBinaryType;
  */
 @EqualsAndHashCode(callSuper = false)
 public class OpenSearchExprBinaryValue extends AbstractExprValue {
-  private final String encodedString;
 
-  public OpenSearchExprBinaryValue(String encodedString) {
-    this.encodedString = encodedString;
-  }
+    private final String encodedString;
 
-  @Override
-  public int compare(ExprValue other) {
-    return encodedString.compareTo((String) other.value());
-  }
+    public OpenSearchExprBinaryValue(String encodedString) {
+        this.encodedString = encodedString;
+    }
 
-  @Override
-  public boolean equal(ExprValue other) {
-    return encodedString.equals(other.value());
-  }
+    @Override
+    public int compare(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object value() {
-    return encodedString;
-  }
+    @Override
+    public boolean equal(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprType type() {
-    return OpenSearchBinaryType.of();
-  }
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

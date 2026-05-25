@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical.collector;
 
 import java.util.AbstractMap;
@@ -22,41 +21,35 @@ import org.opensearch.sql.storage.bindingtuple.BindingTuple;
  */
 public class MetricCollector implements Collector {
 
-  /** List of {@link NamedAggregator}. */
-  private final List<Map.Entry<NamedAggregator, AggregationState>> aggregators;
+    /**
+     * List of {@link NamedAggregator}.
+     */
+    private final List<Map.Entry<NamedAggregator, AggregationState>> aggregators;
 
-  /**
-   * Constructor of {@link MetricCollector}.
-   *
-   * @param aggregators aggregators.
-   */
-  public MetricCollector(List<NamedAggregator> aggregators) {
-    this.aggregators =
-        aggregators.stream()
-            .map(aggregator -> new AbstractMap.SimpleEntry<>(aggregator, aggregator.create()))
-            .collect(Collectors.toList());
-  }
+    /**
+     * Constructor of {@link MetricCollector}.
+     *
+     * @param aggregators aggregators.
+     */
+    public MetricCollector(List<NamedAggregator> aggregators) {
+        this.aggregators = aggregators.stream().map(aggregator -> new AbstractMap.SimpleEntry<>(aggregator, aggregator.create())).collect(Collectors.toList());
+    }
 
-  /**
-   * Collect Metrics from BindingTuple.
-   *
-   * @param input {@link BindingTuple}.
-   */
-  public void collect(BindingTuple input) {
-    aggregators.forEach(
-        agg -> {
-          agg.getKey().iterate(input, agg.getValue());
-        });
-  }
+    /**
+     * Collect Metrics from BindingTuple.
+     *
+     * @param input {@link BindingTuple}.
+     */
+    public void collect(BindingTuple input) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get aggregation result from aggregators.
-   *
-   * @return List of {@link ExprValue}.
-   */
-  public List<ExprValue> results() {
-    LinkedHashMap<String, ExprValue> map = new LinkedHashMap<>();
-    aggregators.forEach(agg -> map.put(agg.getKey().getName(), agg.getValue().result()));
-    return Collections.singletonList(ExprTupleValue.fromExprValueMap(map));
-  }
+    /**
+     * Get aggregation result from aggregators.
+     *
+     * @return List of {@link ExprValue}.
+     */
+    public List<ExprValue> results() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

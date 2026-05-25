@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.jsonUDF;
 
 import static org.opensearch.sql.calcite.utils.PPLReturnTypes.INTEGER_FORCE_NULLABLE;
 import static org.opensearch.sql.expression.function.jsonUDF.JsonUtils.gson;
-
 import com.google.gson.JsonSyntaxException;
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
@@ -24,40 +22,30 @@ import org.opensearch.sql.expression.function.ImplementorUDF;
 import org.opensearch.sql.expression.function.UDFOperandMetadata;
 
 public class JsonArrayLengthFunctionImpl extends ImplementorUDF {
-  public JsonArrayLengthFunctionImpl() {
-    super(new JsonArrayLengthImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return INTEGER_FORCE_NULLABLE;
-  }
+    public JsonArrayLengthFunctionImpl() {
+        super(new JsonArrayLengthImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING;
-  }
-
-  public static class JsonArrayLengthImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ScalarFunctionImpl function =
-          (ScalarFunctionImpl)
-              ScalarFunctionImpl.create(
-                  Types.lookupMethod(JsonArrayLengthFunctionImpl.class, "eval", Object[].class));
-      return function.getImplementor().implement(translator, call, RexImpTable.NullAs.NULL);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static Object eval(Object... args) {
-    assert args.length == 1 : "Json array length only accept one argument";
-    String value = (String) args[0];
-    try {
-      List<?> target = gson.fromJson(value, List.class);
-      return target.size();
-    } catch (JsonSyntaxException e) {
-      return null;
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static class JsonArrayLengthImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Object eval(Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

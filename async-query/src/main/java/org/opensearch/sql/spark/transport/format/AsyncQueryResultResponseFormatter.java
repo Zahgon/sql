@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.transport.format;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -38,59 +37,51 @@ import org.opensearch.sql.spark.transport.model.AsyncQueryResult;
  */
 public class AsyncQueryResultResponseFormatter extends JsonResponseFormatter<AsyncQueryResult> {
 
-  public AsyncQueryResultResponseFormatter(Style style) {
-    super(style);
-  }
-
-  @Override
-  public Object buildJsonObject(AsyncQueryResult response) {
-    JsonResponse.JsonResponseBuilder json = JsonResponse.builder();
-    if (response.getStatus().equalsIgnoreCase("success")) {
-      json.total(response.size()).size(response.size());
-      json.schema(
-          response.columnNameTypes().entrySet().stream()
-              .map((entry) -> new Column(entry.getKey(), entry.getValue()))
-              .collect(Collectors.toList()));
-      json.datarows(fetchDataRows(response));
-    }
-    json.status(response.getStatus());
-    if (!Strings.isEmpty(response.getError())) {
-      json.error(response.getError());
+    public AsyncQueryResultResponseFormatter(Style style) {
+        super(style);
     }
 
-    return json.build();
-  }
-
-  private Object[][] fetchDataRows(QueryResult response) {
-    Object[][] rows = new Object[response.size()][];
-    int i = 0;
-    for (Object[] values : response) {
-      rows[i++] = values;
+    @Override
+    public Object buildJsonObject(AsyncQueryResult response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return rows;
-  }
 
-  /** org.json requires these inner data classes be public (and static) */
-  @Builder
-  @Getter
-  @JsonIgnoreProperties(ignoreUnknown = true)
-  public static class JsonResponse {
+    private Object[][] fetchDataRows(QueryResult response) {
+        Object[][] rows = new Object[response.size()][];
+        int i = 0;
+        for (Object[] values : response) {
+            rows[i++] = values;
+        }
+        return rows;
+    }
 
-    private final String status;
+    /**
+     * org.json requires these inner data classes be public (and static)
+     */
+    @Builder
+    @Getter
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class JsonResponse {
 
-    private final List<Column> schema;
+        private final String status;
 
-    private final Object[][] datarows;
+        private final List<Column> schema;
 
-    private Integer total;
-    private Integer size;
-    private final String error;
-  }
+        private final Object[][] datarows;
 
-  @RequiredArgsConstructor
-  @Getter
-  public static class Column {
-    private final String name;
-    private final String type;
-  }
+        private Integer total;
+
+        private Integer size;
+
+        private final String error;
+    }
+
+    @RequiredArgsConstructor
+    @Getter
+    public static class Column {
+
+        private final String name;
+
+        private final String type;
+    }
 }

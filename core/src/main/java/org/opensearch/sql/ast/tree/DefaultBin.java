@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import javax.annotation.Nullable;
@@ -21,15 +20,14 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @EqualsAndHashCode(callSuper = true)
 public class DefaultBin extends Bin {
 
-  @Builder
-  public DefaultBin(UnresolvedExpression field, @Nullable String alias) {
-    super(field, alias);
-    validate();
-  }
+    @Builder
+    public DefaultBin(UnresolvedExpression field, @Nullable String alias) {
+        super(field, alias);
+        validate();
+    }
 
-  @Override
-  public void validate() {
-    // Default bin has no additional parameters to validate
-    // Field validation is already handled in the base class
-  }
+    @Override
+    public void validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

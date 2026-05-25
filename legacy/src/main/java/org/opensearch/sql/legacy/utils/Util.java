@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.utils;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
@@ -39,283 +38,94 @@ import org.opensearch.transport.client.Client;
 
 public class Util {
 
-  public static final String NESTED_JOIN_TYPE = "NestedJoinType";
+    public static final String NESTED_JOIN_TYPE = "NestedJoinType";
 
-  public static final String JOIN_AGGREGATION_ERROR_PREFIX =
-      "JOIN queries do not support aggregations on the joined result.";
+    public static final String JOIN_AGGREGATION_ERROR_PREFIX = "JOIN queries do not support aggregations on the joined result.";
 
-  public static final String DOC_REDIRECT_MESSAGE = " For more information, see ";
+    public static final String DOC_REDIRECT_MESSAGE = " For more information, see ";
 
-  public static final String OPENSEARCH_DOC_BASE_URL = "https://docs.opensearch.org/";
+    public static final String OPENSEARCH_DOC_BASE_URL = "https://docs.opensearch.org/";
 
-  public static final String LIMITATION_DOC_PATH = "/search-plugins/sql/limitation/";
+    public static final String LIMITATION_DOC_PATH = "/search-plugins/sql/limitation/";
 
-  public static String joiner(List<KVValue> lists, String oper) {
-
-    if (lists.size() == 0) {
-      return null;
+    public static String joiner(List<KVValue> lists, String oper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    StringBuilder sb = new StringBuilder(lists.get(0).toString());
-    for (int i = 1; i < lists.size(); i++) {
-      sb.append(oper);
-      sb.append(lists.get(i).toString());
+    public static Object removeTableAilasFromField(Object expr, String tableAlias) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
-
-  public static Object removeTableAilasFromField(Object expr, String tableAlias) {
-
-    if (expr instanceof SQLIdentifierExpr
-        || expr instanceof SQLPropertyExpr
-        || expr instanceof SQLVariantRefExpr) {
-      String name = expr.toString().replace("`", "");
-      if (tableAlias != null) {
-        String aliasPrefix = tableAlias + ".";
-        if (name.startsWith(aliasPrefix)) {
-          String newFieldName = name.replaceFirst(aliasPrefix, "");
-          return new SQLIdentifierExpr(newFieldName);
-        }
-      }
+    public static Object expr2Object(SQLExpr expr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return expr;
-  }
 
-  public static Object expr2Object(SQLExpr expr) {
-    return expr2Object(expr, "");
-  }
+    public static Object expr2Object(SQLExpr expr, String charWithQuote) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Object expr2Object(SQLExpr expr, String charWithQuote) {
-    Object value = null;
-    if (expr instanceof SQLNumericLiteralExpr) {
-      value = ((SQLNumericLiteralExpr) expr).getNumber();
-    } else if (expr instanceof SQLCharExpr) {
-      value = charWithQuote + ((SQLCharExpr) expr).getText() + charWithQuote;
-    } else if (expr instanceof SQLIdentifierExpr) {
-      value = expr.toString();
-    } else if (expr instanceof SQLPropertyExpr) {
-      value = expr.toString();
-    } else if (expr instanceof SQLVariantRefExpr) {
-      value = expr.toString();
-    } else if (expr instanceof SQLAllColumnExpr) {
-      value = "*";
-    } else if (expr instanceof SQLValuableExpr) {
-      value = ((SQLValuableExpr) expr).getValue();
-    } else {
-      // throw new SqlParseException("can not support this type " + expr.getClass());
+    public static Object getScriptValue(SQLExpr expr) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return value;
-  }
 
-  public static Object getScriptValue(SQLExpr expr) throws SqlParseException {
-    if (expr instanceof SQLIdentifierExpr
-        || expr instanceof SQLPropertyExpr
-        || expr instanceof SQLVariantRefExpr) {
-      return "doc['" + expr.toString() + "'].value";
-    } else if (expr instanceof SQLValuableExpr) {
-      return ((SQLValuableExpr) expr).getValue();
+    public static Object getScriptValueWithQuote(SQLExpr expr, String quote) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new SqlParseException(
-        "could not parse sqlBinaryOpExpr need to be identifier/valuable got"
-            + expr.getClass().toString()
-            + " with value:"
-            + expr.toString());
-  }
 
-  public static Object getScriptValueWithQuote(SQLExpr expr, String quote)
-      throws SqlParseException {
-    if (expr instanceof SQLIdentifierExpr
-        || expr instanceof SQLPropertyExpr
-        || expr instanceof SQLVariantRefExpr) {
-      return "doc['" + expr.toString() + "'].value";
-    } else if (expr instanceof SQLCharExpr) {
-      return quote + ((SQLCharExpr) expr).getValue() + quote;
-    } else if (expr instanceof SQLIntegerExpr) {
-      return ((SQLIntegerExpr) expr).getValue();
-    } else if (expr instanceof SQLNumericLiteralExpr) {
-      return ((SQLNumericLiteralExpr) expr).getNumber();
-    } else if (expr instanceof SQLNullExpr) {
-      return ((SQLNullExpr) expr).toString().toLowerCase();
+    public static boolean isFromJoinOrUnionTable(SQLExpr expr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new SqlParseException(
-        "could not parse sqlBinaryOpExpr need to be identifier/valuable got"
-            + expr.getClass().toString()
-            + " with value:"
-            + expr.toString());
-  }
 
-  public static boolean isFromJoinOrUnionTable(SQLExpr expr) {
-    SQLObject temp = expr;
-    AtomicInteger counter = new AtomicInteger(10);
-    while (temp != null
-        && !(expr instanceof SQLSelectQueryBlock)
-        && !(expr instanceof SQLJoinTableSource)
-        && !(expr instanceof SQLUnionQuery)
-        && counter.get() > 0) {
-      counter.decrementAndGet();
-      temp = temp.getParent();
-      if (temp instanceof SQLSelectQueryBlock) {
-        SQLTableSource from = ((SQLSelectQueryBlock) temp).getFrom();
-        if (from instanceof SQLJoinTableSource || from instanceof SQLUnionQuery) {
-          return true;
-        }
-      }
-      if (temp instanceof SQLJoinTableSource || temp instanceof SQLUnionQuery) {
-        return true;
-      }
+    public static double[] KV2DoubleArr(List<KVValue> params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  public static double[] KV2DoubleArr(List<KVValue> params) {
-    double[] ds = new double[params.size()];
-    int i = 0;
-    for (KVValue v : params) {
-      ds[i] = Double.parseDouble(v.value.toString());
-      i++;
+    public static String extendedToString(SQLExpr sqlExpr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ds;
-  }
 
-  public static String extendedToString(SQLExpr sqlExpr) {
-    if (sqlExpr instanceof SQLTextLiteralExpr) {
-      return ((SQLTextLiteralExpr) sqlExpr).getText();
+    public static String[] concatStringsArrays(String[] a1, String[] a2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sqlExpr.toString();
-  }
 
-  public static String[] concatStringsArrays(String[] a1, String[] a2) {
-    String[] strings = new String[a1.length + a2.length];
-    for (int i = 0; i < a1.length; i++) {
-      strings[i] = a1[i];
+    public static Object searchPathInMap(Map<String, Object> fieldsMap, String[] path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (int i = 0; i < a2.length; i++) {
-      strings[a1.length + i] = a2[i];
-    }
-    return strings;
-  }
 
-  public static Object searchPathInMap(Map<String, Object> fieldsMap, String[] path) {
-    Map<String, Object> currentObject = fieldsMap;
-    for (int i = 0; i < path.length - 1; i++) {
-      Object valueFromCurrentMap = currentObject.get(path[i]);
-      if (valueFromCurrentMap == null) {
-        return null;
-      }
-      if (!Map.class.isAssignableFrom(valueFromCurrentMap.getClass())) {
-        return null;
-      }
-      currentObject = (Map<String, Object>) valueFromCurrentMap;
+    public static Object deepSearchInMap(Map<String, Object> fieldsMap, String field) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return currentObject.get(path[path.length - 1]);
-  }
 
-  public static Object deepSearchInMap(Map<String, Object> fieldsMap, String field) {
-    if (field.contains(".")) {
-      String[] split = field.split("\\.");
-      return searchPathInMap(fieldsMap, split);
+    public static boolean clearEmptyPaths(Map<String, Object> map) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return fieldsMap.get(field);
-  }
 
-  public static boolean clearEmptyPaths(Map<String, Object> map) {
-    if (map.size() == 0) {
-      return true;
+    public static GetIndexRequestBuilder prepareIndexRequestBuilder(Client client, IndexStatement statement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Set<String> keysToDelete = new HashSet<>();
-    for (Map.Entry<String, Object> entry : map.entrySet()) {
-      Object value = entry.getValue();
-      if (Map.class.isAssignableFrom(value.getClass())) {
-        if (clearEmptyPaths((Map<String, Object>) value)) {
-          keysToDelete.add(entry.getKey());
-        }
-      }
-    }
-    if (keysToDelete.size() != 0) {
-      if (map.size() == keysToDelete.size()) {
-        map.clear();
-        return true;
-      }
-      for (String key : keysToDelete) {
-        // TODO: seems like a bug, either fix, or just get rid of for loop and remove the first key
-        map.remove(key);
-        return false;
-      }
-    }
-    return false;
-  }
 
-  public static GetIndexRequestBuilder prepareIndexRequestBuilder(
-      Client client, IndexStatement statement) {
-    /*
-     * indexPattern represents wildcard as '.*' which is the regex syntax for matching anything but
-     * indexRequestBuilder uses the file-match syntax like UNIX which is just '*', so the pattern is converted
-     * in case its added to the request below
+    public static SQLExpr toSqlExpr(String sql) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Gets the OpenSearch major.minor version for documentation links. Converts "x.y.z" format to
+     * "x.y".
+     *
+     * @param clazz The class to get package implementation version from
+     * @return The major.minor version string, or "latest" if version cannot be determined
      */
-    String indexPattern = statement.getIndexPattern().replace(".*", "*");
+    public static String getDocumentationVersion(Class<?> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /*
-     * Ideally all features should be removed from the indexRequest used in SHOW to prevent wasted data
-     * since only the index name is required in the JDBC format response. However, the type is obtained from the
-     * mappings response so this feature will need to be set if retrieving type is necessary in other formats.
-     * (For the time being it is included since the GUI returns types for SHOW queries)
+    /**
+     * Builds a complete OpenSearch documentation URL for JOIN aggregation limitation.
+     *
+     * @param clazz The class to get package implementation version from
+     * @return Complete documentation URL with version
      */
-    GetIndexRequestBuilder indexRequestBuilder =
-        client
-            .admin()
-            .indices()
-            .prepareGetIndex()
-            .setFeatures(GetIndexRequest.Feature.MAPPINGS)
-            .setLocal(true);
-
-    /*
-     * Since the index request supports index names with wildcard (*) but not (.) it is checked for here so that the
-     * results returned can be reduced if possible (the regex checks in the ResultSet classes handle the rest).
-     */
-    if (!indexPattern.contains(".")) {
-      indexRequestBuilder.addIndices(indexPattern);
+    public static String getJoinAggregationDocumentationUrl(Class<?> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return indexRequestBuilder;
-  }
-
-  public static SQLExpr toSqlExpr(String sql) {
-    SQLExprParser parser = new ElasticSqlExprParser(sql);
-    SQLExpr expr = parser.expr();
-
-    if (parser.getLexer().token() != Token.EOF) {
-      throw new ParserException("Illegal SQL expression : " + sql);
-    }
-    return expr;
-  }
-
-  /**
-   * Gets the OpenSearch major.minor version for documentation links. Converts "x.y.z" format to
-   * "x.y".
-   *
-   * @param clazz The class to get package implementation version from
-   * @return The major.minor version string, or "latest" if version cannot be determined
-   */
-  public static String getDocumentationVersion(Class<?> clazz) {
-    String version = clazz.getPackage().getImplementationVersion();
-    if (version == null) {
-      return "latest";
-    }
-    String[] parts = version.split("\\.");
-    if (parts.length >= 2) {
-      return parts[0] + "." + parts[1];
-    }
-    return "latest";
-  }
-
-  /**
-   * Builds a complete OpenSearch documentation URL for JOIN aggregation limitation.
-   *
-   * @param clazz The class to get package implementation version from
-   * @return Complete documentation URL with version
-   */
-  public static String getJoinAggregationDocumentationUrl(Class<?> clazz) {
-    return OPENSEARCH_DOC_BASE_URL + getDocumentationVersion(clazz) + LIMITATION_DOC_PATH;
-  }
 }

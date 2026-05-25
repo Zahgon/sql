@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import javax.annotation.Nullable;
@@ -21,26 +20,25 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @EqualsAndHashCode(callSuper = true)
 public class MinSpanBin extends Bin {
 
-  private final UnresolvedExpression minspan;
+    private final UnresolvedExpression minspan;
 
-  @Nullable private final UnresolvedExpression start;
+    @Nullable
+    private final UnresolvedExpression start;
 
-  @Nullable private final UnresolvedExpression end;
+    @Nullable
+    private final UnresolvedExpression end;
 
-  @Builder
-  public MinSpanBin(
-      UnresolvedExpression field,
-      @Nullable String alias,
-      UnresolvedExpression minspan,
-      @Nullable UnresolvedExpression start,
-      @Nullable UnresolvedExpression end) {
-    super(field, alias);
-    this.minspan = minspan;
-    this.start = start;
-    this.end = end;
-    validate();
-  }
+    @Builder
+    public MinSpanBin(UnresolvedExpression field, @Nullable String alias, UnresolvedExpression minspan, @Nullable UnresolvedExpression start, @Nullable UnresolvedExpression end) {
+        super(field, alias);
+        this.minspan = minspan;
+        this.start = start;
+        this.end = end;
+        validate();
+    }
 
-  @Override
-  public void validate() {}
+    @Override
+    public void validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

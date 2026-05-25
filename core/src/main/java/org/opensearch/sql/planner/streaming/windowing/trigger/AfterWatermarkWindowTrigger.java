@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.streaming.windowing.trigger;
 
 import lombok.RequiredArgsConstructor;
@@ -17,14 +16,13 @@ import org.opensearch.sql.planner.streaming.windowing.Window;
 @RequiredArgsConstructor
 public class AfterWatermarkWindowTrigger implements WindowTrigger {
 
-  /** Stream context that contains the current watermark. */
-  private final StreamContext context;
+    /**
+     * Stream context that contains the current watermark.
+     */
+    private final StreamContext context;
 
-  @Override
-  public TriggerResult trigger(Window window) {
-    if (window.maxTimestamp() <= context.getWatermark()) {
-      return TriggerResult.FIRE;
+    @Override
+    public TriggerResult trigger(Window window) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return TriggerResult.CONTINUE;
-  }
 }

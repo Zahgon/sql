@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api;
 
 import static org.opensearch.sql.monitor.profile.MetricName.ANALYZE;
-
 import lombok.RequiredArgsConstructor;
 import org.apache.calcite.rel.RelCollation;
 import org.apache.calcite.rel.RelCollations;
@@ -31,105 +29,87 @@ import org.opensearch.sql.common.antlr.SyntaxCheckException;
  */
 public class UnifiedQueryPlanner {
 
-  /** Planning strategy selected at construction time based on query type. */
-  private final PlanningStrategy strategy;
+    /**
+     * Planning strategy selected at construction time based on query type.
+     */
+    private final PlanningStrategy strategy;
 
-  /** Unified query context for profiling support. */
-  private final UnifiedQueryContext context;
-
-  /**
-   * Constructs a UnifiedQueryPlanner with a unified query context.
-   *
-   * @param context the unified query context containing CalcitePlanContext
-   */
-  public UnifiedQueryPlanner(UnifiedQueryContext context) {
-    this.context = context;
-    this.strategy = new CustomVisitorStrategy(context);
-  }
-
-  /**
-   * Parses and analyzes a query string into a Calcite logical plan (RelNode). TODO: Generate
-   * optimal physical plan to fully unify query execution and leverage Calcite's optimizer.
-   *
-   * @param query the raw query string in PPL or SQL syntax
-   * @return a logical plan representing the query
-   */
-  public RelNode plan(String query) {
-    try {
-      return context.measure(
-          ANALYZE,
-          () -> {
-            RelNode plan = strategy.plan(query);
-            for (var shuttle : context.getLangSpec().postAnalysisRules()) {
-              plan = plan.accept(shuttle);
-            }
-            return plan;
-          });
-    } catch (SyntaxCheckException | UnsupportedOperationException e) {
-      throw e;
-    } catch (Exception e) {
-      throw new IllegalStateException("Failed to plan query", e);
-    }
-  }
-
-  /** Strategy interface for language-specific planning logic. */
-  private interface PlanningStrategy {
-    RelNode plan(String query) throws Exception;
-  }
-
-  /** ANSI SQL planning using Calcite's native SqlParser → SqlValidator → SqlToRelConverter. */
-  @RequiredArgsConstructor
-  private static class CalciteNativeStrategy implements PlanningStrategy {
+    /**
+     * Unified query context for profiling support.
+     */
     private final UnifiedQueryContext context;
 
-    @Override
-    public RelNode plan(String query) throws Exception {
-      try (Planner planner = Frameworks.getPlanner(context.getPlanContext().config)) {
-        SqlNode parsed = planner.parse(query);
-        if (!parsed.isA(SqlKind.QUERY)) {
-          throw new UnsupportedOperationException(
-              "Only query statements are supported. Got: " + parsed.getKind());
-        }
-
-        // TODO: move post-parse rewriting into CalciteSqlQueryParser
-        SqlNode rewritten = parsed;
-        for (SqlVisitor<SqlNode> visitor : context.getLangSpec().postParseRules()) {
-          rewritten = rewritten.accept(visitor);
-        }
-
-        SqlNode validated = planner.validate(rewritten);
-        RelRoot relRoot = planner.rel(validated);
-        return relRoot.project();
-      }
-    }
-  }
-
-  /** AST-based planning via context-owned parser → UnresolvedPlan → CalciteRelNodeVisitor. */
-  private static class CustomVisitorStrategy implements PlanningStrategy {
-    private final UnifiedQueryContext context;
-    private final UnifiedQueryParser<UnresolvedPlan> parser;
-    private final CalciteRelNodeVisitor relNodeVisitor =
-        new CalciteRelNodeVisitor(new EmptyDataSourceService());
-
-    @SuppressWarnings("unchecked")
-    CustomVisitorStrategy(UnifiedQueryContext context) {
-      this.context = context;
-      this.parser = (UnifiedQueryParser<UnresolvedPlan>) context.getParser();
+    /**
+     * Constructs a UnifiedQueryPlanner with a unified query context.
+     *
+     * @param context the unified query context containing CalcitePlanContext
+     */
+    public UnifiedQueryPlanner(UnifiedQueryContext context) {
+        this.context = context;
+        this.strategy = new CustomVisitorStrategy(context);
     }
 
-    @Override
+    /**
+     * Parses and analyzes a query string into a Calcite logical plan (RelNode). TODO: Generate
+     * optimal physical plan to fully unify query execution and leverage Calcite's optimizer.
+     *
+     * @param query the raw query string in PPL or SQL syntax
+     * @return a logical plan representing the query
+     */
     public RelNode plan(String query) {
-      UnresolvedPlan ast = parser.parse(query);
-      RelNode logical = relNodeVisitor.analyze(ast, context.getPlanContext());
-      return preserveCollation(logical);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private RelNode preserveCollation(RelNode logical) {
-      RelCollation collation = logical.getTraitSet().getCollation();
-      if (!(logical instanceof Sort) && collation != RelCollations.EMPTY) {
-        return LogicalSort.create(logical, collation, null, null);
-      }
-      return logical;
+    /**
+     * Strategy interface for language-specific planning logic.
+     */
+    private interface PlanningStrategy {
+
+        RelNode plan(String query) throws Exception;
     }
-  }
+
+    /**
+     * ANSI SQL planning using Calcite's native SqlParser → SqlValidator → SqlToRelConverter.
+     */
+    @RequiredArgsConstructor
+    private static class CalciteNativeStrategy implements PlanningStrategy {
+
+        private final UnifiedQueryContext context;
+
+        @Override
+        public RelNode plan(String query) throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    /**
+     * AST-based planning via context-owned parser → UnresolvedPlan → CalciteRelNodeVisitor.
+     */
+    private static class CustomVisitorStrategy implements PlanningStrategy {
+
+        private final UnifiedQueryContext context;
+
+        private final UnifiedQueryParser<UnresolvedPlan> parser;
+
+        private final CalciteRelNodeVisitor relNodeVisitor = new CalciteRelNodeVisitor(new EmptyDataSourceService());
+
+        @SuppressWarnings("unchecked")
+        CustomVisitorStrategy(UnifiedQueryContext context) {
+            this.context = context;
+            this.parser = (UnifiedQueryParser<UnresolvedPlan>) context.getParser();
+        }
+
+        @Override
+        public RelNode plan(String query) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private RelNode preserveCollation(RelNode logical) {
+            RelCollation collation = logical.getTraitSet().getCollation();
+            if (!(logical instanceof Sort) && collation != RelCollations.EMPTY) {
+                return LogicalSort.create(logical, collation, null, null);
+            }
+            return logical;
+        }
+    }
 }

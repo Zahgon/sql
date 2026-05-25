@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.rest;
 
 import static org.opensearch.core.rest.RestStatus.BAD_REQUEST;
@@ -11,7 +10,6 @@ import static org.opensearch.core.rest.RestStatus.TOO_MANY_REQUESTS;
 import static org.opensearch.rest.RestRequest.Method.DELETE;
 import static org.opensearch.rest.RestRequest.Method.GET;
 import static org.opensearch.rest.RestRequest.Method.POST;
-
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 import java.util.List;
@@ -52,251 +50,151 @@ import org.opensearch.transport.client.node.NodeClient;
 @RequiredArgsConstructor
 public class RestAsyncQueryManagementAction extends BaseRestHandler {
 
-  public static final String ASYNC_QUERY_ACTIONS = "async_query_actions";
-  public static final String BASE_ASYNC_QUERY_ACTION_URL = "/_plugins/_async_query";
+    public static final String ASYNC_QUERY_ACTIONS = "async_query_actions";
 
-  private static final Logger LOG = LogManager.getLogger(RestAsyncQueryManagementAction.class);
+    public static final String BASE_ASYNC_QUERY_ACTION_URL = "/_plugins/_async_query";
 
-  private final OpenSearchSettings settings;
+    private static final Logger LOG = LogManager.getLogger(RestAsyncQueryManagementAction.class);
 
-  @Override
-  public String getName() {
-    return ASYNC_QUERY_ACTIONS;
-  }
+    private final OpenSearchSettings settings;
 
-  @Override
-  public List<Route> routes() {
-    return ImmutableList.of(
-
-        /*
-         *
-         * Create a new async query using spark execution engine.
-         * Request URL: POST
-         * Request body:
-         * Ref [org.opensearch.sql.spark.transport.model.CreateAsyncQueryActionRequest]
-         * Response body:
-         * Ref [org.opensearch.sql.spark.transport.model.CreateAsyncQueryActionResponse]
-         */
-        new Route(POST, BASE_ASYNC_QUERY_ACTION_URL),
-
-        /*
-         *
-         * GET Async Query result with in spark execution engine.
-         * Request URL: GET
-         * Request body:
-         * Ref [org.opensearch.sql.spark.transport.model.GetAsyncQueryResultActionRequest]
-         * Response body:
-         * Ref [org.opensearch.sql.spark.transport.model.GetAsyncQueryResultActionResponse]
-         */
-        new Route(
-            GET, String.format(Locale.ROOT, "%s/{%s}", BASE_ASYNC_QUERY_ACTION_URL, "queryId")),
-
-        /*
-         *
-         * Cancel a job within spark execution engine.
-         * Request URL: DELETE
-         * Request body:
-         * Ref [org.opensearch.sql.spark.transport.model.CancelAsyncQueryActionRequest]
-         * Response body:
-         * Ref [org.opensearch.sql.spark.transport.model.CancelAsyncQueryActionResponse]
-         */
-        new Route(
-            DELETE, String.format(Locale.ROOT, "%s/{%s}", BASE_ASYNC_QUERY_ACTION_URL, "queryId")));
-  }
-
-  @Override
-  protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient)
-      throws IOException {
-    if (!dataSourcesEnabled()) {
-      return dataSourcesDisabledError(restRequest);
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    switch (restRequest.method()) {
-      case POST:
-        return executePostRequest(restRequest, nodeClient);
-      case GET:
-        return executeGetAsyncQueryResultRequest(restRequest, nodeClient);
-      case DELETE:
-        return executeDeleteRequest(restRequest, nodeClient);
-      default:
-        return restChannel ->
-            restChannel.sendResponse(
-                new BytesRestResponse(
-                    RestStatus.METHOD_NOT_ALLOWED, String.valueOf(restRequest.method())));
+
+    @Override
+    public List<Route> routes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private RestChannelConsumer executePostRequest(RestRequest restRequest, NodeClient nodeClient) {
-    return restChannel -> {
-      try {
-        MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CREATE_API_REQUEST_COUNT);
-        CreateAsyncQueryRequest submitJobRequest =
-            CreateAsyncQueryRequestConverter.fromXContentParser(restRequest.contentParser());
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportCreateAsyncQueryRequestAction.ACTION_TYPE,
-                    new CreateAsyncQueryActionRequest(submitJobRequest),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          CreateAsyncQueryActionResponse createAsyncQueryActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.CREATED,
-                                "application/json; charset=UTF-8",
-                                createAsyncQueryActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel, restRequest.method());
-                      }
-                    }));
-      } catch (Exception e) {
-        handleException(e, restChannel, restRequest.method());
-      }
-    };
-  }
-
-  private RestChannelConsumer executeGetAsyncQueryResultRequest(
-      RestRequest restRequest, NodeClient nodeClient) {
-    MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_REQUEST_COUNT);
-    String queryId = restRequest.param("queryId");
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportGetAsyncQueryResultAction.ACTION_TYPE,
-                    new GetAsyncQueryResultActionRequest(queryId),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          GetAsyncQueryResultActionResponse getAsyncQueryResultActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                getAsyncQueryResultActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel, restRequest.method());
-                      }
-                    }));
-  }
-
-  private void handleException(
-      Exception e, RestChannel restChannel, RestRequest.Method requestMethod) {
-    if (e instanceof OpenSearchException) {
-      OpenSearchException exception = (OpenSearchException) e;
-      reportError(restChannel, exception, exception.status());
-      addCustomerErrorMetric(requestMethod);
-    } else if (e instanceof ConcurrencyLimitExceededException) {
-      LOG.error("Too many request", e);
-      reportError(restChannel, e, TOO_MANY_REQUESTS);
-      addCustomerErrorMetric(requestMethod);
-    } else {
-      LOG.error("Error happened during request handling", e);
-      if (isClientError(e)) {
-        reportError(restChannel, e, BAD_REQUEST);
-        addCustomerErrorMetric(requestMethod);
-      } else {
-        reportError(restChannel, e, INTERNAL_SERVER_ERROR);
-        addSystemErrorMetric(requestMethod);
-      }
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private RestChannelConsumer executeDeleteRequest(RestRequest restRequest, NodeClient nodeClient) {
-    MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CANCEL_API_REQUEST_COUNT);
-    String queryId = restRequest.param("queryId");
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportCancelAsyncQueryRequestAction.ACTION_TYPE,
-                    new CancelAsyncQueryActionRequest(queryId),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          CancelAsyncQueryActionResponse cancelAsyncQueryActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.NO_CONTENT,
-                                "application/json; charset=UTF-8",
-                                cancelAsyncQueryActionResponse.getResult()));
-                      }
+    private RestChannelConsumer executePostRequest(RestRequest restRequest, NodeClient nodeClient) {
+        return restChannel -> {
+            try {
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CREATE_API_REQUEST_COUNT);
+                CreateAsyncQueryRequest submitJobRequest = CreateAsyncQueryRequestConverter.fromXContentParser(restRequest.contentParser());
+                Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportCreateAsyncQueryRequestAction.ACTION_TYPE, new CreateAsyncQueryActionRequest(submitJobRequest), new ActionListener<>() {
 
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel, restRequest.method());
-                      }
-                    }));
-  }
+                    @Override
+                    public void onResponse(CreateAsyncQueryActionResponse createAsyncQueryActionResponse) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
 
-  private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
-    channel.sendResponse(
-        new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
-  }
-
-  private static boolean isClientError(Exception e) {
-    return e instanceof IllegalArgumentException
-        || e instanceof IllegalStateException
-        || e instanceof DataSourceClientException
-        || e instanceof AsyncQueryNotFoundException
-        || e instanceof IllegalAccessException;
-  }
-
-  private void addSystemErrorMetric(RestRequest.Method requestMethod) {
-    switch (requestMethod) {
-      case POST:
-        MetricUtils.incrementNumericalMetric(
-            MetricName.ASYNC_QUERY_CREATE_API_FAILED_REQ_COUNT_SYS);
-        break;
-      case GET:
-        MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_FAILED_REQ_COUNT_SYS);
-        break;
-      case DELETE:
-        MetricUtils.incrementNumericalMetric(
-            MetricName.ASYNC_QUERY_CANCEL_API_FAILED_REQ_COUNT_SYS);
-        break;
+                    @Override
+                    public void onFailure(Exception e) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+                }));
+            } catch (Exception e) {
+                handleException(e, restChannel, restRequest.method());
+            }
+        };
     }
-  }
 
-  private void addCustomerErrorMetric(RestRequest.Method requestMethod) {
-    switch (requestMethod) {
-      case POST:
-        MetricUtils.incrementNumericalMetric(
-            MetricName.ASYNC_QUERY_CREATE_API_FAILED_REQ_COUNT_CUS);
-        break;
-      case GET:
-        MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_FAILED_REQ_COUNT_CUS);
-        break;
-      case DELETE:
-        MetricUtils.incrementNumericalMetric(
-            MetricName.ASYNC_QUERY_CANCEL_API_FAILED_REQ_COUNT_CUS);
-        break;
+    private RestChannelConsumer executeGetAsyncQueryResultRequest(RestRequest restRequest, NodeClient nodeClient) {
+        MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_REQUEST_COUNT);
+        String queryId = restRequest.param("queryId");
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportGetAsyncQueryResultAction.ACTION_TYPE, new GetAsyncQueryResultActionRequest(queryId), new ActionListener<>() {
+
+            @Override
+            public void onResponse(GetAsyncQueryResultActionResponse getAsyncQueryResultActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
     }
-  }
 
-  private boolean dataSourcesEnabled() {
-    return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
-  }
+    private void handleException(Exception e, RestChannel restChannel, RestRequest.Method requestMethod) {
+        if (e instanceof OpenSearchException) {
+            OpenSearchException exception = (OpenSearchException) e;
+            reportError(restChannel, exception, exception.status());
+            addCustomerErrorMetric(requestMethod);
+        } else if (e instanceof ConcurrencyLimitExceededException) {
+            LOG.error("Too many request", e);
+            reportError(restChannel, e, TOO_MANY_REQUESTS);
+            addCustomerErrorMetric(requestMethod);
+        } else {
+            LOG.error("Error happened during request handling", e);
+            if (isClientError(e)) {
+                reportError(restChannel, e, BAD_REQUEST);
+                addCustomerErrorMetric(requestMethod);
+            } else {
+                reportError(restChannel, e, INTERNAL_SERVER_ERROR);
+                addSystemErrorMetric(requestMethod);
+            }
+        }
+    }
 
-  private RestChannelConsumer dataSourcesDisabledError(RestRequest request) {
+    private RestChannelConsumer executeDeleteRequest(RestRequest restRequest, NodeClient nodeClient) {
+        MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CANCEL_API_REQUEST_COUNT);
+        String queryId = restRequest.param("queryId");
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportCancelAsyncQueryRequestAction.ACTION_TYPE, new CancelAsyncQueryActionRequest(queryId), new ActionListener<>() {
 
-    RestRequestUtil.consumeAllRequestParameters(request);
+            @Override
+            public void onResponse(CancelAsyncQueryActionResponse cancelAsyncQueryActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-    return channel -> {
-      reportError(
-          channel,
-          new IllegalAccessException(
-              String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue())),
-          BAD_REQUEST);
-    };
-  }
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
+        channel.sendResponse(new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
+    }
+
+    private static boolean isClientError(Exception e) {
+        return e instanceof IllegalArgumentException || e instanceof IllegalStateException || e instanceof DataSourceClientException || e instanceof AsyncQueryNotFoundException || e instanceof IllegalAccessException;
+    }
+
+    private void addSystemErrorMetric(RestRequest.Method requestMethod) {
+        switch(requestMethod) {
+            case POST:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CREATE_API_FAILED_REQ_COUNT_SYS);
+                break;
+            case GET:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_FAILED_REQ_COUNT_SYS);
+                break;
+            case DELETE:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CANCEL_API_FAILED_REQ_COUNT_SYS);
+                break;
+        }
+    }
+
+    private void addCustomerErrorMetric(RestRequest.Method requestMethod) {
+        switch(requestMethod) {
+            case POST:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CREATE_API_FAILED_REQ_COUNT_CUS);
+                break;
+            case GET:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_GET_API_FAILED_REQ_COUNT_CUS);
+                break;
+            case DELETE:
+                MetricUtils.incrementNumericalMetric(MetricName.ASYNC_QUERY_CANCEL_API_FAILED_REQ_COUNT_CUS);
+                break;
+        }
+    }
+
+    private boolean dataSourcesEnabled() {
+        return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
+    }
+
+    private RestChannelConsumer dataSourcesDisabledError(RestRequest request) {
+        RestRequestUtil.consumeAllRequestParameters(request);
+        return channel -> {
+            reportError(channel, new IllegalAccessException(String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue())), BAD_REQUEST);
+        };
+    }
 }

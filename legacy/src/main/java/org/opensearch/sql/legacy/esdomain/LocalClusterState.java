@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.esdomain;
 
 import java.util.Arrays;
@@ -39,119 +38,85 @@ import org.opensearch.transport.client.Client;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class LocalClusterState {
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  /** Singleton instance */
-  private static LocalClusterState INSTANCE;
+    /**
+     * Singleton instance
+     */
+    private static LocalClusterState INSTANCE;
 
-  /** Current cluster state on local node */
-  private ClusterService clusterService;
+    /**
+     * Current cluster state on local node
+     */
+    private ClusterService clusterService;
 
-  private Client client;
+    private Client client;
 
-  private OpenSearchSettings pluginSettings;
+    private OpenSearchSettings pluginSettings;
 
-  /** Latest setting value for each registered key. Thread-safe is required. */
-  private final Map<String, Object> latestSettings = new ConcurrentHashMap<>();
+    /**
+     * Latest setting value for each registered key. Thread-safe is required.
+     */
+    private final Map<String, Object> latestSettings = new ConcurrentHashMap<>();
 
-  public static synchronized LocalClusterState state() {
-    if (INSTANCE == null) {
-      INSTANCE = new LocalClusterState();
+    public static synchronized LocalClusterState state() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return INSTANCE;
-  }
 
-  /** Give testing code a chance to inject mock object */
-  public static synchronized void state(LocalClusterState instance) {
-    INSTANCE = instance;
-  }
-
-  /**
-   * Sets the ClusterService used to receive ClusterSetting update notifications.
-   *
-   * @param clusterService The non-null cluster service instance.
-   */
-  public void setClusterService(@NonNull ClusterService clusterService) {
-    this.clusterService = clusterService;
-  }
-
-  /**
-   * Sets the Client used to interact with OpenSearch core.
-   *
-   * @param client The non-null client instance
-   */
-  public void setClient(@NonNull Client client) {
-    this.client = client;
-  }
-
-  /**
-   * Sets the plugin's settings.
-   *
-   * @param settings The non-null plugin settings instance
-   */
-  public void setPluginSettings(@NonNull OpenSearchSettings settings) {
-
-    this.pluginSettings = settings;
-
-    for (Setting<?> setting : settings.getSettings()) {
-      clusterService
-          .getClusterSettings()
-          .addSettingsUpdateConsumer(
-              setting,
-              newVal -> {
-                if (LOG.isDebugEnabled()) {
-                  LOG.debug("The value of setting [{}] changed to [{}]", setting.getKey(), newVal);
-                }
-                latestSettings.put(setting.getKey(), newVal);
-              });
+    /**
+     * Give testing code a chance to inject mock object
+     */
+    public static synchronized void state(LocalClusterState instance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Get plugin setting value by key. Return default value if not configured explicitly.
-   *
-   * @param key setting key registered during plugin bootstrap.
-   * @return setting value or default.
-   */
-  @SuppressWarnings("unchecked")
-  public <T> T getSettingValue(Settings.Key key) {
-    Objects.requireNonNull(pluginSettings, "SQL plugin setting is null");
-    return (T) latestSettings.getOrDefault(key.getKeyValue(), pluginSettings.getSettingValue(key));
-  }
-
-  /**
-   * Get field mappings by index expressions. Because IndexMetaData/MappingMetaData is hard to
-   * convert to FieldMappingMetaData, custom mapping domain objects are being used here. In future,
-   * it should be moved to domain model layer for all OpenSearch specific knowledge.
-   *
-   * @param indices index name expression
-   * @return index mapping(s)
-   */
-  public IndexMappings getFieldMappings(String[] indices) {
-    Objects.requireNonNull(client, "Client is null");
-
-    try {
-
-      Map<String, MappingMetadata> mappingMetadata =
-          client
-              .admin()
-              .indices()
-              .prepareGetMappings(indices)
-              .setLocal(true)
-              .setIndicesOptions(IndicesOptions.strictExpandOpen())
-              .execute()
-              .actionGet(0, TimeUnit.NANOSECONDS)
-              .mappings();
-
-      IndexMappings mappings = new IndexMappings(mappingMetadata);
-
-      LOG.debug("Found mappings: {}", mappings);
-      return mappings;
-    } catch (IndexNotFoundException e) {
-      throw e;
-    } catch (Exception e) {
-      throw new IllegalStateException(
-          "Failed to read mapping in cluster state for indices=" + Arrays.toString(indices), e);
+    /**
+     * Sets the ClusterService used to receive ClusterSetting update notifications.
+     *
+     * @param clusterService The non-null cluster service instance.
+     */
+    public void setClusterService(@NonNull ClusterService clusterService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    /**
+     * Sets the Client used to interact with OpenSearch core.
+     *
+     * @param client The non-null client instance
+     */
+    public void setClient(@NonNull Client client) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Sets the plugin's settings.
+     *
+     * @param settings The non-null plugin settings instance
+     */
+    public void setPluginSettings(@NonNull OpenSearchSettings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Get plugin setting value by key. Return default value if not configured explicitly.
+     *
+     * @param key setting key registered during plugin bootstrap.
+     * @return setting value or default.
+     */
+    @SuppressWarnings("unchecked")
+    public <T> T getSettingValue(Settings.Key key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Get field mappings by index expressions. Because IndexMetaData/MappingMetaData is hard to
+     * convert to FieldMappingMetaData, custom mapping domain objects are being used here. In future,
+     * it should be moved to domain model layer for all OpenSearch specific knowledge.
+     *
+     * @param indices index name expression
+     * @return index mapping(s)
+     */
+    public IndexMappings getFieldMappings(String[] indices) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

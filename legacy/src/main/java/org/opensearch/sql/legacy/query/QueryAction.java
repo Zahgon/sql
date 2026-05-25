@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query;
 
 import java.io.IOException;
@@ -36,202 +35,95 @@ import org.opensearch.transport.client.Client;
  */
 public abstract class QueryAction {
 
-  protected final Query query;
-  protected final Client client;
-  protected SqlRequest sqlRequest = SqlRequest.NULL;
-  protected ColumnTypeProvider scriptColumnType;
-  protected Format format;
+    protected final Query query;
 
-  public QueryAction(Client client, Query query) {
-    this.client = client;
-    this.query = query;
-  }
+    protected final Client client;
 
-  public Client getClient() {
-    return client;
-  }
+    protected SqlRequest sqlRequest = SqlRequest.NULL;
 
-  public QueryStatement getQueryStatement() {
-    return query;
-  }
+    protected ColumnTypeProvider scriptColumnType;
 
-  public void setSqlRequest(SqlRequest sqlRequest) {
-    this.sqlRequest = sqlRequest;
-  }
+    protected Format format;
 
-  public void setColumnTypeProvider(ColumnTypeProvider scriptColumnType) {
-    this.scriptColumnType = scriptColumnType;
-  }
+    public QueryAction(Client client, Query query) {
+        this.client = client;
+        this.query = query;
+    }
 
-  public SqlRequest getSqlRequest() {
-    return sqlRequest;
-  }
+    public Client getClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setFormat(Format format) {
-    this.format = format;
-  }
+    public QueryStatement getQueryStatement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Format getFormat() {
-    return this.format;
-  }
+    public void setSqlRequest(SqlRequest sqlRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ColumnTypeProvider getScriptColumnType() {
-    return scriptColumnType;
-  }
+    public void setColumnTypeProvider(ColumnTypeProvider scriptColumnType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * @return List of field names produced by the query
-   */
-  public Optional<List<String>> getFieldNames() {
-    return Optional.empty();
-  }
+    public SqlRequest getSqlRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected void updateRequestWithCollapse(Select select, SearchRequestBuilder request)
-      throws SqlParseException {
-    for (Hint hint : select.getHints()) {
-      if (hint.getType() == HintType.COLLAPSE
-          && hint.getParams() != null
-          && 0 < hint.getParams().length) {
-        try (XContentParser parser =
-            JsonXContent.jsonXContent.createParser(
-                NamedXContentRegistry.EMPTY,
-                LoggingDeprecationHandler.INSTANCE,
-                hint.getParams()[0].toString())) {
-          request.setCollapse(CollapseBuilder.fromXContent(parser));
-        } catch (IOException e) {
-          throw new SqlParseException("could not parse collapse hint: " + e.getMessage());
+    public void setFormat(Format format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Format getFormat() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ColumnTypeProvider getScriptColumnType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * @return List of field names produced by the query
+     */
+    public Optional<List<String>> getFieldNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void updateRequestWithCollapse(Select select, SearchRequestBuilder request) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void updateRequestWithPostFilter(Select select, SearchRequestBuilder request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void updateRequestWithIndexAndRoutingOptions(Select select, SearchRequestBuilder request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void updateRequestWithHighlight(Select select, SearchRequestBuilder request) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected HighlightBuilder.Field parseHighlightField(Object[] params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private char[] fromArrayListToCharArray(ArrayList arrayList) {
+        char[] chars = new char[arrayList.size()];
+        int i = 0;
+        for (Object item : arrayList) {
+            chars[i] = item.toString().charAt(0);
+            i++;
         }
-      }
+        return chars;
     }
-  }
 
-  protected void updateRequestWithPostFilter(Select select, SearchRequestBuilder request) {
-    for (Hint hint : select.getHints()) {
-      if (hint.getType() == HintType.POST_FILTER
-          && hint.getParams() != null
-          && 0 < hint.getParams().length) {
-        request.setPostFilter(QueryBuilders.wrapperQuery(hint.getParams()[0].toString()));
-      }
-    }
-  }
-
-  protected void updateRequestWithIndexAndRoutingOptions(
-      Select select, SearchRequestBuilder request) {
-    for (Hint hint : select.getHints()) {
-      if (hint.getType() == HintType.IGNORE_UNAVAILABLE) {
-        // saving the defaults from TransportClient search
-        request.setIndicesOptions(
-            IndicesOptions.fromOptions(
-                true, false, true, false, IndicesOptions.strictExpandOpenAndForbidClosed()));
-      }
-      if (hint.getType() == HintType.ROUTINGS) {
-        Object[] routings = hint.getParams();
-        String[] routingsAsStringArray = new String[routings.length];
-        for (int i = 0; i < routings.length; i++) {
-          routingsAsStringArray[i] = routings[i].toString();
-        }
-        request.setRouting(routingsAsStringArray);
-      }
-    }
-  }
-
-  protected void updateRequestWithHighlight(Select select, SearchRequestBuilder request) {
-    boolean foundAnyHighlights = false;
-    HighlightBuilder highlightBuilder = new HighlightBuilder();
-    for (Hint hint : select.getHints()) {
-      if (hint.getType() == HintType.HIGHLIGHT) {
-        HighlightBuilder.Field highlightField = parseHighlightField(hint.getParams());
-        if (highlightField != null) {
-          foundAnyHighlights = true;
-          highlightBuilder.field(highlightField);
-        }
-      }
-    }
-    if (foundAnyHighlights) {
-      request.highlighter(highlightBuilder);
-    }
-  }
-
-  protected HighlightBuilder.Field parseHighlightField(Object[] params) {
-    if (params == null || params.length == 0 || params.length > 2) {
-      // todo: exception.
-    }
-    HighlightBuilder.Field field = new HighlightBuilder.Field(params[0].toString());
-    if (params.length == 1) {
-      return field;
-    }
-    Map<String, Object> highlightParams = (Map<String, Object>) params[1];
-
-    for (Map.Entry<String, Object> param : highlightParams.entrySet()) {
-      switch (param.getKey()) {
-        case "type":
-          field.highlighterType((String) param.getValue());
-          break;
-        case "boundary_chars":
-          field.boundaryChars(fromArrayListToCharArray((ArrayList) param.getValue()));
-          break;
-        case "boundary_max_scan":
-          field.boundaryMaxScan((Integer) param.getValue());
-          break;
-        case "force_source":
-          field.forceSource((Boolean) param.getValue());
-          break;
-        case "fragmenter":
-          field.fragmenter((String) param.getValue());
-          break;
-        case "fragment_offset":
-          field.fragmentOffset((Integer) param.getValue());
-          break;
-        case "fragment_size":
-          field.fragmentSize((Integer) param.getValue());
-          break;
-        case "highlight_filter":
-          field.highlightFilter((Boolean) param.getValue());
-          break;
-        case "matched_fields":
-          field.matchedFields((String[]) ((ArrayList) param.getValue()).toArray(new String[0]));
-          break;
-        case "no_match_size":
-          field.noMatchSize((Integer) param.getValue());
-          break;
-        case "num_of_fragments":
-          field.numOfFragments((Integer) param.getValue());
-          break;
-        case "order":
-          field.order((String) param.getValue());
-          break;
-        case "phrase_limit":
-          field.phraseLimit((Integer) param.getValue());
-          break;
-        case "post_tags":
-          field.postTags((String[]) ((ArrayList) param.getValue()).toArray(new String[0]));
-          break;
-        case "pre_tags":
-          field.preTags((String[]) ((ArrayList) param.getValue()).toArray(new String[0]));
-          break;
-        case "require_field_match":
-          field.requireFieldMatch((Boolean) param.getValue());
-          break;
-      }
-    }
-    return field;
-  }
-
-  private char[] fromArrayListToCharArray(ArrayList arrayList) {
-    char[] chars = new char[arrayList.size()];
-    int i = 0;
-    for (Object item : arrayList) {
-      chars[i] = item.toString().charAt(0);
-      i++;
-    }
-    return chars;
-  }
-
-  /**
-   * Prepare the request, and return OpenSearch request.
-   *
-   * @return ActionRequestBuilder (OpenSearch request)
-   * @throws SqlParseException
-   */
-  public abstract SqlElasticRequestBuilder explain() throws SqlParseException;
+    /**
+     * Prepare the request, and return OpenSearch request.
+     *
+     * @return ActionRequestBuilder (OpenSearch request)
+     * @throws SqlParseException
+     */
+    public abstract SqlElasticRequestBuilder explain() throws SqlParseException;
 }

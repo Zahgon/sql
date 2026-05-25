@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.transport.model;
 
 import java.io.IOException;
@@ -16,31 +15,31 @@ import org.opensearch.sql.directquery.rest.model.ExecuteDirectQueryRequest;
  * @opensearch.experimental
  */
 public class ExecuteDirectQueryActionRequest extends ActionRequest {
-  private final ExecuteDirectQueryRequest directQueryRequest;
 
-  public ExecuteDirectQueryActionRequest(ExecuteDirectQueryRequest directQueryRequest) {
-    super();
-    this.directQueryRequest = directQueryRequest;
-  }
+    private final ExecuteDirectQueryRequest directQueryRequest;
 
-  public ExecuteDirectQueryActionRequest(StreamInput in) throws IOException {
-    // In a real implementation, deserialize the request
-    // This is just a placeholder since we don't have the full serialization code
-    this.directQueryRequest = new ExecuteDirectQueryRequest();
-  }
+    public ExecuteDirectQueryActionRequest(ExecuteDirectQueryRequest directQueryRequest) {
+        super();
+        this.directQueryRequest = directQueryRequest;
+    }
 
-  @Override
-  public void writeTo(StreamOutput out) throws IOException {
-    super.writeTo(out);
-    // Add serialization logic if needed
-  }
+    public ExecuteDirectQueryActionRequest(StreamInput in) throws IOException {
+        // In a real implementation, deserialize the request
+        // This is just a placeholder since we don't have the full serialization code
+        this.directQueryRequest = new ExecuteDirectQueryRequest();
+    }
 
-  public ExecuteDirectQueryRequest getDirectQueryRequest() {
-    return directQueryRequest;
-  }
+    @Override
+    public void writeTo(StreamOutput out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ActionRequestValidationException validate() {
-    return null;
-  }
+    public ExecuteDirectQueryRequest getDirectQueryRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ActionRequestValidationException validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,48 +2,48 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.core;
 
-/** Abstract plan node in query plan. */
+/**
+ * Abstract plan node in query plan.
+ */
 public interface PlanNode {
 
-  /**
-   * All child nodes of current node used for traversal.
-   *
-   * @return all children
-   */
-  PlanNode[] children();
+    /**
+     * All child nodes of current node used for traversal.
+     *
+     * @return all children
+     */
+    PlanNode[] children();
 
-  /**
-   * Accept a visitor and traverse the plan tree with it.
-   *
-   * @param visitor plan node visitor
-   */
-  default void accept(Visitor visitor) {
-    if (visitor.visit(this)) {
-      for (PlanNode node : children()) {
-        node.accept(visitor);
-      }
+    /**
+     * Accept a visitor and traverse the plan tree with it.
+     *
+     * @param visitor plan node visitor
+     */
+    default void accept(Visitor visitor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    visitor.endVisit(this);
-  }
-
-  /** Plan node visitor. */
-  interface Visitor {
 
     /**
-     * To avoid listing all subclasses of PlanNode here, we dispatch manually in concrete visitor.
-     *
-     * @param op plan node being visited
+     * Plan node visitor.
      */
-    boolean visit(PlanNode op);
+    interface Visitor {
 
-    /**
-     * Re-visit current node before return to parent node
-     *
-     * @param op plan node finished visit
-     */
-    default void endVisit(PlanNode op) {}
-  }
+        /**
+         * To avoid listing all subclasses of PlanNode here, we dispatch manually in concrete visitor.
+         *
+         * @param op plan node being visited
+         */
+        boolean visit(PlanNode op);
+
+        /**
+         * Re-visit current node before return to parent node
+         *
+         * @param op plan node finished visit
+         */
+        default void endVisit(PlanNode op) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

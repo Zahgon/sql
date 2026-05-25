@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.prometheus.planner.logical;
 
 import com.google.common.collect.ImmutableList;
@@ -25,26 +24,28 @@ import org.opensearch.sql.planner.logical.LogicalPlanNodeVisitor;
 @EqualsAndHashCode(callSuper = false)
 public class PrometheusLogicalMetricScan extends LogicalPlan {
 
-  private final String metricName;
+    private final String metricName;
 
-  /** Filter Condition. */
-  private final Expression filter;
+    /**
+     * Filter Condition.
+     */
+    private final Expression filter;
 
-  /**
-   * PrometheusLogicalMetricScan constructor.
-   *
-   * @param metricName metricName.
-   * @param filter filter.
-   */
-  @Builder
-  public PrometheusLogicalMetricScan(String metricName, Expression filter) {
-    super(ImmutableList.of());
-    this.metricName = metricName;
-    this.filter = filter;
-  }
+    /**
+     * PrometheusLogicalMetricScan constructor.
+     *
+     * @param metricName metricName.
+     * @param filter filter.
+     */
+    @Builder
+    public PrometheusLogicalMetricScan(String metricName, Expression filter) {
+        super(ImmutableList.of());
+        this.metricName = metricName;
+        this.filter = filter;
+    }
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitNode(this, context);
-  }
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

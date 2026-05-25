@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.type;
 
 import java.lang.reflect.Type;
@@ -23,82 +22,87 @@ import org.opensearch.sql.data.type.ExprType;
 @Getter
 public abstract class AbstractExprRelDataType<T extends RelDataType> extends RelDataTypeImpl {
 
-  protected final ExprUDT udt;
+    protected final ExprUDT udt;
 
-  protected final T relType;
+    protected final T relType;
 
-  protected AbstractExprRelDataType(ExprUDT udt, T relType) {
-    this.udt = udt;
-    this.relType = relType;
-    computeDigest();
-  }
+    protected AbstractExprRelDataType(ExprUDT udt, T relType) {
+        this.udt = udt;
+        this.relType = relType;
+        computeDigest();
+    }
 
-  public ExprType getExprType() {
-    return udt.getExprCoreType();
-  }
+    public ExprType getExprType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public abstract Type getJavaType();
+    public abstract Type getJavaType();
 
-  public abstract RelDataType createWithNullability(
-      OpenSearchTypeFactory typeFactory, boolean nullable);
+    public abstract RelDataType createWithNullability(OpenSearchTypeFactory typeFactory, boolean nullable);
 
-  public abstract RelDataType createWithCharsetAndCollation(
-      OpenSearchTypeFactory typeFactory, Charset charset, SqlCollation collation);
+    public abstract RelDataType createWithCharsetAndCollation(OpenSearchTypeFactory typeFactory, Charset charset, SqlCollation collation);
 
-  /** Show udt name and hide the details */
-  @Override
-  public String toString() {
-    return udt.toString();
-  }
+    /**
+     * Show udt name and hide the details
+     */
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isNullable() {
-    return relType.isNullable();
-  }
+    @Override
+    public boolean isNullable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected abstract void generateTypeString(StringBuilder sb, boolean withDetail);
+    @Override
+    protected abstract void generateTypeString(StringBuilder sb, boolean withDetail);
 
-  @Override
-  public RelDataTypeFamily getFamily() {
-    return relType.getFamily();
-  }
+    @Override
+    public RelDataTypeFamily getFamily() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public @Nullable RelDataType getComponentType() {
-    return relType.getComponentType();
-  }
+    @Override
+    @Nullable
+    public RelDataType getComponentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * For {@link JavaType} created with {@link Map} class, we cannot get the key type. Use ANY as key
-   * type.
-   */
-  @Override
-  public @Nullable RelDataType getKeyType() {
-    return relType.getKeyType();
-  }
+    /**
+     * For {@link JavaType} created with {@link Map} class, we cannot get the key type. Use ANY as key
+     * type.
+     */
+    @Override
+    @Nullable
+    public RelDataType getKeyType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * For {@link JavaType} created with {@link Map} class, we cannot get the value type. Use ANY as
-   * value type.
-   */
-  @Override
-  public @Nullable RelDataType getValueType() {
-    return relType.getValueType();
-  }
+    /**
+     * For {@link JavaType} created with {@link Map} class, we cannot get the value type. Use ANY as
+     * value type.
+     */
+    @Override
+    @Nullable
+    public RelDataType getValueType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public @Nullable Charset getCharset() {
-    return relType.getCharset();
-  }
+    @Override
+    @Nullable
+    public Charset getCharset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public @Nullable SqlCollation getCollation() {
-    return relType.getCollation();
-  }
+    @Override
+    @Nullable
+    public SqlCollation getCollation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public SqlTypeName getSqlTypeName() {
-    return relType.getSqlTypeName();
-  }
+    @Override
+    public SqlTypeName getSqlTypeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

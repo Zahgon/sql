@@ -2,79 +2,84 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.domain;
 
 import com.alibaba.druid.sql.ast.statement.SQLJoinTableSource;
 import java.util.List;
 import org.opensearch.sql.legacy.domain.hints.Hint;
 
-/** Created by Eliran on 20/8/2015. */
+/**
+ * Created by Eliran on 20/8/2015.
+ */
 public class JoinSelect extends Query {
 
-  private final TableOnJoinSelect firstTable;
-  private final TableOnJoinSelect secondTable;
-  private Where connectedWhere;
-  private List<Hint> hints;
-  private List<Condition> connectedConditions;
-  private int totalLimit;
+    private final TableOnJoinSelect firstTable;
 
-  private final int DEAFULT_NUM_OF_RESULTS = 200;
+    private final TableOnJoinSelect secondTable;
 
-  private SQLJoinTableSource.JoinType joinType;
+    private Where connectedWhere;
 
-  public JoinSelect() {
-    firstTable = new TableOnJoinSelect();
-    secondTable = new TableOnJoinSelect();
+    private List<Hint> hints;
 
-    totalLimit = DEAFULT_NUM_OF_RESULTS;
-  }
+    private List<Condition> connectedConditions;
 
-  public Where getConnectedWhere() {
-    return connectedWhere;
-  }
+    private int totalLimit;
 
-  public void setConnectedWhere(Where connectedWhere) {
-    this.connectedWhere = connectedWhere;
-  }
+    private final int DEAFULT_NUM_OF_RESULTS = 200;
 
-  public TableOnJoinSelect getFirstTable() {
-    return firstTable;
-  }
+    private SQLJoinTableSource.JoinType joinType;
 
-  public TableOnJoinSelect getSecondTable() {
-    return secondTable;
-  }
+    public JoinSelect() {
+        firstTable = new TableOnJoinSelect();
+        secondTable = new TableOnJoinSelect();
+        totalLimit = DEAFULT_NUM_OF_RESULTS;
+    }
 
-  public SQLJoinTableSource.JoinType getJoinType() {
-    return joinType;
-  }
+    public Where getConnectedWhere() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setJoinType(SQLJoinTableSource.JoinType joinType) {
-    this.joinType = joinType;
-  }
+    public void setConnectedWhere(Where connectedWhere) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public List<Hint> getHints() {
-    return hints;
-  }
+    public TableOnJoinSelect getFirstTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setHints(List<Hint> hints) {
-    this.hints = hints;
-  }
+    public TableOnJoinSelect getSecondTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getTotalLimit() {
-    return totalLimit;
-  }
+    public SQLJoinTableSource.JoinType getJoinType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public List<Condition> getConnectedConditions() {
-    return connectedConditions;
-  }
+    public void setJoinType(SQLJoinTableSource.JoinType joinType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setConnectedConditions(List<Condition> connectedConditions) {
-    this.connectedConditions = connectedConditions;
-  }
+    public List<Hint> getHints() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setTotalLimit(int totalLimit) {
-    this.totalLimit = totalLimit;
-  }
+    public void setHints(List<Hint> hints) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getTotalLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Condition> getConnectedConditions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setConnectedConditions(List<Condition> connectedConditions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalLimit(int totalLimit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

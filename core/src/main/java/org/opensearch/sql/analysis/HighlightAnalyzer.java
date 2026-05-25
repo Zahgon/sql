@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.analysis;
 
 import lombok.RequiredArgsConstructor;
@@ -14,26 +13,22 @@ import org.opensearch.sql.expression.Expression;
 import org.opensearch.sql.planner.logical.LogicalHighlight;
 import org.opensearch.sql.planner.logical.LogicalPlan;
 
-/** Analyze the highlight in the {@link AnalysisContext} to construct the {@link LogicalPlan}. */
+/**
+ * Analyze the highlight in the {@link AnalysisContext} to construct the {@link LogicalPlan}.
+ */
 @RequiredArgsConstructor
 public class HighlightAnalyzer extends AbstractNodeVisitor<LogicalPlan, AnalysisContext> {
-  private final ExpressionAnalyzer expressionAnalyzer;
-  private final LogicalPlan child;
 
-  public LogicalPlan analyze(UnresolvedExpression projectItem, AnalysisContext context) {
-    LogicalPlan highlight = projectItem.accept(this, context);
-    return (highlight == null) ? child : highlight;
-  }
+    private final ExpressionAnalyzer expressionAnalyzer;
 
-  @Override
-  public LogicalPlan visitAlias(Alias node, AnalysisContext context) {
-    UnresolvedExpression delegated = node.getDelegated();
-    if (!(delegated instanceof HighlightFunction)) {
-      return null;
+    private final LogicalPlan child;
+
+    public LogicalPlan analyze(UnresolvedExpression projectItem, AnalysisContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    HighlightFunction unresolved = (HighlightFunction) delegated;
-    Expression field = expressionAnalyzer.analyze(unresolved.getHighlightField(), context);
-    return new LogicalHighlight(child, field, unresolved.getArguments());
-  }
+    @Override
+    public LogicalPlan visitAlias(Alias node, AnalysisContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

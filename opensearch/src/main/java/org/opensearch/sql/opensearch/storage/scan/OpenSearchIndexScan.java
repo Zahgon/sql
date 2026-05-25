@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan;
 
 import java.io.IOException;
@@ -27,173 +26,120 @@ import org.opensearch.sql.opensearch.storage.OpenSearchStorageEngine;
 import org.opensearch.sql.planner.SerializablePlan;
 import org.opensearch.sql.storage.TableScanOperator;
 
-/** OpenSearch index scan operator. */
+/**
+ * OpenSearch index scan operator.
+ */
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString(onlyExplicitlyIncluded = true)
 public class OpenSearchIndexScan extends TableScanOperator implements SerializablePlan {
 
-  /** OpenSearch client. */
-  private OpenSearchClient client;
+    /**
+     * OpenSearch client.
+     */
+    private OpenSearchClient client;
 
-  /** Search request. */
-  @EqualsAndHashCode.Include @ToString.Include private OpenSearchRequest request;
+    /**
+     * Search request.
+     */
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private OpenSearchRequest request;
 
-  /** Largest number of rows allowed in the response. */
-  @EqualsAndHashCode.Include @ToString.Include private int maxResponseSize;
+    /**
+     * Largest number of rows allowed in the response.
+     */
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private int maxResponseSize;
 
-  /** Number of rows returned. */
-  private Integer queryCount;
+    /**
+     * Number of rows returned.
+     */
+    private Integer queryCount;
 
-  /**
-   * Whether the cursor (including PIT) has been serialized for a subsequent page request. When
-   * true, {@link #close()} must preserve the PIT because a future request will resume from it.
-   */
-  private boolean cursorSerialized = false;
+    /**
+     * Whether the cursor (including PIT) has been serialized for a subsequent page request. When
+     * true, {@link #close()} must preserve the PIT because a future request will resume from it.
+     */
+    private boolean cursorSerialized = false;
 
-  /** Search response for current batch. */
-  private Iterator<ExprValue> iterator;
+    /**
+     * Search response for current batch.
+     */
+    private Iterator<ExprValue> iterator;
 
-  /** Creates index scan based on a provided OpenSearchRequestBuilder. */
-  public OpenSearchIndexScan(
-      OpenSearchClient client, int maxResponseSize, OpenSearchRequest request) {
-    this.maxResponseSize = maxResponseSize;
-    this.client = client;
-    this.request = request;
-  }
-
-  @TestOnly
-  public OpenSearchIndexScan(OpenSearchClient client, OpenSearchRequest request) {
-    this(client, Integer.MAX_VALUE, request);
-  }
-
-  @Override
-  public void open() {
-    super.open();
-    iterator = Collections.emptyIterator();
-    queryCount = 0;
-    fetchNextBatch();
-  }
-
-  @Override
-  public boolean hasNext() {
-    // Check for thread interruption to support query timeout
-    if (Thread.currentThread().isInterrupted()) {
-      throw new OpenSearchTimeoutException(new InterruptedException("Query execution interrupted"));
+    /**
+     * Creates index scan based on a provided OpenSearchRequestBuilder.
+     */
+    public OpenSearchIndexScan(OpenSearchClient client, int maxResponseSize, OpenSearchRequest request) {
+        this.maxResponseSize = maxResponseSize;
+        this.client = client;
+        this.request = request;
     }
 
-    // For pagination and limit, we need to limit the return rows count to pageSize or limit size
-    if (queryCount >= maxResponseSize) {
-      return false;
+    @TestOnly
+    public OpenSearchIndexScan(OpenSearchClient client, OpenSearchRequest request) {
+        this(client, Integer.MAX_VALUE, request);
     }
 
-    if (!iterator.hasNext()) {
-      fetchNextBatch();
-    }
-    return iterator.hasNext();
-  }
-
-  @Override
-  public ExprValue next() {
-    // Check for thread interruption to support query timeout
-    if (Thread.currentThread().isInterrupted()) {
-      throw new OpenSearchTimeoutException(new InterruptedException("Query execution interrupted"));
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    queryCount++;
-    return iterator.next();
-  }
-
-  private void fetchNextBatch() {
-    OpenSearchResponse response = client.search(request);
-    if (!response.isEmpty()) {
-      iterator = response.iterator();
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void close() {
-    super.close();
-
-    if (request.hasAnotherBatch() && cursorSerialized) {
-      // PIT has been serialized into a cursor for the next page request.
-      // Only clean up in-memory state; the PIT must survive for the next request.
-      client.cleanup(request);
-    } else {
-      // No more pages, or query failed/aborted before cursor was serialized.
-      // Force delete the PIT to prevent leaking.
-      client.forceCleanup(request);
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Force cleanup of server-side resources (PIT) regardless of pagination state. Used by {@link
-   * org.opensearch.sql.planner.physical.CursorCloseOperator} when the client explicitly closes a
-   * cursor mid-pagination.
-   */
-  @Override
-  public void forceClose() {
-    super.close();
-    client.forceCleanup(request);
-  }
-
-  @Override
-  public String explain() {
-    return request.toString();
-  }
-
-  /**
-   * No-args constructor.
-   *
-   * @deprecated Exists only to satisfy Java serialization API.
-   */
-  @Deprecated(since = "introduction")
-  public OpenSearchIndexScan() {}
-
-  @Override
-  public void readExternal(ObjectInput in) throws IOException {
-    int reqSize = in.readInt();
-    byte[] requestStream = new byte[reqSize];
-    int read = 0;
-    do {
-      int currentRead = in.read(requestStream, read, reqSize - read);
-      if (currentRead == -1) {
-        throw new IOException();
-      }
-      read += currentRead;
-    } while (read < reqSize);
-
-    var engine =
-        (OpenSearchStorageEngine)
-            ((PlanSerializer.CursorDeserializationStream) in).resolveObject("engine");
-
-    client = engine.getClient();
-    try (BytesStreamInput bsi = new BytesStreamInput(requestStream)) {
-      request = new OpenSearchQueryRequest(bsi, engine);
+    private void fetchNextBatch() {
+        OpenSearchResponse response = client.search(request);
+        if (!response.isEmpty()) {
+            iterator = response.iterator();
+        }
     }
-    maxResponseSize = in.readInt();
-  }
 
-  @Override
-  public void writeExternal(ObjectOutput out) throws IOException {
-    if (!request.hasAnotherBatch()) {
-      throw new NoCursorException();
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // request is not directly Serializable so..
-    // 1. Serialize request to an opensearch byte stream.
-    BytesStreamOutput reqOut = new BytesStreamOutput();
-    request.writeTo(reqOut);
-    reqOut.flush();
 
-    // 2. Extract byte[] from the opensearch byte stream
-    var reqAsBytes = reqOut.bytes().toBytesRef().bytes;
+    /**
+     * Force cleanup of server-side resources (PIT) regardless of pagination state. Used by {@link
+     * org.opensearch.sql.planner.physical.CursorCloseOperator} when the client explicitly closes a
+     * cursor mid-pagination.
+     */
+    @Override
+    public void forceClose() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // 3. Write out the byte[] to object output stream.
-    out.writeInt(reqOut.size());
-    out.write(reqAsBytes, 0, reqOut.size());
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    out.writeInt(maxResponseSize);
+    /**
+     * No-args constructor.
+     *
+     * @deprecated Exists only to satisfy Java serialization API.
+     */
+    @Deprecated(since = "introduction")
+    public OpenSearchIndexScan() {
+    }
 
-    // Mark that the PIT has been serialized into a cursor, so close() preserves it.
-    cursorSerialized = true;
-  }
+    @Override
+    public void readExternal(ObjectInput in) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void writeExternal(ObjectOutput out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

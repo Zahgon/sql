@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.physical.node;
 
 import java.util.Arrays;
@@ -27,123 +26,82 @@ import org.opensearch.transport.client.Client;
 
 public abstract class Paginate extends BatchPhysicalOperator<SearchHit> {
 
-  /** Request to submit to OpenSearch to scan over */
-  protected final TableInJoinRequestBuilder request;
+    /**
+     * Request to submit to OpenSearch to scan over
+     */
+    protected final TableInJoinRequestBuilder request;
 
-  protected final int pageSize;
+    protected final int pageSize;
 
-  protected Client client;
+    protected Client client;
 
-  protected SearchResponse searchResponse;
+    protected SearchResponse searchResponse;
 
-  protected Integer timeout;
+    protected Integer timeout;
 
-  protected ResourceManager resourceMgr;
+    protected ResourceManager resourceMgr;
 
-  public Paginate(TableInJoinRequestBuilder request, int pageSize) {
-    this.request = request;
-    this.pageSize = pageSize;
-  }
-
-  @Override
-  public PlanNode[] children() {
-    return new PlanNode[0];
-  }
-
-  @Override
-  public Cost estimate() {
-    return new Cost();
-  }
-
-  @Override
-  public void open(ExecuteParams params) throws Exception {
-    super.open(params);
-    client = params.get(ExecuteParams.ExecuteParamType.CLIENT);
-    timeout = params.get(ExecuteParams.ExecuteParamType.TIMEOUT);
-    resourceMgr = params.get(ExecuteParams.ExecuteParamType.RESOURCE_MANAGER);
-
-    Object filter = params.get(ExecuteParams.ExecuteParamType.EXTRA_QUERY_FILTER);
-    if (filter instanceof BoolQueryBuilder) {
-      request
-          .getRequestBuilder()
-          .setQuery(generateNewQueryWithExtraFilter((BoolQueryBuilder) filter));
-
-      if (LOG.isDebugEnabled()) {
-        LOG.debug(
-            "Received extra query filter, re-build query: {}",
-            Strings.toString(
-                XContentType.JSON, request.getRequestBuilder().request().source(), true, true));
-      }
+    public Paginate(TableInJoinRequestBuilder request, int pageSize) {
+        this.request = request;
+        this.pageSize = pageSize;
     }
-  }
 
-  @Override
-  protected Collection<Row<SearchHit>> prefetch() {
-    Objects.requireNonNull(client, "Client connection is not ready");
-    Objects.requireNonNull(resourceMgr, "ResourceManager is not set");
-    Objects.requireNonNull(timeout, "Time out is not set");
-
-    if (searchResponse == null) {
-      loadFirstBatch();
-      updateMetaResult();
-    } else {
-      loadNextBatch();
+    @Override
+    public PlanNode[] children() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return wrapRowForCurrentBatch();
-  }
 
-  protected abstract void loadFirstBatch();
-
-  protected abstract void loadNextBatch();
-
-  /**
-   * Extra filter pushed down from upstream. Re-parse WHERE clause with extra filter because
-   * OpenSearch RequestBuilder doesn't allow QueryBuilder inside be changed after added.
-   */
-  protected QueryBuilder generateNewQueryWithExtraFilter(BoolQueryBuilder filter)
-      throws SqlParseException {
-    Where where = request.getOriginalSelect().getWhere();
-    BoolQueryBuilder newQuery;
-    if (where != null) {
-      newQuery = QueryMaker.explain(where, false);
-      newQuery.must(filter);
-    } else {
-      newQuery = filter;
+    @Override
+    public Cost estimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return newQuery;
-  }
 
-  protected void updateMetaResult() {
-    resourceMgr.getMetaResult().addTotalNumOfShards(searchResponse.getTotalShards());
-    resourceMgr.getMetaResult().addSuccessfulShards(searchResponse.getSuccessfulShards());
-    resourceMgr.getMetaResult().addFailedShards(searchResponse.getFailedShards());
-    resourceMgr.getMetaResult().updateTimeOut(searchResponse.isTimedOut());
-  }
-
-  @SuppressWarnings("unchecked")
-  protected Collection<Row<SearchHit>> wrapRowForCurrentBatch() {
-    SearchHit[] hits = searchResponse.getHits().getHits();
-    Row[] rows = new Row[hits.length];
-    for (int i = 0; i < hits.length; i++) {
-      rows[i] = new SearchHitRow(hits[i], request.getAlias());
+    @Override
+    public void open(ExecuteParams params) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Arrays.asList(rows);
-  }
 
-  @Override
-  public String toString() {
-    return getClass().getSimpleName() + " [ " + describeTable() + ", pageSize=" + pageSize + " ]";
-  }
+    @Override
+    protected Collection<Row<SearchHit>> prefetch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected String describeTable() {
-    return request.getOriginalSelect().getFrom().get(0).getIndex() + " as " + request.getAlias();
-  }
+    protected abstract void loadFirstBatch();
 
-  /*********************************************
-   *          Getters for Explain
-   *********************************************/
+    protected abstract void loadNextBatch();
 
-  public String getRequest() {
-    return Strings.toString(XContentType.JSON, request.getRequestBuilder().request().source());
-  }
+    /**
+     * Extra filter pushed down from upstream. Re-parse WHERE clause with extra filter because
+     * OpenSearch RequestBuilder doesn't allow QueryBuilder inside be changed after added.
+     */
+    protected QueryBuilder generateNewQueryWithExtraFilter(BoolQueryBuilder filter) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void updateMetaResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    protected Collection<Row<SearchHit>> wrapRowForCurrentBatch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected String describeTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * ******************************************
+     *           Getters for Explain
+     * *******************************************
+     */
+    public String getRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

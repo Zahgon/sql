@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.dispatcher;
 
 import static org.opensearch.sql.spark.data.constants.SparkConstants.ERROR_FIELD;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.STATUS_FIELD;
-
 import com.amazonaws.services.emrserverless.model.JobRunState;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -41,152 +39,72 @@ import org.opensearch.sql.spark.response.JobExecutionResponseReader;
  */
 @RequiredArgsConstructor
 public class IndexDMLHandler extends AsyncQueryHandler {
-  private static final Logger LOG = LogManager.getLogger();
 
-  // To be deprecated in 3.0. Still using for backward compatibility.
-  public static final String DROP_INDEX_JOB_ID = "dropIndexJobId";
-  public static final String DML_QUERY_JOB_ID = "DMLQueryJobId";
+    private static final Logger LOG = LogManager.getLogger();
 
-  private final JobExecutionResponseReader jobExecutionResponseReader;
-  private final FlintIndexMetadataService flintIndexMetadataService;
-  private final IndexDMLResultStorageService indexDMLResultStorageService;
-  private final FlintIndexOpFactory flintIndexOpFactory;
+    // To be deprecated in 3.0. Still using for backward compatibility.
+    public static final String DROP_INDEX_JOB_ID = "dropIndexJobId";
 
-  public static boolean isIndexDMLQuery(String jobId) {
-    return DROP_INDEX_JOB_ID.equalsIgnoreCase(jobId) || DML_QUERY_JOB_ID.equalsIgnoreCase(jobId);
-  }
+    public static final String DML_QUERY_JOB_ID = "DMLQueryJobId";
 
-  @Override
-  public DispatchQueryResponse submit(
-      DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
-    DataSourceMetadata dataSourceMetadata = context.getDataSourceMetadata();
-    long startTime = System.currentTimeMillis();
-    try {
-      IndexQueryDetails indexDetails = context.getIndexQueryDetails();
-      FlintIndexMetadata indexMetadata =
-          getFlintIndexMetadata(indexDetails, context.getAsyncQueryRequestContext());
+    private final JobExecutionResponseReader jobExecutionResponseReader;
 
-      getIndexOp(dispatchQueryRequest, indexDetails)
-          .apply(indexMetadata, context.getAsyncQueryRequestContext());
+    private final FlintIndexMetadataService flintIndexMetadataService;
 
-      String asyncQueryId =
-          storeIndexDMLResult(
-              context.getQueryId(),
-              dispatchQueryRequest,
-              dataSourceMetadata,
-              JobRunState.SUCCESS.toString(),
-              StringUtils.EMPTY,
-              getElapsedTimeSince(startTime),
-              context.getAsyncQueryRequestContext());
-      return DispatchQueryResponse.builder()
-          .queryId(asyncQueryId)
-          .jobId(DML_QUERY_JOB_ID)
-          .resultIndex(dataSourceMetadata.getResultIndex())
-          .datasourceName(dataSourceMetadata.getName())
-          .jobType(JobType.BATCH)
-          .status(QueryState.SUCCESS)
-          .build();
-    } catch (Exception e) {
-      LOG.error(e.getMessage());
-      String asyncQueryId =
-          storeIndexDMLResult(
-              context.getQueryId(),
-              dispatchQueryRequest,
-              dataSourceMetadata,
-              JobRunState.FAILED.toString(),
-              e.getMessage(),
-              getElapsedTimeSince(startTime),
-              context.getAsyncQueryRequestContext());
-      return DispatchQueryResponse.builder()
-          .queryId(asyncQueryId)
-          .jobId(DML_QUERY_JOB_ID)
-          .resultIndex(dataSourceMetadata.getResultIndex())
-          .datasourceName(dataSourceMetadata.getName())
-          .jobType(JobType.BATCH)
-          .status(QueryState.FAILED)
-          .error(e.getMessage())
-          .build();
+    private final IndexDMLResultStorageService indexDMLResultStorageService;
+
+    private final FlintIndexOpFactory flintIndexOpFactory;
+
+    public static boolean isIndexDMLQuery(String jobId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private String storeIndexDMLResult(
-      String queryId,
-      DispatchQueryRequest dispatchQueryRequest,
-      DataSourceMetadata dataSourceMetadata,
-      String status,
-      String error,
-      long queryRunTime,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    IndexDMLResult indexDMLResult =
-        IndexDMLResult.builder()
-            .queryId(queryId)
-            .status(status)
-            .error(error)
-            .datasourceName(dispatchQueryRequest.getDatasource())
-            .queryRunTime(queryRunTime)
-            .updateTime(System.currentTimeMillis())
-            .build();
-    indexDMLResultStorageService.createIndexDMLResult(indexDMLResult, asyncQueryRequestContext);
-    return queryId;
-  }
-
-  private long getElapsedTimeSince(long startTime) {
-    return System.currentTimeMillis() - startTime;
-  }
-
-  private FlintIndexOp getIndexOp(
-      DispatchQueryRequest dispatchQueryRequest, IndexQueryDetails indexQueryDetails) {
-    switch (indexQueryDetails.getIndexQueryActionType()) {
-      case DROP:
-        return flintIndexOpFactory.getDrop(dispatchQueryRequest.getDatasource());
-      case ALTER:
-        return flintIndexOpFactory.getAlter(
-            indexQueryDetails.getFlintIndexOptions(), dispatchQueryRequest.getDatasource());
-      default:
-        throw new IllegalStateException(
-            String.format(
-                "IndexQueryActionType: %s is not supported in IndexDMLHandler.",
-                indexQueryDetails.getIndexQueryActionType()));
+    @Override
+    public DispatchQueryResponse submit(DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private FlintIndexMetadata getFlintIndexMetadata(
-      IndexQueryDetails indexDetails, AsyncQueryRequestContext asyncQueryRequestContext) {
-    Map<String, FlintIndexMetadata> indexMetadataMap =
-        flintIndexMetadataService.getFlintIndexMetadata(
-            indexDetails.openSearchIndexName(), asyncQueryRequestContext);
-    if (!indexMetadataMap.containsKey(indexDetails.openSearchIndexName())) {
-      throw new IllegalStateException(
-          String.format(
-              "Couldn't fetch flint index: %s details", indexDetails.openSearchIndexName()));
+    private String storeIndexDMLResult(String queryId, DispatchQueryRequest dispatchQueryRequest, DataSourceMetadata dataSourceMetadata, String status, String error, long queryRunTime, AsyncQueryRequestContext asyncQueryRequestContext) {
+        IndexDMLResult indexDMLResult = IndexDMLResult.builder().queryId(queryId).status(status).error(error).datasourceName(dispatchQueryRequest.getDatasource()).queryRunTime(queryRunTime).updateTime(System.currentTimeMillis()).build();
+        indexDMLResultStorageService.createIndexDMLResult(indexDMLResult, asyncQueryRequestContext);
+        return queryId;
     }
-    return indexMetadataMap.get(indexDetails.openSearchIndexName());
-  }
 
-  @Override
-  protected JSONObject getResponseFromResultIndex(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    String queryId = asyncQueryJobMetadata.getQueryId();
-    return jobExecutionResponseReader.getResultWithQueryId(
-        queryId, asyncQueryJobMetadata.getResultIndex(), asyncQueryRequestContext);
-  }
+    private long getElapsedTimeSince(long startTime) {
+        return System.currentTimeMillis() - startTime;
+    }
 
-  @Override
-  protected JSONObject getResponseFromExecutor(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    // Consider statement still running if result doc created in submit() is not available yet
-    JSONObject result = new JSONObject();
-    result.put(STATUS_FIELD, StatementState.RUNNING.getState());
-    result.put(ERROR_FIELD, "");
-    return result;
-  }
+    private FlintIndexOp getIndexOp(DispatchQueryRequest dispatchQueryRequest, IndexQueryDetails indexQueryDetails) {
+        switch(indexQueryDetails.getIndexQueryActionType()) {
+            case DROP:
+                return flintIndexOpFactory.getDrop(dispatchQueryRequest.getDatasource());
+            case ALTER:
+                return flintIndexOpFactory.getAlter(indexQueryDetails.getFlintIndexOptions(), dispatchQueryRequest.getDatasource());
+            default:
+                throw new IllegalStateException(String.format("IndexQueryActionType: %s is not supported in IndexDMLHandler.", indexQueryDetails.getIndexQueryActionType()));
+        }
+    }
 
-  @Override
-  public String cancelJob(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    throw new IllegalArgumentException("can't cancel index DML query");
-  }
+    private FlintIndexMetadata getFlintIndexMetadata(IndexQueryDetails indexDetails, AsyncQueryRequestContext asyncQueryRequestContext) {
+        Map<String, FlintIndexMetadata> indexMetadataMap = flintIndexMetadataService.getFlintIndexMetadata(indexDetails.openSearchIndexName(), asyncQueryRequestContext);
+        if (!indexMetadataMap.containsKey(indexDetails.openSearchIndexName())) {
+            throw new IllegalStateException(String.format("Couldn't fetch flint index: %s details", indexDetails.openSearchIndexName()));
+        }
+        return indexMetadataMap.get(indexDetails.openSearchIndexName());
+    }
+
+    @Override
+    protected JSONObject getResponseFromResultIndex(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected JSONObject getResponseFromExecutor(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String cancelJob(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

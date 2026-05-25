@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.resource;
 
 import java.time.Duration;
@@ -17,48 +16,56 @@ import org.opensearch.sql.legacy.query.planner.core.Config;
 import org.opensearch.sql.legacy.query.planner.resource.monitor.Monitor;
 import org.opensearch.sql.legacy.query.planner.resource.monitor.TotalMemoryMonitor;
 
-/** Aggregated resource monitor */
+/**
+ * Aggregated resource monitor
+ */
 public class ResourceManager {
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  /** Actual resource monitor list */
-  private final List<Monitor> monitors = new ArrayList<>();
+    /**
+     * Actual resource monitor list
+     */
+    private final List<Monitor> monitors = new ArrayList<>();
 
-  /** Time out for the execution */
-  private final int timeout;
+    /**
+     * Time out for the execution
+     */
+    private final int timeout;
 
-  private final Instant startTime;
+    private final Instant startTime;
 
-  /** Meta result of the execution */
-  private final MetaSearchResult metaResult;
+    /**
+     * Meta result of the execution
+     */
+    private final MetaSearchResult metaResult;
 
-  public ResourceManager(Stats stats, Config config) {
-    this.monitors.add(new TotalMemoryMonitor(stats, config));
-    this.timeout = config.timeout();
-    this.startTime = Instant.now();
-    this.metaResult = new MetaSearchResult();
-  }
+    public ResourceManager(Stats stats, Config config) {
+        this.monitors.add(new TotalMemoryMonitor(stats, config));
+        this.timeout = config.timeout();
+        this.startTime = Instant.now();
+        this.metaResult = new MetaSearchResult();
+    }
 
-  /**
-   * Is all resource monitor healthy with strategy.
-   *
-   * @return true for yes
-   */
-  public boolean isHealthy() {
-    return BackOffRetryStrategy.isHealthy();
-  }
+    /**
+     * Is all resource monitor healthy with strategy.
+     *
+     * @return true for yes
+     */
+    public boolean isHealthy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Is current execution time out?
-   *
-   * @return true for yes
-   */
-  public boolean isTimeout() {
-    return Duration.between(startTime, Instant.now()).getSeconds() >= timeout;
-  }
+    /**
+     * Is current execution time out?
+     *
+     * @return true for yes
+     */
+    public boolean isTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public MetaSearchResult getMetaResult() {
-    return metaResult;
-  }
+    public MetaSearchResult getMetaResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

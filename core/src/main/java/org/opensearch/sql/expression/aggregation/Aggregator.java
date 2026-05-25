@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.aggregation;
 
 import java.util.List;
@@ -31,72 +30,72 @@ import org.opensearch.sql.storage.bindingtuple.BindingTuple;
  */
 @EqualsAndHashCode
 @RequiredArgsConstructor
-public abstract class Aggregator<S extends AggregationState>
-    implements FunctionImplementation, Expression {
-  @Getter private final FunctionName functionName;
-  @Getter private final List<Expression> arguments;
-  protected final ExprCoreType returnType;
+public abstract class Aggregator<S extends AggregationState> implements FunctionImplementation, Expression {
 
-  @Setter
-  @Getter
-  @Accessors(fluent = true)
-  protected Expression condition;
+    @Getter
+    private final FunctionName functionName;
 
-  @Setter
-  @Getter
-  @Accessors(fluent = true)
-  protected Boolean distinct = false;
+    @Getter
+    private final List<Expression> arguments;
 
-  /** Create an {@link AggregationState} which will be used for aggregation. */
-  public abstract S create();
+    protected final ExprCoreType returnType;
 
-  /**
-   * Iterate on {@link ExprValue}.
-   *
-   * @param value {@link ExprValue}
-   * @param state {@link AggregationState}
-   * @return {@link AggregationState}
-   */
-  protected abstract S iterate(ExprValue value, S state);
+    @Setter
+    @Getter
+    @Accessors(fluent = true)
+    protected Expression condition;
 
-  /**
-   * Let the aggregator iterate on the {@link BindingTuple} To filter out ExprValues that are
-   * missing, null or cannot satisfy {@link #condition} Before the specific aggregator iterating
-   * ExprValue in the tuple.
-   *
-   * @param tuple {@link BindingTuple}
-   * @param state {@link AggregationState}
-   * @return {@link AggregationState}
-   */
-  public S iterate(BindingTuple tuple, S state) {
-    ExprValue value = getArguments().get(0).valueOf(tuple);
-    if (value.isNull() || value.isMissing() || !conditionValue(tuple)) {
-      return state;
+    @Setter
+    @Getter
+    @Accessors(fluent = true)
+    protected Boolean distinct = false;
+
+    /**
+     * Create an {@link AggregationState} which will be used for aggregation.
+     */
+    public abstract S create();
+
+    /**
+     * Iterate on {@link ExprValue}.
+     *
+     * @param value {@link ExprValue}
+     * @param state {@link AggregationState}
+     * @return {@link AggregationState}
+     */
+    protected abstract S iterate(ExprValue value, S state);
+
+    /**
+     * Let the aggregator iterate on the {@link BindingTuple} To filter out ExprValues that are
+     * missing, null or cannot satisfy {@link #condition} Before the specific aggregator iterating
+     * ExprValue in the tuple.
+     *
+     * @param tuple {@link BindingTuple}
+     * @param state {@link AggregationState}
+     * @return {@link AggregationState}
+     */
+    public S iterate(BindingTuple tuple, S state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return iterate(value, state);
-  }
 
-  @Override
-  public ExprValue valueOf(Environment<Expression, ExprValue> valueEnv) {
-    throw new ExpressionEvaluationException(
-        String.format("can't evaluate on aggregator: %s", functionName));
-  }
-
-  @Override
-  public ExprType type() {
-    return returnType;
-  }
-
-  @Override
-  public <T, C> T accept(ExpressionNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitAggregator(this, context);
-  }
-
-  /** Util method to get value of condition in aggregation filter. */
-  public boolean conditionValue(BindingTuple tuple) {
-    if (condition == null) {
-      return true;
+    @Override
+    public ExprValue valueOf(Environment<Expression, ExprValue> valueEnv) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ExprValueUtils.getBooleanValue(condition.valueOf(tuple));
-  }
+
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(ExpressionNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Util method to get value of condition in aggregation filter.
+     */
+    public boolean conditionValue(BindingTuple tuple) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

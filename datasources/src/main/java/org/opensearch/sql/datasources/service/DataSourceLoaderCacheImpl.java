@@ -17,33 +17,23 @@ import org.opensearch.sql.storage.DataSourceFactory;
  * cache objects every 24 hrs after the last access.
  */
 public class DataSourceLoaderCacheImpl implements DataSourceLoaderCache {
-  private final Map<DataSourceType, DataSourceFactory> dataSourceFactoryMap;
-  private final Cache<DataSourceMetadata, DataSource> dataSourceCache;
 
-  /**
-   * DataSourceLoaderCacheImpl constructor.
-   *
-   * @param dataSourceFactorySet set of {@link DataSourceFactory}.
-   */
-  public DataSourceLoaderCacheImpl(Set<DataSourceFactory> dataSourceFactorySet) {
-    this.dataSourceFactoryMap =
-        dataSourceFactorySet.stream()
-            .collect(Collectors.toMap(DataSourceFactory::getDataSourceType, f -> f));
-    this.dataSourceCache =
-        CacheBuilder.newBuilder().maximumSize(1000).expireAfterAccess(24, TimeUnit.HOURS).build();
-  }
+    private final Map<DataSourceType, DataSourceFactory> dataSourceFactoryMap;
 
-  @Override
-  public DataSource getOrLoadDataSource(DataSourceMetadata dataSourceMetadata) {
-    DataSource dataSource = this.dataSourceCache.getIfPresent(dataSourceMetadata);
-    if (dataSource == null) {
-      dataSource =
-          this.dataSourceFactoryMap
-              .get(dataSourceMetadata.getConnector())
-              .createDataSource(dataSourceMetadata);
-      this.dataSourceCache.put(dataSourceMetadata, dataSource);
-      return dataSource;
+    private final Cache<DataSourceMetadata, DataSource> dataSourceCache;
+
+    /**
+     * DataSourceLoaderCacheImpl constructor.
+     *
+     * @param dataSourceFactorySet set of {@link DataSourceFactory}.
+     */
+    public DataSourceLoaderCacheImpl(Set<DataSourceFactory> dataSourceFactorySet) {
+        this.dataSourceFactoryMap = dataSourceFactorySet.stream().collect(Collectors.toMap(DataSourceFactory::getDataSourceType, f -> f));
+        this.dataSourceCache = CacheBuilder.newBuilder().maximumSize(1000).expireAfterAccess(24, TimeUnit.HOURS).build();
     }
-    return dataSource;
-  }
+
+    @Override
+    public DataSource getOrLoadDataSource(DataSourceMetadata dataSourceMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

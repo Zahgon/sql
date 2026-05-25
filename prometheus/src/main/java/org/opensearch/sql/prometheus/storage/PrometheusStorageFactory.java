@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.prometheus.storage;
 
 import java.net.URI;
@@ -28,60 +27,48 @@ import org.opensearch.sql.storage.StorageEngine;
 @RequiredArgsConstructor
 public class PrometheusStorageFactory implements DataSourceFactory {
 
-  public static final String URI = "prometheus.uri";
-  public static final String AUTH_TYPE = "prometheus.auth.type";
-  public static final String USERNAME = "prometheus.auth.username";
-  public static final String PASSWORD = "prometheus.auth.password";
-  public static final String REGION = "prometheus.auth.region";
-  public static final String ACCESS_KEY = "prometheus.auth.access_key";
-  public static final String SECRET_KEY = "prometheus.auth.secret_key";
+    public static final String URI = "prometheus.uri";
 
-  private final Settings settings;
+    public static final String AUTH_TYPE = "prometheus.auth.type";
 
-  @Override
-  public DataSourceType getDataSourceType() {
-    return DataSourceType.PROMETHEUS;
-  }
+    public static final String USERNAME = "prometheus.auth.username";
 
-  @Override
-  public DataSource createDataSource(DataSourceMetadata metadata) {
-    return new DataSource(
-        metadata.getName(), DataSourceType.PROMETHEUS, getStorageEngine(metadata.getProperties()));
-  }
+    public static final String PASSWORD = "prometheus.auth.password";
 
-  StorageEngine getStorageEngine(Map<String, String> requiredConfig) {
-    PrometheusClient prometheusClient;
-    try {
-      validateDataSourceConfigProperties(requiredConfig);
-      prometheusClient = new PrometheusClientImpl(
-          PrometheusClientUtils.getHttpClient(requiredConfig, settings),
-          new URI(requiredConfig.get(URI)));
-    } catch (URISyntaxException | UnknownHostException e) {
-      throw new IllegalArgumentException(
-          String.format("Invalid URI in prometheus properties: %s", e.getMessage()));
+    public static final String REGION = "prometheus.auth.region";
+
+    public static final String ACCESS_KEY = "prometheus.auth.access_key";
+
+    public static final String SECRET_KEY = "prometheus.auth.secret_key";
+
+    private final Settings settings;
+
+    @Override
+    public DataSourceType getDataSourceType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new PrometheusStorageEngine(prometheusClient);
-  }
 
-  // Need to refactor to a separate Validator class.
-  private void validateDataSourceConfigProperties(Map<String, String> dataSourceMetadataConfig)
-      throws URISyntaxException, UnknownHostException {
-    if (dataSourceMetadataConfig.get(AUTH_TYPE) != null) {
-      AuthenticationType authenticationType =
-          AuthenticationType.get(dataSourceMetadataConfig.get(AUTH_TYPE));
-      if (AuthenticationType.BASICAUTH.equals(authenticationType)) {
-        DatasourceValidationUtils.validateLengthAndRequiredFields(
-            dataSourceMetadataConfig, Set.of(URI, USERNAME, PASSWORD));
-      } else if (AuthenticationType.AWSSIGV4AUTH.equals(authenticationType)) {
-        DatasourceValidationUtils.validateLengthAndRequiredFields(
-            dataSourceMetadataConfig, Set.of(URI, ACCESS_KEY, SECRET_KEY, REGION));
-      }
-    } else {
-      DatasourceValidationUtils.validateLengthAndRequiredFields(
-          dataSourceMetadataConfig, Set.of(URI));
+    @Override
+    public DataSource createDataSource(DataSourceMetadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    DatasourceValidationUtils.validateHost(
-        dataSourceMetadataConfig.get(URI),
-        settings.getSettingValue(Settings.Key.DATASOURCES_URI_HOSTS_DENY_LIST));
-  }
+
+    StorageEngine getStorageEngine(Map<String, String> requiredConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // Need to refactor to a separate Validator class.
+    private void validateDataSourceConfigProperties(Map<String, String> dataSourceMetadataConfig) throws URISyntaxException, UnknownHostException {
+        if (dataSourceMetadataConfig.get(AUTH_TYPE) != null) {
+            AuthenticationType authenticationType = AuthenticationType.get(dataSourceMetadataConfig.get(AUTH_TYPE));
+            if (AuthenticationType.BASICAUTH.equals(authenticationType)) {
+                DatasourceValidationUtils.validateLengthAndRequiredFields(dataSourceMetadataConfig, Set.of(URI, USERNAME, PASSWORD));
+            } else if (AuthenticationType.AWSSIGV4AUTH.equals(authenticationType)) {
+                DatasourceValidationUtils.validateLengthAndRequiredFields(dataSourceMetadataConfig, Set.of(URI, ACCESS_KEY, SECRET_KEY, REGION));
+            }
+        } else {
+            DatasourceValidationUtils.validateLengthAndRequiredFields(dataSourceMetadataConfig, Set.of(URI));
+        }
+        DatasourceValidationUtils.validateHost(dataSourceMetadataConfig.get(URI), settings.getSettingValue(Settings.Key.DATASOURCES_URI_HOSTS_DENY_LIST));
+    }
 }

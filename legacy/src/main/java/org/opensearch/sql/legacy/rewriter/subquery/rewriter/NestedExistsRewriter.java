@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.rewriter.subquery.rewriter;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
@@ -34,62 +33,64 @@ import org.opensearch.sql.legacy.rewriter.subquery.RewriterContext;
  * </pre>
  */
 public class NestedExistsRewriter implements Rewriter {
-  private final SQLExistsExpr existsExpr;
-  private final RewriterContext ctx;
-  private final SQLExprTableSource from;
-  private final SQLExpr where;
 
-  public NestedExistsRewriter(SQLExistsExpr existsExpr, RewriterContext board) {
-    this.existsExpr = existsExpr;
-    this.ctx = board;
-    MySqlSelectQueryBlock queryBlock = (MySqlSelectQueryBlock) existsExpr.getSubQuery().getQuery();
-    if (queryBlock.getFrom() instanceof SQLExprTableSource) {
-      this.from = (SQLExprTableSource) queryBlock.getFrom();
-    } else {
-      throw new IllegalStateException(
-          "unsupported expression in from " + queryBlock.getFrom().getClass());
-    }
-    this.where = queryBlock.getWhere();
-  }
+    private final SQLExistsExpr existsExpr;
 
-  /** The from table must be nested field. */
-  @Override
-  public boolean canRewrite() {
-    return ctx.isNestedQuery(from);
-  }
+    private final RewriterContext ctx;
 
-  @Override
-  public void rewrite() {
-    ctx.addJoin(from, JoinType.COMMA);
-    ctx.addWhere(rewriteExistsWhere());
-  }
+    private final SQLExprTableSource from;
 
-  private SQLExpr rewriteExistsWhere() {
-    SQLBinaryOpExpr translatedWhere;
-    SQLBinaryOpExpr notMissingOp = buildNotMissingOp();
-    if (null == where) {
-      translatedWhere = notMissingOp;
-    } else if (where instanceof SQLBinaryOpExpr) {
-      translatedWhere = and(notMissingOp, (SQLBinaryOpExpr) where);
-    } else {
-      throw new IllegalStateException("unsupported expression in where " + where.getClass());
+    private final SQLExpr where;
+
+    public NestedExistsRewriter(SQLExistsExpr existsExpr, RewriterContext board) {
+        this.existsExpr = existsExpr;
+        this.ctx = board;
+        MySqlSelectQueryBlock queryBlock = (MySqlSelectQueryBlock) existsExpr.getSubQuery().getQuery();
+        if (queryBlock.getFrom() instanceof SQLExprTableSource) {
+            this.from = (SQLExprTableSource) queryBlock.getFrom();
+        } else {
+            throw new IllegalStateException("unsupported expression in from " + queryBlock.getFrom().getClass());
+        }
+        this.where = queryBlock.getWhere();
     }
 
-    if (existsExpr.isNot()) {
-      SQLNotExpr sqlNotExpr = new SQLNotExpr(translatedWhere);
-      translatedWhere.setParent(sqlNotExpr);
-      return sqlNotExpr;
-    } else {
-      return translatedWhere;
+    /**
+     * The from table must be nested field.
+     */
+    @Override
+    public boolean canRewrite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private SQLBinaryOpExpr buildNotMissingOp() {
-    SQLBinaryOpExpr binaryOpExpr = new SQLBinaryOpExpr();
-    binaryOpExpr.setLeft(new SQLIdentifierExpr(from.getAlias()));
-    binaryOpExpr.setRight(new SQLIdentifierExpr("MISSING"));
-    binaryOpExpr.setOperator(SQLBinaryOperator.IsNot);
+    @Override
+    public void rewrite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return binaryOpExpr;
-  }
+    private SQLExpr rewriteExistsWhere() {
+        SQLBinaryOpExpr translatedWhere;
+        SQLBinaryOpExpr notMissingOp = buildNotMissingOp();
+        if (null == where) {
+            translatedWhere = notMissingOp;
+        } else if (where instanceof SQLBinaryOpExpr) {
+            translatedWhere = and(notMissingOp, (SQLBinaryOpExpr) where);
+        } else {
+            throw new IllegalStateException("unsupported expression in where " + where.getClass());
+        }
+        if (existsExpr.isNot()) {
+            SQLNotExpr sqlNotExpr = new SQLNotExpr(translatedWhere);
+            translatedWhere.setParent(sqlNotExpr);
+            return sqlNotExpr;
+        } else {
+            return translatedWhere;
+        }
+    }
+
+    private SQLBinaryOpExpr buildNotMissingOp() {
+        SQLBinaryOpExpr binaryOpExpr = new SQLBinaryOpExpr();
+        binaryOpExpr.setLeft(new SQLIdentifierExpr(from.getAlias()));
+        binaryOpExpr.setRight(new SQLIdentifierExpr("MISSING"));
+        binaryOpExpr.setOperator(SQLBinaryOperator.IsNot);
+        return binaryOpExpr;
+    }
 }

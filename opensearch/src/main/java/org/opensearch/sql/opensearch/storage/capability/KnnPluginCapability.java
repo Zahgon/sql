@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.capability;
 
 import java.util.Objects;
@@ -30,63 +29,43 @@ import org.opensearch.transport.client.node.NodeClient;
  */
 public class KnnPluginCapability {
 
-  /**
-   * Canonical k-NN plugin class. Using the class name (not artifact name) so the check is stable
-   * across packaging variants.
-   */
-  private static final String KNN_PLUGIN_CLASSNAME = "org.opensearch.knn.plugin.KNNPlugin";
+    /**
+     * Canonical k-NN plugin class. Using the class name (not artifact name) so the check is stable
+     * across packaging variants.
+     */
+    private static final String KNN_PLUGIN_CLASSNAME = "org.opensearch.knn.plugin.KNNPlugin";
 
-  private final OpenSearchClient client;
-  private final AtomicReference<Boolean> cached = new AtomicReference<>();
+    private final OpenSearchClient client;
 
-  public KnnPluginCapability(OpenSearchClient client) {
-    this.client = client;
-  }
+    private final AtomicReference<Boolean> cached = new AtomicReference<>();
 
-  /**
-   * Throws {@link ExpressionEvaluationException} with a user-facing message if the k-NN plugin is
-   * not installed on any node in the cluster. The result is cached after the first successful
-   * probe; probe failures are not cached so the next call retries.
-   */
-  public void requireInstalled() {
-    Boolean hit = cached.get();
-    if (hit == null) {
-      Optional<Boolean> probed = probe();
-      if (probed.isEmpty()) {
-        // Probe unavailable (REST-client mode, no NodeClient). Don't block — execution-time
-        // errors will surface if k-NN is genuinely missing.
-        return;
-      }
-      hit = probed.get();
-      cached.set(hit);
+    public KnnPluginCapability(OpenSearchClient client) {
+        this.client = client;
     }
-    if (!hit) {
-      throw new ExpressionEvaluationException(
-          "vectorSearch() requires the k-NN plugin, which is not installed on this cluster."
-              + " Install opensearch-knn or use a cluster that has it.");
-    }
-  }
 
-  private Optional<Boolean> probe() {
-    Optional<NodeClient> maybeNode = client.getNodeClient();
-    if (maybeNode.isEmpty()) {
-      return Optional.empty();
+    /**
+     * Throws {@link ExpressionEvaluationException} with a user-facing message if the k-NN plugin is
+     * not installed on any node in the cluster. The result is cached after the first successful
+     * probe; probe failures are not cached so the next call retries.
+     */
+    public void requireInstalled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    NodeClient node = maybeNode.get();
-    try {
-      NodesInfoRequest request = new NodesInfoRequest().clear().addMetric("plugins");
-      NodesInfoResponse response = node.admin().cluster().nodesInfo(request).actionGet();
-      boolean installed =
-          response.getNodes().stream()
-              .map(info -> info.getInfo(PluginsAndModules.class))
-              .filter(Objects::nonNull)
-              .flatMap(p -> p.getPluginInfos().stream())
-              .map(PluginInfo::getClassname)
-              .anyMatch(KNN_PLUGIN_CLASSNAME::equals);
-      return Optional.of(installed);
-    } catch (Exception e) {
-      // Probe failed (IO error, timeout). Don't cache — let the next call retry.
-      return Optional.empty();
+
+    private Optional<Boolean> probe() {
+        Optional<NodeClient> maybeNode = client.getNodeClient();
+        if (maybeNode.isEmpty()) {
+            return Optional.empty();
+        }
+        NodeClient node = maybeNode.get();
+        try {
+            NodesInfoRequest request = new NodesInfoRequest().clear().addMetric("plugins");
+            NodesInfoResponse response = node.admin().cluster().nodesInfo(request).actionGet();
+            boolean installed = response.getNodes().stream().map(info -> info.getInfo(PluginsAndModules.class)).filter(Objects::nonNull).flatMap(p -> p.getPluginInfos().stream()).map(PluginInfo::getClassname).anyMatch(KNN_PLUGIN_CLASSNAME::equals);
+            return Optional.of(installed);
+        } catch (Exception e) {
+            // Probe failed (IO error, timeout). Don't cache — let the next call retry.
+            return Optional.empty();
+        }
     }
-  }
 }

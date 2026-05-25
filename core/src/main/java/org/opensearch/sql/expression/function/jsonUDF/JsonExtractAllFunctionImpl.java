@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.jsonUDF;
 
 import static java.util.stream.Collectors.toMap;
 import static org.opensearch.sql.calcite.utils.OpenSearchTypeFactory.TYPE_FACTORY;
-
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
@@ -40,196 +38,169 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * command without path param. See {@ref JsonExtractAllFunctionImplTest} for the detailed spec.
  */
 public class JsonExtractAllFunctionImpl extends ImplementorUDF {
-  private static final String ARRAY_SUFFIX = "{}";
-  private static final JsonFactory JSON_FACTORY = new JsonFactory();
 
-  public JsonExtractAllFunctionImpl() {
-    super(new JsonExtractAllImplementor(), NullPolicy.ANY);
-  }
+    private static final String ARRAY_SUFFIX = "{}";
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.explicit(
-        TYPE_FACTORY.createMapType(
-            TYPE_FACTORY.createSqlType(SqlTypeName.VARCHAR),
-            TYPE_FACTORY.createSqlType(SqlTypeName.VARCHAR),
-            true));
-  }
+    private static final JsonFactory JSON_FACTORY = new JsonFactory();
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrap(OperandTypes.family(SqlTypeFamily.STRING));
-  }
+    public JsonExtractAllFunctionImpl() {
+        super(new JsonExtractAllImplementor(), NullPolicy.ANY);
+    }
 
-  public static class JsonExtractAllImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ScalarFunctionImpl function =
-          (ScalarFunctionImpl)
-              ScalarFunctionImpl.create(
-                  Types.lookupMethod(JsonExtractAllFunctionImpl.class, "eval", Object[].class));
-      return function.getImplementor().implement(translator, call, RexImpTable.NullAs.NULL);
-    }
-  }
-
-  /**
-   * Evaluate the JSON extract-all function. Returns a {@code Map<String, String>} where keys are
-   * dot-separated JSON paths (with {@code {}} suffix for arrays) and all values are strings. Merged
-   * array values use {@code [a, b, c]} format.
-   */
-  public static Object eval(Object... args) {
-    if (args.length < 1) {
-      return null;
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String jsonStr = (String) args[0];
-    if (jsonStr == null || jsonStr.trim().isEmpty()) {
-      return null;
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Map<String, Object> parsed = parseJson(jsonStr);
-    return parsed == null ? null : stringifyMap(parsed);
-  }
+    public static class JsonExtractAllImplementor implements NotNullImplementor {
 
-  // TODO: JSON parsing dominates cost; consider stringify scalars in place during parsing
-  //  to avoid this extra pass.
-  private static Map<String, String> stringifyMap(Map<String, Object> map) {
-    return map.entrySet().stream()
-        .collect(
-            toMap(
-                Map.Entry::getKey,
-                e -> String.valueOf(e.getValue()))); // relies on List.toString() for [a, b, c]
-  }
-
-  private static Map<String, Object> parseJson(String jsonStr) {
-    Map<String, Object> resultMap = new HashMap<>();
-    Stack<String> pathStack = new Stack<>();
-
-    try (JsonParser parser = JSON_FACTORY.createParser(jsonStr)) {
-      JsonToken token;
-
-      while ((token = parser.nextToken()) != null) {
-        switch (token) {
-          case START_OBJECT:
-            break;
-
-          case END_OBJECT:
-            if (!pathStack.isEmpty() && !isInArray(pathStack)) {
-              pathStack.pop();
-            }
-            break;
-
-          case START_ARRAY:
-            pathStack.push(ARRAY_SUFFIX);
-            break;
-
-          case END_ARRAY:
-            pathStack.pop();
-            if (!pathStack.isEmpty() && !isInArray(pathStack)) {
-              pathStack.pop();
-            }
-            break;
-
-          case FIELD_NAME:
-            String fieldName = parser.currentName();
-            pathStack.push(fieldName);
-            break;
-
-          case VALUE_STRING:
-          case VALUE_NUMBER_INT:
-          case VALUE_NUMBER_FLOAT:
-          case VALUE_TRUE:
-          case VALUE_FALSE:
-          case VALUE_NULL:
-            if (pathStack.isEmpty()) {
-              // ignore top level value
-              return null;
-            }
-
-            appendValue(resultMap, buildPath(pathStack), extractValue(parser, token));
-
-            if (!isInArray(pathStack)) {
-              pathStack.pop();
-            }
-            break;
-          default:
-            // Skip other tokens
-            break;
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-    } catch (IOException e) {
-      // ignore exception, and current result will be returned
     }
-    return resultMap;
-  }
 
-  @SuppressWarnings("unchecked")
-  private static void appendValue(Map<String, Object> resultMap, String path, Object value) {
-    Object existingValue = resultMap.get(path);
-    if (existingValue == null && !resultMap.containsKey(path)) { // key absent, not null value
-      resultMap.put(path, value);
-    } else if (existingValue instanceof List) {
-      ((List<Object>) existingValue).add(value);
-    } else {
-      resultMap.put(path, list(existingValue, value));
+    /**
+     * Evaluate the JSON extract-all function. Returns a {@code Map<String, String>} where keys are
+     * dot-separated JSON paths (with {@code {}} suffix for arrays) and all values are strings. Merged
+     * array values use {@code [a, b, c]} format.
+     */
+    public static Object eval(Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static List<Object> list(Object... args) {
-    List<Object> result = new LinkedList<>();
-    for (Object arg : args) {
-      result.add(arg);
+    // TODO: JSON parsing dominates cost; consider stringify scalars in place during parsing
+    //  to avoid this extra pass.
+    private static Map<String, String> stringifyMap(Map<String, Object> map) {
+        return map.entrySet().stream().collect(toMap(Map.Entry::getKey, // relies on List.toString() for [a, b, c]
+        e -> String.valueOf(e.getValue())));
     }
-    return result;
-  }
 
-  private static boolean isInArray(List<String> path) {
-    return path.size() >= 1 && path.getLast().equals(ARRAY_SUFFIX);
-  }
-
-  private static Object extractValue(JsonParser parser, JsonToken token) throws IOException {
-    switch (token) {
-      case VALUE_STRING:
-        return parser.getValueAsString();
-      case VALUE_NUMBER_INT:
-        return getIntValue(parser);
-      case VALUE_NUMBER_FLOAT:
-        return parser.getDoubleValue();
-      case VALUE_TRUE:
-        return true;
-      case VALUE_FALSE:
-        return false;
-      case VALUE_NULL:
-        return null;
-      default:
-        return parser.getValueAsString();
-    }
-  }
-
-  private static Object getIntValue(JsonParser parser) throws IOException {
-    if (parser.getNumberType() == JsonParser.NumberType.INT) {
-      return parser.getIntValue();
-    } else if (parser.getNumberType() == JsonParser.NumberType.LONG) {
-      return parser.getLongValue();
-    } else {
-      // store as double in case of BIG_INTEGER (exceed LONG precision)
-      return parser.getBigIntegerValue().doubleValue();
-    }
-  }
-
-  private static String buildPath(Collection<String> pathStack) {
-    StringBuilder builder = new StringBuilder();
-    for (String path : pathStack) {
-      if (ARRAY_SUFFIX.equals(path)) {
-        builder.append(ARRAY_SUFFIX);
-      } else if (!path.isEmpty()) {
-        if (!builder.isEmpty()) {
-          builder.append(".");
+    private static Map<String, Object> parseJson(String jsonStr) {
+        Map<String, Object> resultMap = new HashMap<>();
+        Stack<String> pathStack = new Stack<>();
+        try (JsonParser parser = JSON_FACTORY.createParser(jsonStr)) {
+            JsonToken token;
+            while ((token = parser.nextToken()) != null) {
+                switch(token) {
+                    case START_OBJECT:
+                        break;
+                    case END_OBJECT:
+                        if (!pathStack.isEmpty() && !isInArray(pathStack)) {
+                            pathStack.pop();
+                        }
+                        break;
+                    case START_ARRAY:
+                        pathStack.push(ARRAY_SUFFIX);
+                        break;
+                    case END_ARRAY:
+                        pathStack.pop();
+                        if (!pathStack.isEmpty() && !isInArray(pathStack)) {
+                            pathStack.pop();
+                        }
+                        break;
+                    case FIELD_NAME:
+                        String fieldName = parser.currentName();
+                        pathStack.push(fieldName);
+                        break;
+                    case VALUE_STRING:
+                    case VALUE_NUMBER_INT:
+                    case VALUE_NUMBER_FLOAT:
+                    case VALUE_TRUE:
+                    case VALUE_FALSE:
+                    case VALUE_NULL:
+                        if (pathStack.isEmpty()) {
+                            // ignore top level value
+                            return null;
+                        }
+                        appendValue(resultMap, buildPath(pathStack), extractValue(parser, token));
+                        if (!isInArray(pathStack)) {
+                            pathStack.pop();
+                        }
+                        break;
+                    default:
+                        // Skip other tokens
+                        break;
+                }
+            }
+        } catch (IOException e) {
+            // ignore exception, and current result will be returned
         }
-        builder.append(path);
-      }
+        return resultMap;
     }
-    return builder.toString();
-  }
+
+    @SuppressWarnings("unchecked")
+    private static void appendValue(Map<String, Object> resultMap, String path, Object value) {
+        Object existingValue = resultMap.get(path);
+        if (existingValue == null && !resultMap.containsKey(path)) {
+            // key absent, not null value
+            resultMap.put(path, value);
+        } else if (existingValue instanceof List) {
+            ((List<Object>) existingValue).add(value);
+        } else {
+            resultMap.put(path, list(existingValue, value));
+        }
+    }
+
+    private static List<Object> list(Object... args) {
+        List<Object> result = new LinkedList<>();
+        for (Object arg : args) {
+            result.add(arg);
+        }
+        return result;
+    }
+
+    private static boolean isInArray(List<String> path) {
+        return path.size() >= 1 && path.getLast().equals(ARRAY_SUFFIX);
+    }
+
+    private static Object extractValue(JsonParser parser, JsonToken token) throws IOException {
+        switch(token) {
+            case VALUE_STRING:
+                return parser.getValueAsString();
+            case VALUE_NUMBER_INT:
+                return getIntValue(parser);
+            case VALUE_NUMBER_FLOAT:
+                return parser.getDoubleValue();
+            case VALUE_TRUE:
+                return true;
+            case VALUE_FALSE:
+                return false;
+            case VALUE_NULL:
+                return null;
+            default:
+                return parser.getValueAsString();
+        }
+    }
+
+    private static Object getIntValue(JsonParser parser) throws IOException {
+        if (parser.getNumberType() == JsonParser.NumberType.INT) {
+            return parser.getIntValue();
+        } else if (parser.getNumberType() == JsonParser.NumberType.LONG) {
+            return parser.getLongValue();
+        } else {
+            // store as double in case of BIG_INTEGER (exceed LONG precision)
+            return parser.getBigIntegerValue().doubleValue();
+        }
+    }
+
+    private static String buildPath(Collection<String> pathStack) {
+        StringBuilder builder = new StringBuilder();
+        for (String path : pathStack) {
+            if (ARRAY_SUFFIX.equals(path)) {
+                builder.append(ARRAY_SUFFIX);
+            } else if (!path.isEmpty()) {
+                if (!builder.isEmpty()) {
+                    builder.append(".");
+                }
+                builder.append(path);
+            }
+        }
+        return builder.toString();
+    }
 }

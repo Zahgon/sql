@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.lang;
 
 import java.util.HashMap;
@@ -19,33 +18,34 @@ import org.opensearch.sql.executor.QueryType;
  */
 public class PPLLangSpec implements LangSpec {
 
-  public static final PPLLangSpec PPL_SPEC = new PPLLangSpec();
+    public static final PPLLangSpec PPL_SPEC = new PPLLangSpec();
 
-  private static Map<ExprType, String> exprTypeToPPLType = new HashMap<>();
+    private static Map<ExprType, String> exprTypeToPPLType = new HashMap<>();
 
-  static {
-    exprTypeToPPLType.put(ExprCoreType.BYTE, "tinyint");
-    exprTypeToPPLType.put(ExprCoreType.SHORT, "smallint");
-    exprTypeToPPLType.put(ExprCoreType.INTEGER, "int");
-    exprTypeToPPLType.put(ExprCoreType.LONG, "bigint");
-  }
+    static {
+        exprTypeToPPLType.put(ExprCoreType.BYTE, "tinyint");
+        exprTypeToPPLType.put(ExprCoreType.SHORT, "smallint");
+        exprTypeToPPLType.put(ExprCoreType.INTEGER, "int");
+        exprTypeToPPLType.put(ExprCoreType.LONG, "bigint");
+    }
 
-  private PPLLangSpec() {}
+    private PPLLangSpec() {
+    }
 
-  @Override
-  public QueryType language() {
-    return QueryType.PPL;
-  }
+    @Override
+    public QueryType language() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the corresponding PPL type name for the given expression type. If the expression type
-   * is not mapped, it returns the default type name.
-   *
-   * @param exprType the expression type.
-   * @return the PPL type name associated with the expression type, or the default type name.
-   */
-  @Override
-  public String typeName(ExprType exprType) {
-    return exprTypeToPPLType.getOrDefault(exprType, exprType.typeName());
-  }
+    /**
+     * Returns the corresponding PPL type name for the given expression type. If the expression type
+     * is not mapped, it returns the default type name.
+     *
+     * @param exprType the expression type.
+     * @return the PPL type name associated with the expression type, or the default type name.
+     */
+    @Override
+    public String typeName(ExprType exprType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -4,11 +4,9 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.prometheus.request.system;
 
 import static org.opensearch.sql.data.model.ExprValueUtils.stringValue;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,74 +33,50 @@ import org.opensearch.sql.prometheus.storage.PrometheusMetricDefaultSchema;
 @ToString(onlyExplicitlyIncluded = true)
 public class PrometheusDescribeMetricRequest implements PrometheusSystemRequest {
 
-  private final PrometheusClient prometheusClient;
+    private final PrometheusClient prometheusClient;
 
-  @ToString.Include private final String metricName;
+    @ToString.Include
+    private final String metricName;
 
-  private final DataSourceSchemaName dataSourceSchemaName;
+    private final DataSourceSchemaName dataSourceSchemaName;
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  /**
-   * Constructor for Prometheus Describe Metric Request. In case of pass through queries like
-   * query_range function, metric names are optional.
-   *
-   * @param prometheusClient prometheusClient.
-   * @param dataSourceSchemaName dataSourceSchemaName.
-   * @param metricName metricName.
-   */
-  public PrometheusDescribeMetricRequest(
-      PrometheusClient prometheusClient,
-      DataSourceSchemaName dataSourceSchemaName,
-      @NonNull String metricName) {
-    this.prometheusClient = prometheusClient;
-    this.metricName = metricName;
-    this.dataSourceSchemaName = dataSourceSchemaName;
-  }
-
-  /**
-   * Get the mapping of field and type. Returns labels and default schema fields.
-   *
-   * @return mapping of field and type.
-   */
-  public Map<String, ExprType> getFieldTypes() {
-    Map<String, ExprType> fieldTypes = new HashMap<>();
-    try {
-      prometheusClient
-          .getLabels(metricName)
-          .forEach(label -> fieldTypes.put(label, ExprCoreType.STRING));
-    } catch (IOException e) {
-      LOG.error(
-          "Error while fetching labels for {} from prometheus: {}",
-          metricName,
-          e.getMessage());
-      throw new PrometheusClientException(
-          String.format(
-              "Error while fetching labels " + "for %s from prometheus: %s",
-              metricName, e.getMessage()));
+    /**
+     * Constructor for Prometheus Describe Metric Request. In case of pass through queries like
+     * query_range function, metric names are optional.
+     *
+     * @param prometheusClient prometheusClient.
+     * @param dataSourceSchemaName dataSourceSchemaName.
+     * @param metricName metricName.
+     */
+    public PrometheusDescribeMetricRequest(PrometheusClient prometheusClient, DataSourceSchemaName dataSourceSchemaName, @NonNull String metricName) {
+        this.prometheusClient = prometheusClient;
+        this.metricName = metricName;
+        this.dataSourceSchemaName = dataSourceSchemaName;
     }
-    fieldTypes.putAll(PrometheusMetricDefaultSchema.DEFAULT_MAPPING.getMapping());
-    return fieldTypes;
-  }
 
-  @Override
-  public List<ExprValue> search() {
-    List<ExprValue> results = new ArrayList<>();
-    for (Map.Entry<String, ExprType> entry : getFieldTypes().entrySet()) {
-      results.add(
-          row(entry.getKey(), entry.getValue().typeName().toLowerCase(), dataSourceSchemaName));
+    /**
+     * Get the mapping of field and type. Returns labels and default schema fields.
+     *
+     * @return mapping of field and type.
+     */
+    public Map<String, ExprType> getFieldTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return results;
-  }
 
-  private ExprTupleValue row(
-      String fieldName, String fieldType, DataSourceSchemaName dataSourceSchemaName) {
-    LinkedHashMap<String, ExprValue> valueMap = new LinkedHashMap<>();
-    valueMap.put("TABLE_CATALOG", stringValue(dataSourceSchemaName.getDataSourceName()));
-    valueMap.put("TABLE_SCHEMA", stringValue(dataSourceSchemaName.getSchemaName()));
-    valueMap.put("TABLE_NAME", stringValue(metricName));
-    valueMap.put("COLUMN_NAME", stringValue(fieldName));
-    valueMap.put("DATA_TYPE", stringValue(fieldType));
-    return new ExprTupleValue(valueMap);
-  }
+    @Override
+    public List<ExprValue> search() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private ExprTupleValue row(String fieldName, String fieldType, DataSourceSchemaName dataSourceSchemaName) {
+        LinkedHashMap<String, ExprValue> valueMap = new LinkedHashMap<>();
+        valueMap.put("TABLE_CATALOG", stringValue(dataSourceSchemaName.getDataSourceName()));
+        valueMap.put("TABLE_SCHEMA", stringValue(dataSourceSchemaName.getSchemaName()));
+        valueMap.put("TABLE_NAME", stringValue(metricName));
+        valueMap.put("COLUMN_NAME", stringValue(fieldName));
+        valueMap.put("DATA_TYPE", stringValue(fieldType));
+        return new ExprTupleValue(valueMap);
+    }
 }

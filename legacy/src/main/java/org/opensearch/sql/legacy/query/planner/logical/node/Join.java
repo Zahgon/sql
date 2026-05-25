@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.logical.node;
 
 import static com.alibaba.druid.sql.ast.statement.SQLJoinTableSource.JoinType;
-
 import java.util.Map;
 import org.opensearch.sql.legacy.query.planner.core.PlanNode;
 import org.opensearch.sql.legacy.query.planner.logical.LogicalOperator;
@@ -14,150 +12,127 @@ import org.opensearch.sql.legacy.query.planner.physical.PhysicalOperator;
 import org.opensearch.sql.legacy.query.planner.physical.node.join.BlockHashJoin;
 import org.opensearch.sql.legacy.query.planner.resource.blocksize.BlockSize;
 
-/** Join expression */
+/**
+ * Join expression
+ */
 public class Join implements LogicalOperator {
 
-  private final LogicalOperator left;
-  private final LogicalOperator right;
+    private final LogicalOperator left;
 
-  /** Join type, ex inner join, left join */
-  private final JoinType type;
+    private final LogicalOperator right;
 
-  /** Joined columns in ON condition */
-  private final JoinCondition condition;
+    /**
+     * Join type, ex inner join, left join
+     */
+    private final JoinType type;
 
-  /** Block size calculator */
-  private final BlockSize blockSize;
+    /**
+     * Joined columns in ON condition
+     */
+    private final JoinCondition condition;
 
-  /** Use terms filter optimization or not */
-  private final boolean isUseTermsFilterOptimization;
+    /**
+     * Block size calculator
+     */
+    private final BlockSize blockSize;
 
-  public Join(
-      LogicalOperator left,
-      LogicalOperator right,
-      JoinType joinType,
-      JoinCondition condition,
-      BlockSize blockSize,
-      boolean isUseTermsFilterOptimization) {
-    this.left = left;
-    this.right = right;
-    this.type = joinType;
-    this.condition = condition;
-    this.blockSize = blockSize;
-    this.isUseTermsFilterOptimization = isUseTermsFilterOptimization;
-  }
+    /**
+     * Use terms filter optimization or not
+     */
+    private final boolean isUseTermsFilterOptimization;
 
-  @Override
-  public PlanNode[] children() {
-    return new PlanNode[] {left, right};
-  }
-
-  @Override
-  public <T> PhysicalOperator[] toPhysical(Map<LogicalOperator, PhysicalOperator<T>> optimalOps) {
-    PhysicalOperator<T> optimalLeft = optimalOps.get(left);
-    PhysicalOperator<T> optimalRight = optimalOps.get(right);
-    return new PhysicalOperator[] {
-      new BlockHashJoin<>(
-          optimalLeft, optimalRight, type, condition, blockSize, isUseTermsFilterOptimization)
-    };
-  }
-
-  public JoinCondition conditions() {
-    return condition;
-  }
-
-  @Override
-  public String toString() {
-    return "Join [ conditions=" + condition + " type=" + type + " ]";
-  }
-
-  /**
-   *
-   *
-   * <pre>
-   * Join condition in ON clause grouped by OR.
-   * <p>
-   * For example, "ON (a.name = b.id AND a.age = b.age) OR a.location = b.address"
-   * => input list: [
-   * [ (a.name, b.id), (a.age, b.age) ],
-   * [ (a.location, b.address) ]
-   * ]
-   * <p>
-   * => JoinCondition:
-   * leftTableAlias: "a", rightTableAlias: "b"
-   * leftColumnNames:  [ ["name", "age"], ["location"] ]
-   * rightColumnNames: [ ["id", "age"],   ["address" ] ]
-   * </pre>
-   */
-  public static class JoinCondition {
-
-    private final String leftTableAlias;
-    private final String rightTableAlias;
-
-    private final String[][] leftColumnNames;
-    private final String[][] rightColumnNames;
-
-    public JoinCondition(String leftTableAlias, String rightTableAlias, int groupSize) {
-      this.leftTableAlias = leftTableAlias;
-      this.rightTableAlias = rightTableAlias;
-      this.leftColumnNames = new String[groupSize][];
-      this.rightColumnNames = new String[groupSize][];
+    public Join(LogicalOperator left, LogicalOperator right, JoinType joinType, JoinCondition condition, BlockSize blockSize, boolean isUseTermsFilterOptimization) {
+        this.left = left;
+        this.right = right;
+        this.type = joinType;
+        this.condition = condition;
+        this.blockSize = blockSize;
+        this.isUseTermsFilterOptimization = isUseTermsFilterOptimization;
     }
 
-    public void addLeftColumnNames(int groupNum, String[] colNames) {
-      leftColumnNames[groupNum] = colNames;
+    @Override
+    public PlanNode[] children() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void addRightColumnNames(int groupNum, String[] colNames) {
-      rightColumnNames[groupNum] = colNames;
+    @Override
+    public <T> PhysicalOperator[] toPhysical(Map<LogicalOperator, PhysicalOperator<T>> optimalOps) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int groupSize() {
-      return leftColumnNames.length;
-    }
-
-    public String leftTableAlias() {
-      return leftTableAlias;
-    }
-
-    public String rightTableAlias() {
-      return rightTableAlias;
-    }
-
-    public String[] leftColumnNames(int groupNum) {
-      return leftColumnNames[groupNum];
-    }
-
-    public String[] rightColumnNames(int groupNum) {
-      return rightColumnNames[groupNum];
+    public JoinCondition conditions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-      StringBuilder str = new StringBuilder();
-      int groupSize = leftColumnNames.length;
-      for (int i = 0; i < groupSize; i++) {
-        if (i > 0) {
-          str.append(" OR ");
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * <pre>
+     * Join condition in ON clause grouped by OR.
+     * <p>
+     * For example, "ON (a.name = b.id AND a.age = b.age) OR a.location = b.address"
+     * => input list: [
+     * [ (a.name, b.id), (a.age, b.age) ],
+     * [ (a.location, b.address) ]
+     * ]
+     * <p>
+     * => JoinCondition:
+     * leftTableAlias: "a", rightTableAlias: "b"
+     * leftColumnNames:  [ ["name", "age"], ["location"] ]
+     * rightColumnNames: [ ["id", "age"],   ["address" ] ]
+     * </pre>
+     */
+    public static class JoinCondition {
+
+        private final String leftTableAlias;
+
+        private final String rightTableAlias;
+
+        private final String[][] leftColumnNames;
+
+        private final String[][] rightColumnNames;
+
+        public JoinCondition(String leftTableAlias, String rightTableAlias, int groupSize) {
+            this.leftTableAlias = leftTableAlias;
+            this.rightTableAlias = rightTableAlias;
+            this.leftColumnNames = new String[groupSize][];
+            this.rightColumnNames = new String[groupSize][];
         }
 
-        str.append("( ");
-        int condSize = leftColumnNames[i].length;
-        for (int j = 0; j < condSize; j++) {
-          if (j > 0) {
-            str.append(" AND ");
-          }
-          str.append(leftTableAlias)
-              .append(".")
-              .append(leftColumnNames[i][j])
-              .append(" = ")
-              .append(rightTableAlias)
-              .append(".")
-              .append(rightColumnNames[i][j]);
+        public void addLeftColumnNames(int groupNum, String[] colNames) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        str.append(" )");
-      }
-      return str.toString();
+
+        public void addRightColumnNames(int groupNum, String[] colNames) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int groupSize() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String leftTableAlias() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String rightTableAlias() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String[] leftColumnNames(int groupNum) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String[] rightColumnNames(int groupNum) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

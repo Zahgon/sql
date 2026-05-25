@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -15,48 +14,51 @@ import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.Node;
 
-/** AST node represent Lookup operation. */
+/**
+ * AST node represent Lookup operation.
+ */
 @ToString
 @Getter
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class Lookup extends UnresolvedPlan {
-  private UnresolvedPlan child;
-  private final UnresolvedPlan lookupRelation;
 
-  /**
-   * Mapping field alias map, inputField -> outputField For example, 1. When an output candidate is
-   * "name AS cName", the entry will be name -> cName 2. When an output candidate is "dept", the
-   * entry will be dept -> dept
-   */
-  private final Map<String, String> mappingAliasMap;
+    private UnresolvedPlan child;
 
-  private final OutputStrategy outputStrategy;
+    private final UnresolvedPlan lookupRelation;
 
-  /**
-   * Output candidate field map, inputField -> outputField Similar definition as {@link
-   * #mappingAliasMap}
-   */
-  private final Map<String, String> outputAliasMap;
+    /**
+     * Mapping field alias map, inputField -> outputField For example, 1. When an output candidate is
+     * "name AS cName", the entry will be name -> cName 2. When an output candidate is "dept", the
+     * entry will be dept -> dept
+     */
+    private final Map<String, String> mappingAliasMap;
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private final OutputStrategy outputStrategy;
 
-  @Override
-  public List<? extends Node> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    /**
+     * Output candidate field map, inputField -> outputField Similar definition as {@link
+     * #mappingAliasMap}
+     */
+    private final Map<String, String> outputAliasMap;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitLookup(this, context);
-  }
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public enum OutputStrategy {
-    APPEND,
-    REPLACE
-  }
+    @Override
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public enum OutputStrategy {
+
+        APPEND, REPLACE
+    }
 }

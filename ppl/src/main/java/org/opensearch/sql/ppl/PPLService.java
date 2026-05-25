@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ppl;
 
 import static org.opensearch.sql.executor.ExecutionEngine.QueryResponse;
 import static org.opensearch.sql.executor.execution.QueryPlanFactory.NO_CONSUMER_RESPONSE_LISTENER;
-
 import lombok.extern.log4j.Log4j2;
 import org.antlr.v4.runtime.tree.ParseTree;
 import org.opensearch.sql.ast.statement.Statement;
@@ -25,89 +23,59 @@ import org.opensearch.sql.ppl.parser.AstBuilder;
 import org.opensearch.sql.ppl.parser.AstStatementBuilder;
 import org.opensearch.sql.ppl.utils.PPLQueryDataAnonymizer;
 
-/** PPLService. */
+/**
+ * PPLService.
+ */
 @Log4j2
 public class PPLService {
-  private final PPLSyntaxParser parser;
 
-  private final QueryManager queryManager;
+    private final PPLSyntaxParser parser;
 
-  private final QueryPlanFactory queryExecutionFactory;
+    private final QueryManager queryManager;
 
-  private final Settings settings;
+    private final QueryPlanFactory queryExecutionFactory;
 
-  private final QueryType PPL_QUERY = QueryType.PPL;
+    private final Settings settings;
 
-  private final PPLQueryDataAnonymizer anonymizer;
+    private final QueryType PPL_QUERY = QueryType.PPL;
 
-  public PPLService(
-      PPLSyntaxParser parser,
-      QueryManager queryManager,
-      QueryPlanFactory queryExecutionFactory,
-      Settings settings) {
-    this.parser = parser;
-    this.queryManager = queryManager;
-    this.queryExecutionFactory = queryExecutionFactory;
-    this.settings = settings;
-    this.anonymizer = new PPLQueryDataAnonymizer(settings);
-  }
+    private final PPLQueryDataAnonymizer anonymizer;
 
-  /**
-   * Execute the {@link PPLQueryRequest}, using {@link ResponseListener} to get response.
-   *
-   * @param request {@link PPLQueryRequest}
-   * @param queryListener {@link ResponseListener}
-   * @param explainListener {@link ResponseListener} for explain command
-   */
-  public void execute(
-      PPLQueryRequest request,
-      ResponseListener<QueryResponse> queryListener,
-      ResponseListener<ExplainResponse> explainListener) {
-    try {
-      queryManager.submit(plan(request, queryListener, explainListener));
-    } catch (Exception e) {
-      queryListener.onFailure(e);
+    public PPLService(PPLSyntaxParser parser, QueryManager queryManager, QueryPlanFactory queryExecutionFactory, Settings settings) {
+        this.parser = parser;
+        this.queryManager = queryManager;
+        this.queryExecutionFactory = queryExecutionFactory;
+        this.settings = settings;
+        this.anonymizer = new PPLQueryDataAnonymizer(settings);
     }
-  }
 
-  /**
-   * Explain the query in {@link PPLQueryRequest} using {@link ResponseListener} to get and format
-   * explain response.
-   *
-   * @param request {@link PPLQueryRequest}
-   * @param listener {@link ResponseListener} for explain response
-   */
-  public void explain(PPLQueryRequest request, ResponseListener<ExplainResponse> listener) {
-    try {
-      queryManager.submit(plan(request, NO_CONSUMER_RESPONSE_LISTENER, listener));
-    } catch (Exception e) {
-      listener.onFailure(e);
+    /**
+     * Execute the {@link PPLQueryRequest}, using {@link ResponseListener} to get response.
+     *
+     * @param request {@link PPLQueryRequest}
+     * @param queryListener {@link ResponseListener}
+     * @param explainListener {@link ResponseListener} for explain command
+     */
+    public void execute(PPLQueryRequest request, ResponseListener<QueryResponse> queryListener, ResponseListener<ExplainResponse> explainListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private AbstractPlan plan(
-      PPLQueryRequest request,
-      ResponseListener<QueryResponse> queryListener,
-      ResponseListener<ExplainResponse> explainListener) {
-    // 1.Parse query and convert parse tree (CST) to abstract syntax tree (AST)
-    ParseTree cst = parser.parse(request.getRequest());
-    Statement statement =
-        cst.accept(
-            new AstStatementBuilder(
-                new AstBuilder(request.getRequest(), settings),
-                AstStatementBuilder.StatementBuilderContext.builder()
-                    .isExplain(request.isExplainRequest())
-                    .fetchSize(request.getFetchSize())
-                    .highlightConfig(request.getHighlightConfig())
-                    .format(request.getFormat())
-                    .explainMode(request.getExplainMode())
-                    .build()));
+    /**
+     * Explain the query in {@link PPLQueryRequest} using {@link ResponseListener} to get and format
+     * explain response.
+     *
+     * @param request {@link PPLQueryRequest}
+     * @param listener {@link ResponseListener} for explain response
+     */
+    public void explain(PPLQueryRequest request, ResponseListener<ExplainResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    log.info(
-        "[{}] Incoming request {}",
-        QueryContext.getRequestId(),
-        anonymizer.anonymizeStatement(statement));
-
-    return queryExecutionFactory.create(statement, queryListener, explainListener);
-  }
+    private AbstractPlan plan(PPLQueryRequest request, ResponseListener<QueryResponse> queryListener, ResponseListener<ExplainResponse> explainListener) {
+        // 1.Parse query and convert parse tree (CST) to abstract syntax tree (AST)
+        ParseTree cst = parser.parse(request.getRequest());
+        Statement statement = cst.accept(new AstStatementBuilder(new AstBuilder(request.getRequest(), settings), AstStatementBuilder.StatementBuilderContext.builder().isExplain(request.isExplainRequest()).fetchSize(request.getFetchSize()).highlightConfig(request.getHighlightConfig()).format(request.getFormat()).explainMode(request.getExplainMode()).build()));
+        log.info("[{}] Incoming request {}", QueryContext.getRequestId(), anonymizer.anonymizeStatement(statement));
+        return queryExecutionFactory.create(statement, queryListener, explainListener);
+    }
 }

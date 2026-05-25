@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.prometheus.storage;
 
 import java.io.IOException;
@@ -21,64 +20,56 @@ import org.opensearch.sql.prometheus.response.PrometheusResponse;
 import org.opensearch.sql.prometheus.storage.model.PrometheusResponseFieldNames;
 import org.opensearch.sql.storage.TableScanOperator;
 
-/** Prometheus metric scan operator. */
+/**
+ * Prometheus metric scan operator.
+ */
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @ToString(onlyExplicitlyIncluded = true)
 public class PrometheusMetricScan extends TableScanOperator {
 
-  private final PrometheusClient prometheusClient;
+    private final PrometheusClient prometheusClient;
 
-  @EqualsAndHashCode.Include @Getter @Setter @ToString.Include
-  private PrometheusQueryRequest request;
+    @EqualsAndHashCode.Include
+    @Getter
+    @Setter
+    @ToString.Include
+    private PrometheusQueryRequest request;
 
-  private Iterator<ExprValue> iterator;
+    private Iterator<ExprValue> iterator;
 
-  @Setter private PrometheusResponseFieldNames prometheusResponseFieldNames;
+    @Setter
+    private PrometheusResponseFieldNames prometheusResponseFieldNames;
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  /**
-   * Constructor.
-   *
-   * @param prometheusClient prometheusClient.
-   */
-  public PrometheusMetricScan(PrometheusClient prometheusClient) {
-    this.prometheusClient = prometheusClient;
-    this.request = new PrometheusQueryRequest();
-    this.prometheusResponseFieldNames = new PrometheusResponseFieldNames();
-  }
-
-  @Override
-  public void open() {
-    super.open();
-    try {
-      JSONObject responseObject =
-          prometheusClient.queryRange(
-              request.getPromQl(),
-              request.getStartTime(),
-              request.getEndTime(),
-              request.getStep());
-      this.iterator = new PrometheusResponse(responseObject, prometheusResponseFieldNames)
-          .iterator();
-    } catch (IOException e) {
-      LOG.error(e.getMessage());
-      throw new RuntimeException(
-          "Error fetching data from prometheus server. " + e.getMessage());
+    /**
+     * Constructor.
+     *
+     * @param prometheusClient prometheusClient.
+     */
+    public PrometheusMetricScan(PrometheusClient prometheusClient) {
+        this.prometheusClient = prometheusClient;
+        this.request = new PrometheusQueryRequest();
+        this.prometheusResponseFieldNames = new PrometheusResponseFieldNames();
     }
-  }
 
-  @Override
-  public boolean hasNext() {
-    return iterator.hasNext();
-  }
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    return iterator.next();
-  }
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String explain() {
-    return getRequest().toString();
-  }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.Arrays;
@@ -13,21 +12,27 @@ import lombok.Getter;
 import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 
-/** Expression node of binary operator or comparison relation EQUAL. */
+/**
+ * Expression node of binary operator or comparison relation EQUAL.
+ */
 @ToString
 @EqualsAndHashCode(callSuper = false)
 @AllArgsConstructor
 public class EqualTo extends UnresolvedExpression {
-  @Getter private UnresolvedExpression left;
-  @Getter private UnresolvedExpression right;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return Arrays.asList(left, right);
-  }
+    @Getter
+    private UnresolvedExpression left;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitEqualTo(this, context);
-  }
+    @Getter
+    private UnresolvedExpression right;
+
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

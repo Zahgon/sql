@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.dispatcher;
 
 import lombok.RequiredArgsConstructor;
@@ -19,59 +18,41 @@ import org.opensearch.sql.spark.response.JobExecutionResponseReader;
 @RequiredArgsConstructor
 public class QueryHandlerFactory {
 
-  private final JobExecutionResponseReader jobExecutionResponseReader;
-  private final FlintIndexMetadataService flintIndexMetadataService;
-  private final SessionManager sessionManager;
-  private final LeaseManager leaseManager;
-  private final IndexDMLResultStorageService indexDMLResultStorageService;
-  private final FlintIndexOpFactory flintIndexOpFactory;
-  private final EMRServerlessClientFactory emrServerlessClientFactory;
-  private final MetricsService metricsService;
-  protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
+    private final JobExecutionResponseReader jobExecutionResponseReader;
 
-  public RefreshQueryHandler getRefreshQueryHandler(String accountId) {
-    return new RefreshQueryHandler(
-        emrServerlessClientFactory.getClient(accountId),
-        jobExecutionResponseReader,
-        flintIndexMetadataService,
-        leaseManager,
-        flintIndexOpFactory,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-  }
+    private final FlintIndexMetadataService flintIndexMetadataService;
 
-  public StreamingQueryHandler getStreamingQueryHandler(String accountId) {
-    return new StreamingQueryHandler(
-        emrServerlessClientFactory.getClient(accountId),
-        jobExecutionResponseReader,
-        leaseManager,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-  }
+    private final SessionManager sessionManager;
 
-  public BatchQueryHandler getBatchQueryHandler(String accountId) {
-    return new BatchQueryHandler(
-        emrServerlessClientFactory.getClient(accountId),
-        jobExecutionResponseReader,
-        leaseManager,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-  }
+    private final LeaseManager leaseManager;
 
-  public InteractiveQueryHandler getInteractiveQueryHandler() {
-    return new InteractiveQueryHandler(
-        sessionManager,
-        jobExecutionResponseReader,
-        leaseManager,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-  }
+    private final IndexDMLResultStorageService indexDMLResultStorageService;
 
-  public IndexDMLHandler getIndexDMLHandler() {
-    return new IndexDMLHandler(
-        jobExecutionResponseReader,
-        flintIndexMetadataService,
-        indexDMLResultStorageService,
-        flintIndexOpFactory);
-  }
+    private final FlintIndexOpFactory flintIndexOpFactory;
+
+    private final EMRServerlessClientFactory emrServerlessClientFactory;
+
+    private final MetricsService metricsService;
+
+    protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
+
+    public RefreshQueryHandler getRefreshQueryHandler(String accountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StreamingQueryHandler getStreamingQueryHandler(String accountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public BatchQueryHandler getBatchQueryHandler(String accountId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public InteractiveQueryHandler getInteractiveQueryHandler() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public IndexDMLHandler getIndexDMLHandler() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

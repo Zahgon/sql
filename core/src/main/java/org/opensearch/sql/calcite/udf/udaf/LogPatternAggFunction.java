@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.udf.udaf;
 
 import com.google.common.collect.ImmutableMap;
@@ -23,206 +22,85 @@ import org.opensearch.sql.common.patterns.PatternUtils;
 import org.opensearch.sql.common.patterns.PatternUtils.ParseResult;
 
 public class LogPatternAggFunction implements UserDefinedAggFunction<LogParserAccumulator> {
-  private int bufferLimit = 100000;
-  private int maxSampleCount = 10;
-  private boolean showNumberedToken = false;
-  private int variableCountThreshold = BrainLogParser.DEFAULT_VARIABLE_COUNT_THRESHOLD;
-  private double thresholdPercentage = BrainLogParser.DEFAULT_FREQUENCY_THRESHOLD_PERCENTAGE;
 
-  @Override
-  public LogParserAccumulator init() {
-    return new LogParserAccumulator();
-  }
+    private int bufferLimit = 100000;
 
-  @Override
-  public Object result(LogParserAccumulator acc) {
-    if (acc.size() == 0 && acc.logSize() == 0) {
-      return null;
-    }
+    private int maxSampleCount = 10;
 
-    return acc.value(
-        maxSampleCount, variableCountThreshold, thresholdPercentage, showNumberedToken);
-  }
+    private boolean showNumberedToken = false;
 
-  @Override
-  public LogParserAccumulator add(LogParserAccumulator acc, Object... values) {
-    throw new SyntaxCheckException(
-        "Unsupported function signature for pattern aggregate. Valid parameters include (field:"
-            + " required string), (max_sample_count: required integer),"
-            + " (buffer_limit: required integer), (show_numbered_token: required boolean),"
-            + " [variable_count_threshold: optional integer],"
-            + " [frequency_threshold_percentage: optional double]");
-  }
+    private int variableCountThreshold = BrainLogParser.DEFAULT_VARIABLE_COUNT_THRESHOLD;
 
-  public LogParserAccumulator add(
-      LogParserAccumulator acc,
-      String field,
-      int maxSampleCount,
-      int bufferLimit,
-      boolean showNumberedToken,
-      BigDecimal thresholdPercentage,
-      int variableCountThreshold) {
-    return add(
-        acc,
-        field,
-        maxSampleCount,
-        bufferLimit,
-        showNumberedToken,
-        thresholdPercentage.doubleValue(),
-        variableCountThreshold);
-  }
+    private double thresholdPercentage = BrainLogParser.DEFAULT_FREQUENCY_THRESHOLD_PERCENTAGE;
 
-  public LogParserAccumulator add(
-      LogParserAccumulator acc,
-      String field,
-      int maxSampleCount,
-      int bufferLimit,
-      boolean showNumberedToken,
-      double thresholdPercentage,
-      int variableCountThreshold) {
-    if (Objects.isNull(field)) {
-      return acc;
-    }
-    this.bufferLimit = bufferLimit;
-    this.maxSampleCount = maxSampleCount;
-    this.showNumberedToken = showNumberedToken;
-    this.variableCountThreshold = variableCountThreshold;
-    this.thresholdPercentage = thresholdPercentage;
-    acc.evaluate(field);
-    if (bufferLimit > 0 && acc.logSize() == bufferLimit) {
-      acc.partialMerge(
-          maxSampleCount, variableCountThreshold, thresholdPercentage, showNumberedToken);
-      acc.clearBuffer();
-    }
-    return acc;
-  }
-
-  public LogParserAccumulator add(
-      LogParserAccumulator acc,
-      String field,
-      int maxSampleCount,
-      int bufferLimit,
-      boolean showNumberedToken,
-      int variableCountThreshold) {
-    return add(
-        acc,
-        field,
-        maxSampleCount,
-        bufferLimit,
-        showNumberedToken,
-        this.thresholdPercentage,
-        variableCountThreshold);
-  }
-
-  public LogParserAccumulator add(
-      LogParserAccumulator acc,
-      String field,
-      int maxSampleCount,
-      int bufferLimit,
-      boolean showNumberedToken,
-      BigDecimal thresholdPercentage) {
-    return add(
-        acc,
-        field,
-        maxSampleCount,
-        bufferLimit,
-        showNumberedToken,
-        thresholdPercentage.doubleValue(),
-        this.variableCountThreshold);
-  }
-
-  public LogParserAccumulator add(
-      LogParserAccumulator acc,
-      String field,
-      int maxSampleCount,
-      int bufferLimit,
-      boolean showNumberedToken) {
-    return add(
-        acc,
-        field,
-        maxSampleCount,
-        bufferLimit,
-        showNumberedToken,
-        this.thresholdPercentage,
-        this.variableCountThreshold);
-  }
-
-  public static class LogParserAccumulator implements Accumulator {
-    private final List<String> logMessages;
-    public Map<String, Map<String, Object>> patternGroupMap = new HashMap<>();
-
-    public int size() {
-      return patternGroupMap.size();
-    }
-
-    public int logSize() {
-      return logMessages.size();
-    }
-
-    public LogParserAccumulator() {
-      this.logMessages = new ArrayList<>();
-    }
-
-    public void evaluate(String value) {
-      logMessages.add(value);
-    }
-
-    public void clearBuffer() {
-      logMessages.clear();
-    }
-
-    public void partialMerge(Object... argList) {
-      if (logMessages.isEmpty()) {
-        return;
-      }
-      assert argList.length == 4 : "partialMerge of LogParserAccumulator requires 4 parameters";
-      int maxSampleCount = (int) argList[0];
-      BrainLogParser logParser =
-          new BrainLogParser((int) argList[1], ((Double) argList[2]).floatValue());
-      Map<String, Map<String, Object>> partialPatternGroupMap =
-          logParser.parseAllLogPatterns(logMessages, maxSampleCount);
-      patternGroupMap =
-          PatternUtils.mergePatternGroups(patternGroupMap, partialPatternGroupMap, maxSampleCount);
+    @Override
+    public LogParserAccumulator init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object value(Object... argList) {
-      partialMerge(argList);
-      clearBuffer();
-
-      Boolean showToken = (Boolean) argList[3];
-      return patternGroupMap.values().stream()
-          .sorted(
-              Comparator.comparing(
-                  m -> (Long) m.get(PatternUtils.PATTERN_COUNT),
-                  Comparator.nullsLast(Comparator.reverseOrder())))
-          .map(
-              m -> {
-                String pattern = (String) m.get(PatternUtils.PATTERN);
-                Long count = (Long) m.get(PatternUtils.PATTERN_COUNT);
-                List<String> sampleLogs = (List<String>) m.get(PatternUtils.SAMPLE_LOGS);
-                Map<String, List<String>> tokensMap = new HashMap<>();
-                ParseResult parseResult = null;
-                if (showToken) {
-                  parseResult = PatternUtils.parsePattern(pattern, PatternUtils.WILDCARD_PATTERN);
-                  for (String sampleLog : sampleLogs) {
-                    PatternUtils.extractVariables(
-                        parseResult, sampleLog, tokensMap, PatternUtils.WILDCARD_PREFIX);
-                  }
-                }
-                return ImmutableMap.of(
-                    PatternUtils.PATTERN,
-                    showToken
-                        ? parseResult.toTokenOrderString(PatternUtils.WILDCARD_PREFIX)
-                        : pattern,
-                    PatternUtils.PATTERN_COUNT,
-                    count,
-                    PatternUtils.TOKENS,
-                    showToken ? tokensMap : Collections.EMPTY_MAP,
-                    PatternUtils.SAMPLE_LOGS,
-                    sampleLogs);
-              })
-          .collect(Collectors.toList());
+    public Object result(LogParserAccumulator acc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public LogParserAccumulator add(LogParserAccumulator acc, Object... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LogParserAccumulator add(LogParserAccumulator acc, String field, int maxSampleCount, int bufferLimit, boolean showNumberedToken, BigDecimal thresholdPercentage, int variableCountThreshold) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LogParserAccumulator add(LogParserAccumulator acc, String field, int maxSampleCount, int bufferLimit, boolean showNumberedToken, double thresholdPercentage, int variableCountThreshold) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LogParserAccumulator add(LogParserAccumulator acc, String field, int maxSampleCount, int bufferLimit, boolean showNumberedToken, int variableCountThreshold) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LogParserAccumulator add(LogParserAccumulator acc, String field, int maxSampleCount, int bufferLimit, boolean showNumberedToken, BigDecimal thresholdPercentage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LogParserAccumulator add(LogParserAccumulator acc, String field, int maxSampleCount, int bufferLimit, boolean showNumberedToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class LogParserAccumulator implements Accumulator {
+
+        private final List<String> logMessages;
+
+        public Map<String, Map<String, Object>> patternGroupMap = new HashMap<>();
+
+        public int size() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int logSize() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public LogParserAccumulator() {
+            this.logMessages = new ArrayList<>();
+        }
+
+        public void evaluate(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void clearBuffer() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void partialMerge(Object... argList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Object value(Object... argList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

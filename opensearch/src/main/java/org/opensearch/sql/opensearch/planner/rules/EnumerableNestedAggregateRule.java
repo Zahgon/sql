@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.planner.rules;
 
 import org.apache.calcite.adapter.enumerable.EnumerableConvention;
@@ -19,47 +18,28 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.opensearch.sql.calcite.utils.PPLHintUtils;
 import org.opensearch.sql.opensearch.planner.physical.CalciteEnumerableNestedAggregate;
 
-/** Rule to convert {@link LogicalAggregate} to {@link CalciteEnumerableNestedAggregate}. */
+/**
+ * Rule to convert {@link LogicalAggregate} to {@link CalciteEnumerableNestedAggregate}.
+ */
 public class EnumerableNestedAggregateRule extends ConverterRule {
-  private static final Logger LOG = LogManager.getLogger();
 
-  /** Default configuration. */
-  public static final Config DEFAULT_CONFIG =
-      Config.INSTANCE
-          .withConversion(
-              LogicalAggregate.class,
-              Convention.NONE,
-              EnumerableConvention.INSTANCE,
-              "EnumerableNestedAggregateRule")
-          .withRuleFactory(EnumerableNestedAggregateRule::new);
+    private static final Logger LOG = LogManager.getLogger();
 
-  /** Called from the Config. */
-  protected EnumerableNestedAggregateRule(Config config) {
-    super(config);
-  }
+    /**
+     * Default configuration.
+     */
+    public static final Config DEFAULT_CONFIG = Config.INSTANCE.withConversion(LogicalAggregate.class, Convention.NONE, EnumerableConvention.INSTANCE, "EnumerableNestedAggregateRule").withRuleFactory(EnumerableNestedAggregateRule::new);
 
-  @Override
-  public @Nullable RelNode convert(RelNode rel) {
-    final Aggregate agg = (Aggregate) rel;
-    if (PPLHintUtils.hasNestedAggCall(agg)) {
-      final RelTraitSet traitSet =
-          rel.getCluster().traitSet().replace(EnumerableConvention.INSTANCE);
-      try {
-        return new CalciteEnumerableNestedAggregate(
-            rel.getCluster(),
-            traitSet,
-            agg.getHints(),
-            convert(agg.getInput(), traitSet),
-            agg.getGroupSet(),
-            agg.getGroupSets(),
-            agg.getAggCallList());
-      } catch (InvalidRelException e) {
-        if (LOG.isDebugEnabled()) {
-          LOG.debug(e.toString());
-        }
-        return null;
-      }
+    /**
+     * Called from the Config.
+     */
+    protected EnumerableNestedAggregateRule(Config config) {
+        super(config);
     }
-    return null;
-  }
+
+    @Override
+    @Nullable
+    public RelNode convert(RelNode rel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

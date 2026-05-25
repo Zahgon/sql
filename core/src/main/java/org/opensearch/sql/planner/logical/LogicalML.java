@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import java.util.Collections;
@@ -12,26 +11,29 @@ import lombok.Getter;
 import lombok.ToString;
 import org.opensearch.sql.ast.expression.Literal;
 
-/** ML logical plan. */
+/**
+ * ML logical plan.
+ */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = true)
 public class LogicalML extends LogicalPlan {
-  private final Map<String, Literal> arguments;
 
-  /**
-   * Constructor of LogicalML.
-   *
-   * @param child child logical plan
-   * @param arguments arguments of the algorithm
-   */
-  public LogicalML(LogicalPlan child, Map<String, Literal> arguments) {
-    super(Collections.singletonList(child));
-    this.arguments = arguments;
-  }
+    private final Map<String, Literal> arguments;
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitML(this, context);
-  }
+    /**
+     * Constructor of LogicalML.
+     *
+     * @param child child logical plan
+     * @param arguments arguments of the algorithm
+     */
+    public LogicalML(LogicalPlan child, Map<String, Literal> arguments) {
+        super(Collections.singletonList(child));
+        this.arguments = arguments;
+    }
+
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

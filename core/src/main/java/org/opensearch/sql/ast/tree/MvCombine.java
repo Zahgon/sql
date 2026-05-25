@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -19,27 +18,29 @@ import org.opensearch.sql.ast.expression.Field;
 @EqualsAndHashCode(callSuper = false)
 public class MvCombine extends UnresolvedPlan {
 
-  private final Field field;
-  private final String delim;
-  @Nullable private UnresolvedPlan child;
+    private final Field field;
 
-  public MvCombine(Field field, @Nullable String delim) {
-    this.field = field;
-    this.delim = (delim == null) ? " " : delim;
-  }
+    private final String delim;
 
-  public MvCombine attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    @Nullable
+    private UnresolvedPlan child;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return child == null ? ImmutableList.of() : ImmutableList.of(child);
-  }
+    public MvCombine(Field field, @Nullable String delim) {
+        this.field = field;
+        this.delim = (delim == null) ? " " : delim;
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitMvCombine(this, context);
-  }
+    public MvCombine attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

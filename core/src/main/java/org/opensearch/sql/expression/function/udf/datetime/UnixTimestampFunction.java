@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.*;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.*;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -38,36 +36,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class UnixTimestampFunction extends ImplementorUDF {
-  public UnixTimestampFunction() {
-    super(new UnixTimestampImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.DOUBLE_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.OPTIONAL_DATE_OR_TIMESTAMP_OR_NUMERIC;
-  }
-
-  public static class UnixTimestampImplementor implements NotNullImplementor {
-    @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
-      List<Expression> operands = convertToExprValues(list, rexCall);
-      List<Expression> operandsWithProperties =
-          prependFunctionProperties(operands, rexToLixTranslator);
-      return Expressions.call(UnixTimestampFunction.class, "unixTimestamp", operandsWithProperties);
+    public UnixTimestampFunction() {
+        super(new UnixTimestampImplementor(), NullPolicy.ANY);
     }
-  }
 
-  public static double unixTimestamp(FunctionProperties properties) {
-    return unixTimeStamp(properties.getQueryStartClock()).doubleValue();
-  }
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static double unixTimestamp(FunctionProperties ignored, ExprValue timestamp) {
-    return unixTimeStampOf(timestamp).doubleValue();
-  }
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class UnixTimestampImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static double unixTimestamp(FunctionProperties properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static double unixTimestamp(FunctionProperties ignored, ExprValue timestamp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

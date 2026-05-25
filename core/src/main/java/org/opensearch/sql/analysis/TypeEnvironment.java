@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.analysis;
 
 import static org.opensearch.sql.analysis.symbol.Namespace.FIELD_NAME;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -20,103 +18,102 @@ import org.opensearch.sql.expression.Expression;
 import org.opensearch.sql.expression.ReferenceExpression;
 import org.opensearch.sql.expression.env.Environment;
 
-/** The definition of Type Environment. */
+/**
+ * The definition of Type Environment.
+ */
 public class TypeEnvironment implements Environment<Symbol, ExprType> {
-  @Getter private final TypeEnvironment parent;
-  private final SymbolTable symbolTable;
 
-  /**
-   * Constructor with empty symbol tables.
-   *
-   * @param parent parent environment
-   */
-  public TypeEnvironment(TypeEnvironment parent) {
-    this.parent = parent;
-    this.symbolTable = new SymbolTable();
-  }
+    @Getter
+    private final TypeEnvironment parent;
 
-  /**
-   * Constructor with empty reserved symbol table.
-   *
-   * @param parent parent environment
-   * @param symbolTable type table
-   */
-  public TypeEnvironment(TypeEnvironment parent, SymbolTable symbolTable) {
-    this.parent = parent;
-    this.symbolTable = symbolTable;
-  }
+    private final SymbolTable symbolTable;
 
-  /**
-   * Resolve the {@link Expression} from environment.
-   *
-   * @param symbol Symbol
-   * @return resolved {@link ExprType}
-   */
-  @Override
-  public ExprType resolve(Symbol symbol) {
-    for (TypeEnvironment cur = this; cur != null; cur = cur.parent) {
-      Optional<ExprType> typeOptional = cur.symbolTable.lookup(symbol);
-      if (typeOptional.isPresent()) {
-        return typeOptional.get();
-      }
+    /**
+     * Constructor with empty symbol tables.
+     *
+     * @param parent parent environment
+     */
+    public TypeEnvironment(TypeEnvironment parent) {
+        this.parent = parent;
+        this.symbolTable = new SymbolTable();
     }
-    throw new SemanticCheckException(String.format("can't resolve %s in type env", symbol));
-  }
 
-  /**
-   * Resolve all fields in the current environment.
-   *
-   * @param namespace a namespace
-   * @return all symbols in the namespace
-   */
-  public Map<String, ExprType> lookupAllFields(Namespace namespace) {
-    Map<String, ExprType> result = new LinkedHashMap<>();
-    symbolTable.lookupAllFields(namespace).forEach(result::putIfAbsent);
-    return result;
-  }
+    /**
+     * Constructor with empty reserved symbol table.
+     *
+     * @param parent parent environment
+     * @param symbolTable type table
+     */
+    public TypeEnvironment(TypeEnvironment parent, SymbolTable symbolTable) {
+        this.parent = parent;
+        this.symbolTable = symbolTable;
+    }
 
-  /**
-   * Resolve all fields in the current environment.
-   *
-   * @param namespace a namespace
-   * @return all symbols in the namespace
-   */
-  public Map<String, ExprType> lookupAllTupleFields(Namespace namespace) {
-    Map<String, ExprType> result = new LinkedHashMap<>();
-    symbolTable.lookupAllTupleFields(namespace).forEach(result::putIfAbsent);
-    return result;
-  }
+    /**
+     * Resolve the {@link Expression} from environment.
+     *
+     * @param symbol Symbol
+     * @return resolved {@link ExprType}
+     */
+    @Override
+    public ExprType resolve(Symbol symbol) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Define symbol with the type.
-   *
-   * @param symbol symbol to define
-   * @param type type
-   */
-  public void define(Symbol symbol, ExprType type) {
-    symbolTable.store(symbol, type);
-  }
+    /**
+     * Resolve all fields in the current environment.
+     *
+     * @param namespace a namespace
+     * @return all symbols in the namespace
+     */
+    public Map<String, ExprType> lookupAllFields(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Define expression with the type.
-   *
-   * @param ref {@link ReferenceExpression}
-   */
-  public void define(ReferenceExpression ref) {
-    define(new Symbol(FIELD_NAME, ref.getAttr()), ref.type());
-  }
+    /**
+     * Resolve all fields in the current environment.
+     *
+     * @param namespace a namespace
+     * @return all symbols in the namespace
+     */
+    public Map<String, ExprType> lookupAllTupleFields(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void remove(Symbol symbol) {
-    symbolTable.remove(symbol);
-  }
+    /**
+     * Define symbol with the type.
+     *
+     * @param symbol symbol to define
+     * @param type type
+     */
+    public void define(Symbol symbol, ExprType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Remove ref. */
-  public void remove(ReferenceExpression ref) {
-    remove(new Symbol(FIELD_NAME, ref.getAttr()));
-  }
+    /**
+     * Define expression with the type.
+     *
+     * @param ref {@link ReferenceExpression}
+     */
+    public void define(ReferenceExpression ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Clear all fields in the current environment. */
-  public void clearAllFields() {
-    lookupAllFields(FIELD_NAME).keySet().forEach(v -> remove(new Symbol(Namespace.FIELD_NAME, v)));
-  }
+    public void remove(Symbol symbol) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Remove ref.
+     */
+    public void remove(ReferenceExpression ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Clear all fields in the current environment.
+     */
+    public void clearAllFields() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan;
 
 import java.util.List;
@@ -24,67 +23,66 @@ import org.opensearch.sql.planner.logical.LogicalAggregation;
 import org.opensearch.sql.planner.logical.LogicalFilter;
 import org.opensearch.sql.planner.logical.LogicalSort;
 
-/** Index scan builder for aggregate query used by {@link OpenSearchIndexScanBuilder} internally. */
+/**
+ * Index scan builder for aggregate query used by {@link OpenSearchIndexScanBuilder} internally.
+ */
 @EqualsAndHashCode
 class OpenSearchIndexScanAggregationBuilder implements PushDownQueryBuilder {
 
-  /** OpenSearch index scan to be optimized. */
-  private final OpenSearchRequestBuilder requestBuilder;
+    /**
+     * OpenSearch index scan to be optimized.
+     */
+    private final OpenSearchRequestBuilder requestBuilder;
 
-  /** Aggregators pushed down. */
-  private final List<NamedAggregator> aggregatorList;
+    /**
+     * Aggregators pushed down.
+     */
+    private final List<NamedAggregator> aggregatorList;
 
-  /** Grouping items pushed down. */
-  private final List<NamedExpression> groupByList;
+    /**
+     * Grouping items pushed down.
+     */
+    private final List<NamedExpression> groupByList;
 
-  /** Sorting items pushed down. */
-  private List<Pair<Sort.SortOption, Expression>> sortList;
+    /**
+     * Sorting items pushed down.
+     */
+    private List<Pair<Sort.SortOption, Expression>> sortList;
 
-  /** When false, ignore aggregation values for null bucket. */
-  private final boolean bucketNullable;
+    /**
+     * When false, ignore aggregation values for null bucket.
+     */
+    private final boolean bucketNullable;
 
-  OpenSearchIndexScanAggregationBuilder(
-      OpenSearchRequestBuilder requestBuilder, LogicalAggregation aggregation) {
-    this.requestBuilder = requestBuilder;
-    aggregatorList = aggregation.getAggregatorList();
-    groupByList = aggregation.getGroupByList();
-    this.bucketNullable = aggregation.isBucketNullable();
-  }
-
-  @Override
-  public OpenSearchRequestBuilder build() {
-    AggregationQueryBuilder builder =
-        new AggregationQueryBuilder(new DefaultExpressionSerializer());
-    Pair<List<AggregationBuilder>, OpenSearchAggregationResponseParser> aggregationBuilder =
-        builder.buildAggregationBuilder(aggregatorList, groupByList, sortList, bucketNullable);
-    requestBuilder.pushDownAggregation(aggregationBuilder);
-    requestBuilder.pushTypeMapping(builder.buildTypeMapping(aggregatorList, groupByList));
-    return requestBuilder;
-  }
-
-  @Override
-  public boolean pushDownFilter(LogicalFilter filter) {
-    return false;
-  }
-
-  @Override
-  public boolean pushDownSort(LogicalSort sort) {
-    if (hasAggregatorInSortBy(sort)) {
-      return false;
+    OpenSearchIndexScanAggregationBuilder(OpenSearchRequestBuilder requestBuilder, LogicalAggregation aggregation) {
+        this.requestBuilder = requestBuilder;
+        aggregatorList = aggregation.getAggregatorList();
+        groupByList = aggregation.getGroupByList();
+        this.bucketNullable = aggregation.isBucketNullable();
     }
 
-    sortList = sort.getSortList();
-    return true;
-  }
-
-  private boolean hasAggregatorInSortBy(LogicalSort sort) {
-    final Set<String> aggregatorNames =
-        aggregatorList.stream().map(NamedAggregator::getName).collect(Collectors.toSet());
-    for (Pair<Sort.SortOption, Expression> sortPair : sort.getSortList()) {
-      if (aggregatorNames.contains(((ReferenceExpression) sortPair.getRight()).getAttr())) {
-        return true;
-      }
+    @Override
+    public OpenSearchRequestBuilder build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
+
+    @Override
+    public boolean pushDownFilter(LogicalFilter filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean pushDownSort(LogicalSort sort) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private boolean hasAggregatorInSortBy(LogicalSort sort) {
+        final Set<String> aggregatorNames = aggregatorList.stream().map(NamedAggregator::getName).collect(Collectors.toSet());
+        for (Pair<Sort.SortOption, Expression> sortPair : sort.getSortList()) {
+            if (aggregatorNames.contains(((ReferenceExpression) sortPair.getRight()).getAttr())) {
+                return true;
+            }
+        }
+        return false;
+    }
 }

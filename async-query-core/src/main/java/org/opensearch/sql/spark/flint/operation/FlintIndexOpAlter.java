@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.flint.operation;
 
 import lombok.SneakyThrows;
@@ -23,54 +22,40 @@ import org.opensearch.sql.spark.scheduler.AsyncQueryScheduler;
  * auto_refresh=false.
  */
 public class FlintIndexOpAlter extends FlintIndexOp {
-  private static final Logger LOG = LogManager.getLogger(FlintIndexOpAlter.class);
-  private final FlintIndexMetadataService flintIndexMetadataService;
-  private final FlintIndexOptions flintIndexOptions;
-  private final AsyncQueryScheduler asyncQueryScheduler;
 
-  public FlintIndexOpAlter(
-      FlintIndexOptions flintIndexOptions,
-      FlintIndexStateModelService flintIndexStateModelService,
-      String datasourceName,
-      EMRServerlessClientFactory emrServerlessClientFactory,
-      FlintIndexMetadataService flintIndexMetadataService,
-      AsyncQueryScheduler asyncQueryScheduler) {
-    super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
-    this.flintIndexMetadataService = flintIndexMetadataService;
-    this.flintIndexOptions = flintIndexOptions;
-    this.asyncQueryScheduler = asyncQueryScheduler;
-  }
+    private static final Logger LOG = LogManager.getLogger(FlintIndexOpAlter.class);
 
-  @Override
-  protected boolean validate(FlintIndexState state) {
-    return state == FlintIndexState.ACTIVE || state == FlintIndexState.REFRESHING;
-  }
+    private final FlintIndexMetadataService flintIndexMetadataService;
 
-  @Override
-  FlintIndexState transitioningState() {
-    return FlintIndexState.UPDATING;
-  }
+    private final FlintIndexOptions flintIndexOptions;
 
-  @SneakyThrows
-  @Override
-  void runOp(
-      FlintIndexMetadata flintIndexMetadata,
-      FlintIndexStateModel flintIndexStateModel,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    LOG.debug(
-        "Running alter index operation for index: {}", flintIndexMetadata.getOpensearchIndexName());
-    this.flintIndexMetadataService.updateIndexToManualRefresh(
-        flintIndexMetadata.getOpensearchIndexName(), flintIndexOptions, asyncQueryRequestContext);
-    if (flintIndexMetadata.getFlintIndexOptions().isExternalScheduler()) {
-      asyncQueryScheduler.unscheduleJob(
-          flintIndexMetadata.getOpensearchIndexName(), asyncQueryRequestContext);
-    } else {
-      cancelStreamingJob(flintIndexStateModel);
+    private final AsyncQueryScheduler asyncQueryScheduler;
+
+    public FlintIndexOpAlter(FlintIndexOptions flintIndexOptions, FlintIndexStateModelService flintIndexStateModelService, String datasourceName, EMRServerlessClientFactory emrServerlessClientFactory, FlintIndexMetadataService flintIndexMetadataService, AsyncQueryScheduler asyncQueryScheduler) {
+        super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
+        this.flintIndexMetadataService = flintIndexMetadataService;
+        this.flintIndexOptions = flintIndexOptions;
+        this.asyncQueryScheduler = asyncQueryScheduler;
     }
-  }
 
-  @Override
-  FlintIndexState stableState() {
-    return FlintIndexState.ACTIVE;
-  }
+    @Override
+    protected boolean validate(FlintIndexState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    FlintIndexState transitioningState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SneakyThrows
+    @Override
+    void runOp(FlintIndexMetadata flintIndexMetadata, FlintIndexStateModel flintIndexStateModel, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    FlintIndexState stableState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

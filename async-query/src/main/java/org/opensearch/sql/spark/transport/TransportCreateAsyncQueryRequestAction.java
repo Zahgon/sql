@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.spark.transport;
 
 import java.util.Locale;
@@ -26,57 +25,25 @@ import org.opensearch.sql.spark.transport.model.CreateAsyncQueryActionResponse;
 import org.opensearch.tasks.Task;
 import org.opensearch.transport.TransportService;
 
-public class TransportCreateAsyncQueryRequestAction
-    extends HandledTransportAction<CreateAsyncQueryActionRequest, CreateAsyncQueryActionResponse> {
+public class TransportCreateAsyncQueryRequestAction extends HandledTransportAction<CreateAsyncQueryActionRequest, CreateAsyncQueryActionResponse> {
 
-  private final AsyncQueryExecutorService asyncQueryExecutorService;
-  private final OpenSearchSettings pluginSettings;
+    private final AsyncQueryExecutorService asyncQueryExecutorService;
 
-  public static final String NAME = "cluster:admin/opensearch/ql/async_query/create";
-  public static final ActionType<CreateAsyncQueryActionResponse> ACTION_TYPE =
-      new ActionType<>(NAME, CreateAsyncQueryActionResponse::new);
+    private final OpenSearchSettings pluginSettings;
 
-  @Inject
-  public TransportCreateAsyncQueryRequestAction(
-      TransportService transportService,
-      ActionFilters actionFilters,
-      AsyncQueryExecutorServiceImpl jobManagementService,
-      OpenSearchSettings pluginSettings) {
-    super(NAME, transportService, actionFilters, CreateAsyncQueryActionRequest::new);
-    this.asyncQueryExecutorService = jobManagementService;
-    this.pluginSettings = pluginSettings;
-  }
+    public static final String NAME = "cluster:admin/opensearch/ql/async_query/create";
 
-  @Override
-  protected void doExecute(
-      Task task,
-      CreateAsyncQueryActionRequest request,
-      ActionListener<CreateAsyncQueryActionResponse> listener) {
-    try {
-      if (!(Boolean) pluginSettings.getSettingValue(Settings.Key.ASYNC_QUERY_ENABLED)) {
-        listener.onFailure(
-            new IllegalAccessException(
-                String.format(
-                    Locale.ROOT,
-                    "%s setting is " + "false",
-                    Settings.Key.ASYNC_QUERY_ENABLED.getKeyValue())));
-        return;
-      }
+    public static final ActionType<CreateAsyncQueryActionResponse> ACTION_TYPE = new ActionType<>(NAME, CreateAsyncQueryActionResponse::new);
 
-      CreateAsyncQueryRequest createAsyncQueryRequest = request.getCreateAsyncQueryRequest();
-      CreateAsyncQueryResponse createAsyncQueryResponse =
-          asyncQueryExecutorService.createAsyncQuery(
-              createAsyncQueryRequest, new NullAsyncQueryRequestContext());
-      String responseContent =
-          new JsonResponseFormatter<CreateAsyncQueryResponse>(JsonResponseFormatter.Style.PRETTY) {
-            @Override
-            protected Object buildJsonObject(CreateAsyncQueryResponse response) {
-              return response;
-            }
-          }.format(createAsyncQueryResponse);
-      listener.onResponse(new CreateAsyncQueryActionResponse(responseContent));
-    } catch (Exception e) {
-      listener.onFailure(e);
+    @Inject
+    public TransportCreateAsyncQueryRequestAction(TransportService transportService, ActionFilters actionFilters, AsyncQueryExecutorServiceImpl jobManagementService, OpenSearchSettings pluginSettings) {
+        super(NAME, transportService, actionFilters, CreateAsyncQueryActionRequest::new);
+        this.asyncQueryExecutorService = jobManagementService;
+        this.pluginSettings = pluginSettings;
     }
-  }
+
+    @Override
+    protected void doExecute(Task task, CreateAsyncQueryActionRequest request, ActionListener<CreateAsyncQueryActionResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

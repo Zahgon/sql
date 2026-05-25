@@ -2,34 +2,38 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.spatial;
 
-/** Created by Eliran on 15/8/2015. */
+/**
+ * Created by Eliran on 15/8/2015.
+ */
 public class CellFilterParams {
-  private final Point geohashPoint;
-  private final int precision;
-  private final boolean neighbors;
 
-  public CellFilterParams(Point geohashPoint, int precision, boolean neighbors) {
-    this.geohashPoint = geohashPoint;
-    this.precision = precision;
-    this.neighbors = neighbors;
-  }
+    private final Point geohashPoint;
 
-  public CellFilterParams(Point geohashPoint, int precision) {
-    this(geohashPoint, precision, false);
-  }
+    private final int precision;
 
-  public Point getGeohashPoint() {
-    return geohashPoint;
-  }
+    private final boolean neighbors;
 
-  public int getPrecision() {
-    return precision;
-  }
+    public CellFilterParams(Point geohashPoint, int precision, boolean neighbors) {
+        this.geohashPoint = geohashPoint;
+        this.precision = precision;
+        this.neighbors = neighbors;
+    }
 
-  public boolean isNeighbors() {
-    return neighbors;
-  }
+    public CellFilterParams(Point geohashPoint, int precision) {
+        this(geohashPoint, precision, false);
+    }
+
+    public Point getGeohashPoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getPrecision() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isNeighbors() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

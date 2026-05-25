@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.response.agg;
 
 import java.util.List;
@@ -21,12 +20,13 @@ import org.opensearch.search.aggregations.bucket.filter.Filter;
 @EqualsAndHashCode
 public class FilterParser implements MetricParser {
 
-  private final MetricParser metricsParser;
+    private final MetricParser metricsParser;
 
-  @Getter private final String name;
+    @Getter
+    private final String name;
 
-  @Override
-  public List<Map<String, Object>> parse(Aggregation aggregations) {
-    return metricsParser.parse(((Filter) aggregations).getAggregations().asList().get(0));
-  }
+    @Override
+    public List<Map<String, Object>> parse(Aggregation aggregations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

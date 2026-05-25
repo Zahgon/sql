@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -24,23 +23,23 @@ import org.opensearch.sql.ast.expression.Literal;
 @RequiredArgsConstructor
 @AllArgsConstructor
 public class AD extends UnresolvedPlan {
-  private UnresolvedPlan child;
 
-  private final Map<String, Literal> arguments;
+    private UnresolvedPlan child;
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private final Map<String, Literal> arguments;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitAD(this, context);
-  }
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

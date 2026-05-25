@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.ip;
 
 import java.util.List;
@@ -33,48 +32,34 @@ import org.opensearch.sql.expression.ip.IPFunctions;
  * </ul>
  */
 public class CidrMatchFunction extends ImplementorUDF {
-  public CidrMatchFunction() {
-    super(new CidrMatchImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BOOLEAN_FORCE_NULLABLE;
-  }
+    public CidrMatchFunction() {
+        super(new CidrMatchImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    // EXPR_IP is mapped to SqlTypeFamily.OTHER in
-    // UserDefinedFunctionUtils.convertRelDataTypeToSqlTypeName
-    // We use a specific type checker to serve
-    return UDFOperandMetadata.wrapUDT(
-        List.of(
-            List.of(ExprCoreType.IP, ExprCoreType.STRING),
-            List.of(ExprCoreType.STRING, ExprCoreType.STRING)));
-  }
-
-  public static class CidrMatchImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.call(CidrMatchImplementor.class, "cidrMatch", translatedOperands);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean cidrMatch(Object ip, String cidr) {
-      ExprValue ipValue;
-      if (ip instanceof ExprIpValue) {
-        ipValue = (ExprIpValue) ip;
-      } else {
-        // Deserialization workaround
-        ipValue = new ExprIpValue((String) ip);
-      }
-      ExprValue cidrValue = ExprValueUtils.stringValue(cidr);
-      return (boolean) IPFunctions.exprCidrMatch(ipValue, cidrValue).valueForCalcite();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static boolean cidrMatch(String ip, String cidr) {
-      ExprIpValue ipValue = (ExprIpValue) ExprValueUtils.ipValue(ip);
-      return cidrMatch(ipValue, cidr);
+    public static class CidrMatchImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static boolean cidrMatch(Object ip, String cidr) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static boolean cidrMatch(String ip, String cidr) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

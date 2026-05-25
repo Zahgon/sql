@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.data.type;
 
 import static org.opensearch.sql.data.type.ExprCoreType.UNKNOWN;
-
 import lombok.EqualsAndHashCode;
 
 /**
@@ -16,19 +14,19 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = false)
 public class OpenSearchBinaryType extends OpenSearchDataType {
 
-  private static final OpenSearchBinaryType instance = new OpenSearchBinaryType();
+    private static final OpenSearchBinaryType instance = new OpenSearchBinaryType();
 
-  private OpenSearchBinaryType() {
-    super(MappingType.Binary);
-    exprCoreType = UNKNOWN;
-  }
+    private OpenSearchBinaryType() {
+        super(MappingType.Binary);
+        exprCoreType = UNKNOWN;
+    }
 
-  public static OpenSearchBinaryType of() {
-    return OpenSearchBinaryType.instance;
-  }
+    public static OpenSearchBinaryType of() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected OpenSearchDataType cloneEmpty() {
-    return instance;
-  }
+    @Override
+    protected OpenSearchDataType cloneEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

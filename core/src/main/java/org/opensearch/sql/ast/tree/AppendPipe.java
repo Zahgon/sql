@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -19,27 +18,26 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 @EqualsAndHashCode(callSuper = false)
 public class AppendPipe extends UnresolvedPlan {
 
-  private UnresolvedPlan subQuery;
+    private UnresolvedPlan subQuery;
 
-  private UnresolvedPlan child;
+    private UnresolvedPlan child;
 
-  public AppendPipe(UnresolvedPlan subQuery) {
-    this.subQuery = subQuery;
-  }
+    public AppendPipe(UnresolvedPlan subQuery) {
+        this.subQuery = subQuery;
+    }
 
-  @Override
-  public AppendPipe attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    @Override
+    public AppendPipe attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitAppendPipe(this, context);
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

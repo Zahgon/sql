@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan;
 
 import org.opensearch.sql.opensearch.client.OpenSearchClient;
@@ -18,20 +17,15 @@ import org.opensearch.sql.opensearch.storage.capability.KnnPluginCapability;
  */
 public class VectorSearchIndexScan extends OpenSearchIndexScan {
 
-  private final KnnPluginCapability knnCapability;
+    private final KnnPluginCapability knnCapability;
 
-  public VectorSearchIndexScan(
-      OpenSearchClient client,
-      int maxResponseSize,
-      OpenSearchRequest request,
-      KnnPluginCapability knnCapability) {
-    super(client, maxResponseSize, request);
-    this.knnCapability = knnCapability;
-  }
+    public VectorSearchIndexScan(OpenSearchClient client, int maxResponseSize, OpenSearchRequest request, KnnPluginCapability knnCapability) {
+        super(client, maxResponseSize, request);
+        this.knnCapability = knnCapability;
+    }
 
-  @Override
-  public void open() {
-    knnCapability.requireInstalled();
-    super.open();
-  }
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

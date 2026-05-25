@@ -2,88 +2,89 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.domain;
 
-/** Class used to differentiate SHOW and DESCRIBE statements */
+/**
+ * Class used to differentiate SHOW and DESCRIBE statements
+ */
 public class IndexStatement implements QueryStatement {
 
-  private final StatementType statementType;
-  private final String query;
-  private String indexPattern;
-  private String columnPattern;
+    private final StatementType statementType;
 
-  public IndexStatement(StatementType statementType, String query) {
-    this.statementType = statementType;
-    this.query = query;
+    private final String query;
 
-    parseQuery();
-  }
+    private String indexPattern;
 
-  private void parseQuery() {
-    String[] statement = query.split(" ");
+    private String columnPattern;
 
-    int tokenLength = statement.length;
-    try {
-      for (int i = 1; i < tokenLength; i++) {
-        switch (statement[i].toUpperCase()) {
-          case "TABLES":
-            if (i + 1 < tokenLength && statement[i + 1].equalsIgnoreCase("LIKE")) {
-              if (i + 2 < tokenLength) {
-                indexPattern = replaceWildcard(statement[i + 2]);
-                i += 2;
-              }
+    public IndexStatement(StatementType statementType, String query) {
+        this.statementType = statementType;
+        this.query = query;
+        parseQuery();
+    }
+
+    private void parseQuery() {
+        String[] statement = query.split(" ");
+        int tokenLength = statement.length;
+        try {
+            for (int i = 1; i < tokenLength; i++) {
+                switch(statement[i].toUpperCase()) {
+                    case "TABLES":
+                        if (i + 1 < tokenLength && statement[i + 1].equalsIgnoreCase("LIKE")) {
+                            if (i + 2 < tokenLength) {
+                                indexPattern = replaceWildcard(statement[i + 2]);
+                                i += 2;
+                            }
+                        }
+                        break;
+                    case "COLUMNS":
+                        if (i + 1 < tokenLength && statement[i + 1].equalsIgnoreCase("LIKE")) {
+                            if (i + 2 < tokenLength) {
+                                columnPattern = replaceWildcard(statement[i + 2]);
+                                i += 2;
+                            }
+                        }
+                        break;
+                }
             }
-            break;
-          case "COLUMNS":
-            if (i + 1 < tokenLength && statement[i + 1].equalsIgnoreCase("LIKE")) {
-              if (i + 2 < tokenLength) {
-                columnPattern = replaceWildcard(statement[i + 2]);
-                i += 2;
-              }
+            if (indexPattern == null) {
+                throw new IllegalArgumentException();
             }
-            break;
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Expected syntax example: " + syntaxString(), e);
         }
-      }
-
-      if (indexPattern == null) {
-        throw new IllegalArgumentException();
-      }
-    } catch (Exception e) {
-      throw new IllegalArgumentException("Expected syntax example: " + syntaxString(), e);
     }
-  }
 
-  private String replaceWildcard(String str) {
-    return str.replace("%", ".*").replace("_", ".");
-  }
-
-  private String syntaxString() {
-    if (statementType.equals(StatementType.SHOW)) {
-      return "'SHOW TABLES LIKE <table pattern>'";
-    } else {
-      return "'DESCRIBE TABLES LIKE <table pattern> [COLUMNS LIKE <column pattern>]'";
+    private String replaceWildcard(String str) {
+        return str.replace("%", ".*").replace("_", ".");
     }
-  }
 
-  public StatementType getStatementType() {
-    return statementType;
-  }
+    private String syntaxString() {
+        if (statementType.equals(StatementType.SHOW)) {
+            return "'SHOW TABLES LIKE <table pattern>'";
+        } else {
+            return "'DESCRIBE TABLES LIKE <table pattern> [COLUMNS LIKE <column pattern>]'";
+        }
+    }
 
-  public String getQuery() {
-    return query;
-  }
+    public StatementType getStatementType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getIndexPattern() {
-    return indexPattern;
-  }
+    public String getQuery() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getColumnPattern() {
-    return columnPattern;
-  }
+    public String getIndexPattern() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public enum StatementType {
-    SHOW,
-    DESCRIBE
-  }
+    public String getColumnPattern() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public enum StatementType {
+
+        SHOW, DESCRIBE
+    }
 }

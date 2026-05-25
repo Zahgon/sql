@@ -2,59 +2,63 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import lombok.Getter;
 
 public abstract class WindowBound {
-  private WindowBound() {}
 
-  @Getter
-  public static class OffSetWindowBound extends WindowBound {
-    private final long offset;
-    private final boolean isPreceding;
-
-    OffSetWindowBound(long offset, boolean isPreceding) {
-      this.offset = offset;
-      this.isPreceding = isPreceding;
+    private WindowBound() {
     }
 
-    public boolean isPreceding() {
-      return isPreceding;
-    }
-  }
+    @Getter
+    public static class OffSetWindowBound extends WindowBound {
 
-  public static class CurrentRowWindowBound extends WindowBound {
-    CurrentRowWindowBound() {}
+        private final long offset;
 
-    @Override
-    public String toString() {
-      return "CURRENT ROW";
-    }
-  }
+        private final boolean isPreceding;
 
-  public static class UnboundedWindowBound extends WindowBound {
-    private final boolean isPreceding;
+        OffSetWindowBound(long offset, boolean isPreceding) {
+            this.offset = offset;
+            this.isPreceding = isPreceding;
+        }
 
-    UnboundedWindowBound(boolean isPreceding) {
-      this.isPreceding = isPreceding;
+        public boolean isPreceding() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public boolean isPreceding() {
-      return isPreceding;
+    public static class CurrentRowWindowBound extends WindowBound {
+
+        CurrentRowWindowBound() {
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public boolean equals(Object o) {
-      return this == o
-          || o instanceof UnboundedWindowBound
-              && isPreceding == ((UnboundedWindowBound) o).isPreceding;
-    }
+    public static class UnboundedWindowBound extends WindowBound {
 
-    @Override
-    public String toString() {
-      return isPreceding ? "UNBOUNDED PRECEDING" : "UNBOUNDED FOLLOWING";
+        private final boolean isPreceding;
+
+        UnboundedWindowBound(boolean isPreceding) {
+            this.isPreceding = isPreceding;
+        }
+
+        public boolean isPreceding() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

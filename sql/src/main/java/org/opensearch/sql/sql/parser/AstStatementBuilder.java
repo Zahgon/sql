@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.sql.parser;
 
 import static org.opensearch.sql.executor.QueryType.SQL;
-
 import lombok.Builder;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
@@ -19,26 +17,28 @@ import org.opensearch.sql.sql.antlr.parser.OpenSearchSQLParserBaseVisitor;
 @RequiredArgsConstructor
 public class AstStatementBuilder extends OpenSearchSQLParserBaseVisitor<Statement> {
 
-  private final AstBuilder astBuilder;
+    private final AstBuilder astBuilder;
 
-  private final StatementBuilderContext context;
+    private final StatementBuilderContext context;
 
-  @Override
-  public Statement visitSqlStatement(OpenSearchSQLParser.SqlStatementContext ctx) {
-    Query query = new Query(astBuilder.visit(ctx), context.fetchSize, SQL);
-    return context.isExplain ? new Explain(query, SQL, context.format) : query;
-  }
+    @Override
+    public Statement visitSqlStatement(OpenSearchSQLParser.SqlStatementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Statement aggregateResult(Statement aggregate, Statement nextResult) {
-    return nextResult != null ? nextResult : aggregate;
-  }
+    @Override
+    protected Statement aggregateResult(Statement aggregate, Statement nextResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Data
-  @Builder
-  public static class StatementBuilderContext {
-    private final boolean isExplain;
-    private final int fetchSize;
-    private final String format;
-  }
+    @Data
+    @Builder
+    public static class StatementBuilderContext {
+
+        private final boolean isExplain;
+
+        private final int fetchSize;
+
+        private final String format;
+    }
 }

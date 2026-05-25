@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression;
 
 import lombok.EqualsAndHashCode;
@@ -11,29 +10,32 @@ import org.opensearch.sql.data.model.ExprValue;
 import org.opensearch.sql.data.type.ExprType;
 import org.opensearch.sql.expression.env.Environment;
 
-/** Literal Expression. */
+/**
+ * Literal Expression.
+ */
 @EqualsAndHashCode
 @RequiredArgsConstructor
 public class LiteralExpression implements Expression {
-  private final ExprValue exprValue;
 
-  @Override
-  public ExprValue valueOf(Environment<Expression, ExprValue> env) {
-    return exprValue;
-  }
+    private final ExprValue exprValue;
 
-  @Override
-  public ExprType type() {
-    return exprValue.type();
-  }
+    @Override
+    public ExprValue valueOf(Environment<Expression, ExprValue> env) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(ExpressionNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitLiteral(this, context);
-  }
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return exprValue.toString();
-  }
+    @Override
+    public <T, C> T accept(ExpressionNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.utils;
 
 import org.apache.calcite.rex.RexNode;
@@ -19,19 +18,17 @@ import org.opensearch.sql.calcite.utils.binning.BinHandlerFactory;
  */
 public class BinUtils {
 
-  /** Extracts the field name from a Bin node. */
-  public static String extractFieldName(Bin node) {
-    if (node.getField() instanceof Field field) {
-      return field.getField().toString();
+    /**
+     * Extracts the field name from a Bin node.
+     */
+    public static String extractFieldName(Bin node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalArgumentException("Bin field must be a Field expression");
-  }
 
-  /** Creates the appropriate bin expression that transforms field values to range strings. */
-  public static RexNode createBinExpression(
-      Bin node, RexNode fieldExpr, CalcitePlanContext context, CalciteRexNodeVisitor rexVisitor) {
-
-    BinHandler handler = BinHandlerFactory.getHandler(node);
-    return handler.createExpression(node, fieldExpr, context, rexVisitor);
-  }
+    /**
+     * Creates the appropriate bin expression that transforms field values to range strings.
+     */
+    public static RexNode createBinExpression(Bin node, RexNode fieldExpr, CalcitePlanContext context, CalciteRexNodeVisitor rexVisitor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

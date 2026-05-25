@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -29,67 +28,58 @@ import org.opensearch.sql.opensearch.storage.serde.SerializationWrapper.LangScri
 @RequiredArgsConstructor
 public class CompoundedScriptEngine implements ScriptEngine {
 
-  /** Expression script language name. */
-  public static final String COMPOUNDED_LANG_NAME = "opensearch_compounded_script";
+    /**
+     * Expression script language name.
+     */
+    public static final String COMPOUNDED_LANG_NAME = "opensearch_compounded_script";
 
-  private static final ExpressionScriptEngine v2ExpressionScriptEngine =
-      new ExpressionScriptEngine(new DefaultExpressionSerializer());
+    private static final ExpressionScriptEngine v2ExpressionScriptEngine = new ExpressionScriptEngine(new DefaultExpressionSerializer());
 
-  private final CalciteScriptEngine calciteScriptEngine;
+    private final CalciteScriptEngine calciteScriptEngine;
 
-  public CompoundedScriptEngine() {
-    RexBuilder rexBuilder = new RexBuilder(OpenSearchTypeFactory.TYPE_FACTORY);
-    RelOptCluster cluster = RelOptCluster.create(new VolcanoPlanner(), rexBuilder);
-    this.calciteScriptEngine = new CalciteScriptEngine(cluster);
-  }
-
-  @Override
-  public String getType() {
-    return COMPOUNDED_LANG_NAME;
-  }
-
-  @Override
-  public <T> T compile(
-      String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> options) {
-    LangScriptWrapper unwrapped = SerializationWrapper.unwrapLangType(scriptCode);
-    return switch (unwrapped.langType) {
-      case CALCITE -> calciteScriptEngine.compile(scriptName, unwrapped.script, context, options);
-      case V2 -> v2ExpressionScriptEngine.compile(scriptName, unwrapped.script, context, options);
-    };
-  }
-
-  @Override
-  public Set<ScriptContext<?>> getSupportedContexts() {
-    return Set.of(FilterScript.CONTEXT, AggregationScript.CONTEXT);
-  }
-
-  public enum ScriptEngineType {
-    V2("v2"),
-    CALCITE("calcite");
-
-    private final String type;
-
-    ScriptEngineType(String type) {
-      this.type = type;
+    public CompoundedScriptEngine() {
+        RexBuilder rexBuilder = new RexBuilder(OpenSearchTypeFactory.TYPE_FACTORY);
+        RelOptCluster cluster = RelOptCluster.create(new VolcanoPlanner(), rexBuilder);
+        this.calciteScriptEngine = new CalciteScriptEngine(cluster);
     }
 
-    public static ScriptEngineType fromString(String value) {
-      for (ScriptEngineType engineType : ScriptEngineType.values()) {
-        if (engineType.type.equalsIgnoreCase(value)) {
-          return engineType;
+    @Override
+    public String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T> T compile(String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ScriptContext<?>> getSupportedContexts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public enum ScriptEngineType {
+
+        V2("v2"), CALCITE("calcite");
+
+        private final String type;
+
+        ScriptEngineType(String type) {
+            this.type = type;
         }
-      }
-      throw new IllegalArgumentException("Unknown script engine type: " + value);
-    }
 
-    @JsonCreator
-    public static ScriptEngineType fromJson(String value) {
-      return fromString(value);
-    }
+        public static ScriptEngineType fromString(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @JsonValue
-    public String toJson() {
-      return type;
+        @JsonCreator
+        public static ScriptEngineType fromJson(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @JsonValue
+        public String toJson() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

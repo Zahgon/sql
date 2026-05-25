@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.serde;
 
 import java.util.Map;
@@ -22,22 +21,14 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  */
 public class OpenSearchRelInputTranslator implements RelJson.InputTranslator {
 
-  private final RelDataType rowType;
+    private final RelDataType rowType;
 
-  public OpenSearchRelInputTranslator(RelDataType rowType) {
-    this.rowType = rowType;
-  }
-
-  @Override
-  public RexNode translateInput(
-      RelJson relJson, int input, Map<String, @Nullable Object> map, RelInput relInput) {
-    final RelOptCluster cluster = relInput.getCluster();
-    final RexBuilder rexBuilder = cluster.getRexBuilder();
-
-    if (input < rowType.getFieldCount()) {
-      final RelDataTypeField field = rowType.getFieldList().get(input);
-      return rexBuilder.makeLocalRef(field.getType(), input);
+    public OpenSearchRelInputTranslator(RelDataType rowType) {
+        this.rowType = rowType;
     }
-    throw new RuntimeException("input field " + input + " is out of range");
-  }
+
+    @Override
+    public RexNode translateInput(RelJson relJson, int input, Map<String, @Nullable Object> map, RelInput relInput) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

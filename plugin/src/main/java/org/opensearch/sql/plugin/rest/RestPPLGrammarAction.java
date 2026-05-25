@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.plugin.rest;
 
 import static org.opensearch.rest.RestRequest.Method.GET;
-
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
@@ -36,102 +34,66 @@ import org.opensearch.transport.client.node.NodeClient;
 @Log4j2
 public class RestPPLGrammarAction extends BaseRestHandler {
 
-  private static final String ENDPOINT_PATH = "/_plugins/_ppl/_grammar";
+    private static final String ENDPOINT_PATH = "/_plugins/_ppl/_grammar";
 
-  @Override
-  public String getName() {
-    return "ppl_grammar_action";
-  }
-
-  @Override
-  public List<Route> routes() {
-    return ImmutableList.of(new Route(GET, ENDPOINT_PATH));
-  }
-
-  @Override
-  protected RestChannelConsumer prepareRequest(RestRequest request, NodeClient client)
-      throws IOException {
-
-    return channel -> {
-      try {
-        authorizeRequest(
-            client,
-            new ActionListener<>() {
-              @Override
-              public void onResponse(TransportPPLQueryResponse ignored) {
-                try {
-                  GrammarBundle bundle = getBundle();
-                  XContentBuilder builder = channel.newBuilder();
-                  serializeBundle(builder, bundle);
-                  channel.sendResponse(new BytesRestResponse(RestStatus.OK, builder));
-                } catch (Exception e) {
-                  log.error("Error building or serializing PPL grammar", e);
-                  sendErrorResponse(channel, e);
-                }
-              }
-
-              @Override
-              public void onFailure(Exception e) {
-                log.error("PPL grammar authorization failed", e);
-                sendErrorResponse(channel, e);
-              }
-            });
-      } catch (Exception e) {
-        log.error("Error authorizing PPL grammar request", e);
-        sendErrorResponse(channel, e);
-      }
-    };
-  }
-
-  @VisibleForTesting
-  protected void authorizeRequest(
-      NodeClient client, ActionListener<TransportPPLQueryResponse> listener) {
-    client.execute(
-        PPLQueryAction.INSTANCE, new TransportPPLQueryRequest("", null, ENDPOINT_PATH), listener);
-  }
-
-  private void sendErrorResponse(RestChannel channel, Exception e) {
-    try {
-      channel.sendResponse(new BytesRestResponse(channel, e));
-    } catch (IOException ioException) {
-      log.error("Failed to send PPL grammar error response", ioException);
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Gets the grammar bundle. Override in tests to inject a custom or failing bundle provider. */
-  @VisibleForTesting
-  protected GrammarBundle getBundle() {
-    return PPLGrammarBundleBuilder.getBundle();
-  }
+    @Override
+    public List<Route> routes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void serializeBundle(XContentBuilder builder, GrammarBundle bundle) throws IOException {
-    builder.startObject();
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest request, NodeClient client) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Identity & versioning
-    builder.field("bundleVersion", bundle.getBundleVersion());
-    builder.field("antlrVersion", bundle.getAntlrVersion());
-    builder.field("grammarHash", bundle.getGrammarHash());
-    builder.field("startRuleIndex", bundle.getStartRuleIndex());
+    @VisibleForTesting
+    protected void authorizeRequest(NodeClient client, ActionListener<TransportPPLQueryResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Lexer ATN & metadata
-    builder.field("lexerSerializedATN", bundle.getLexerSerializedATN());
-    builder.field("lexerRuleNames", bundle.getLexerRuleNames());
-    builder.field("channelNames", bundle.getChannelNames());
-    builder.field("modeNames", bundle.getModeNames());
+    private void sendErrorResponse(RestChannel channel, Exception e) {
+        try {
+            channel.sendResponse(new BytesRestResponse(channel, e));
+        } catch (IOException ioException) {
+            log.error("Failed to send PPL grammar error response", ioException);
+        }
+    }
 
-    // Parser ATN & metadata
-    builder.field("parserSerializedATN", bundle.getParserSerializedATN());
-    builder.field("parserRuleNames", bundle.getParserRuleNames());
+    /**
+     * Gets the grammar bundle. Override in tests to inject a custom or failing bundle provider.
+     */
+    @VisibleForTesting
+    protected GrammarBundle getBundle() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Vocabulary
-    builder.field("literalNames", bundle.getLiteralNames());
-    builder.field("symbolicNames", bundle.getSymbolicNames());
-
-    // Autocomplete configuration
-    builder.field("tokenDictionary", bundle.getTokenDictionary());
-    builder.field("ignoredTokens", bundle.getIgnoredTokens());
-    builder.field("rulesToVisit", bundle.getRulesToVisit());
-
-    builder.endObject();
-  }
+    private void serializeBundle(XContentBuilder builder, GrammarBundle bundle) throws IOException {
+        builder.startObject();
+        // Identity & versioning
+        builder.field("bundleVersion", bundle.getBundleVersion());
+        builder.field("antlrVersion", bundle.getAntlrVersion());
+        builder.field("grammarHash", bundle.getGrammarHash());
+        builder.field("startRuleIndex", bundle.getStartRuleIndex());
+        // Lexer ATN & metadata
+        builder.field("lexerSerializedATN", bundle.getLexerSerializedATN());
+        builder.field("lexerRuleNames", bundle.getLexerRuleNames());
+        builder.field("channelNames", bundle.getChannelNames());
+        builder.field("modeNames", bundle.getModeNames());
+        // Parser ATN & metadata
+        builder.field("parserSerializedATN", bundle.getParserSerializedATN());
+        builder.field("parserRuleNames", bundle.getParserRuleNames());
+        // Vocabulary
+        builder.field("literalNames", bundle.getLiteralNames());
+        builder.field("symbolicNames", bundle.getSymbolicNames());
+        // Autocomplete configuration
+        builder.field("tokenDictionary", bundle.getTokenDictionary());
+        builder.field("ignoredTokens", bundle.getIgnoredTokens());
+        builder.field("rulesToVisit", bundle.getRulesToVisit());
+        builder.endObject();
+    }
 }

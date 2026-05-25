@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprSecToTime;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprSecToTimeWithNanos;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -35,40 +33,30 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class SecToTimeFunction extends ImplementorUDF {
-  public SecToTimeFunction() {
-    super(new SecToTimeImplementor(), NullPolicy.ARG0);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.TIME_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.NUMERIC;
-  }
-
-  public static class SecToTimeImplementor implements NotNullImplementor {
+    public SecToTimeFunction() {
+        super(new SecToTimeImplementor(), NullPolicy.ARG0);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.call(
-          SecToTimeImplementor.class,
-          "secToTime",
-          Expressions.convert_(Expressions.box(translatedOperands.getFirst()), Number.class));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String secToTime(Number seconds) {
-      ExprValue returnTimeValue;
-      ExprValue transferredValue = ExprValueUtils.fromObjectValue(seconds);
-      if (MathUtils.isIntegral(seconds)) {
-        returnTimeValue = exprSecToTime(transferredValue);
-      } else {
-        returnTimeValue = exprSecToTimeWithNanos(transferredValue);
-      }
-      return (String) returnTimeValue.valueForCalcite();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static class SecToTimeImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String secToTime(Number seconds) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

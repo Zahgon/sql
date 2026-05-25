@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api.spec.search;
 
 import java.util.List;
@@ -29,47 +28,40 @@ import org.opensearch.sql.api.spec.UnifiedFunctionSpec;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class NamedArgRewriter extends SqlShuttle {
 
-  public static final NamedArgRewriter INSTANCE = new NamedArgRewriter();
+    public static final NamedArgRewriter INSTANCE = new NamedArgRewriter();
 
-  @Override
-  public @Nullable SqlNode visit(SqlCall call) {
-    SqlCall visited = (SqlCall) super.visit(call);
-    return UnifiedFunctionSpec.of(visited.getOperator().getName())
-        .filter(UnifiedFunctionSpec.RELEVANCE::contains)
-        .map(spec -> (SqlNode) rewriteToMaps(visited, spec.getParamNames()))
-        .orElse(visited);
-  }
-
-  /**
-   * Rewrites each argument into a MAP entry. For match(name, 'John', operator='AND'):
-   * <li>Positional arg: name → MAP('field', name)
-   * <li>Named arg: operator='AND' → MAP('operator', 'AND')
-   */
-  private static SqlCall rewriteToMaps(SqlCall call, List<String> paramNames) {
-    List<SqlNode> operands = call.getOperandList();
-    SqlNode[] maps = new SqlNode[operands.size()];
-    for (int i = 0; i < operands.size(); i++) {
-      SqlNode op = operands.get(i);
-      if (op instanceof SqlCall eq && op.getKind() == SqlKind.EQUALS) {
-        SqlNode key = eq.operand(0);
-        String name =
-            key instanceof SqlIdentifier ident
-                ? ident.getSimple()
-                : key.toString(); // avoid backtick-decorated keys for reserved words
-        maps[i] = toMap(name, eq.operand(1));
-      } else {
-        if (i >= paramNames.size()) {
-          throw new IllegalArgumentException(
-              String.format("Invalid arguments for function '%s'", call.getOperator().getName()));
-        }
-        maps[i] = toMap(paramNames.get(i), op);
-      }
+    @Override
+    @Nullable
+    public SqlNode visit(SqlCall call) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return call.getOperator().createCall(call.getParserPosition(), maps);
-  }
 
-  private static SqlNode toMap(String key, SqlNode value) {
-    return SqlStdOperatorTable.MAP_VALUE_CONSTRUCTOR.createCall(
-        SqlParserPos.ZERO, SqlLiteral.createCharString(key, SqlParserPos.ZERO), value);
-  }
+    /**
+     * Rewrites each argument into a MAP entry. For match(name, 'John', operator='AND'):
+     * <li>Positional arg: name → MAP('field', name)
+     * <li>Named arg: operator='AND' → MAP('operator', 'AND')
+     */
+    private static SqlCall rewriteToMaps(SqlCall call, List<String> paramNames) {
+        List<SqlNode> operands = call.getOperandList();
+        SqlNode[] maps = new SqlNode[operands.size()];
+        for (int i = 0; i < operands.size(); i++) {
+            SqlNode op = operands.get(i);
+            if (op instanceof SqlCall eq && op.getKind() == SqlKind.EQUALS) {
+                SqlNode key = eq.operand(0);
+                String name = key instanceof SqlIdentifier ident ? ident.getSimple() : // avoid backtick-decorated keys for reserved words
+                key.toString();
+                maps[i] = toMap(name, eq.operand(1));
+            } else {
+                if (i >= paramNames.size()) {
+                    throw new IllegalArgumentException(String.format("Invalid arguments for function '%s'", call.getOperator().getName()));
+                }
+                maps[i] = toMap(paramNames.get(i), op);
+            }
+        }
+        return call.getOperator().createCall(call.getParserPosition(), maps);
+    }
+
+    private static SqlNode toMap(String key, SqlNode value) {
+        return SqlStdOperatorTable.MAP_VALUE_CONSTRUCTOR.createCall(SqlParserPos.ZERO, SqlLiteral.createCharString(key, SqlParserPos.ZERO), value);
+    }
 }

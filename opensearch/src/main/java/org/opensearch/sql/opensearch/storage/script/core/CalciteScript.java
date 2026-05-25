@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.core;
 
 import java.util.Map;
@@ -20,29 +19,29 @@ import org.opensearch.sql.opensearch.storage.script.CalciteScriptEngine.ScriptDa
 @EqualsAndHashCode(callSuper = false)
 public class CalciteScript {
 
-  /** Function to execute. */
-  private final Function1<DataContext, Object[]> function;
+    /**
+     * Function to execute.
+     */
+    private final Function1<DataContext, Object[]> function;
 
-  private final Map<String, Object> params;
+    private final Map<String, Object> params;
 
-  /** Expression constructor. */
-  public CalciteScript(Function1<DataContext, Object[]> function, Map<String, Object> params) {
-    this.function = function;
-    this.params = params;
-  }
+    /**
+     * Expression constructor.
+     */
+    public CalciteScript(Function1<DataContext, Object[]> function, Map<String, Object> params) {
+        this.function = function;
+        this.params = params;
+    }
 
-  /**
-   * Evaluate on the doc generate by the doc provider.
-   *
-   * @param docProvider doc look up
-   * @param sourceLookup source look up
-   * @return expr value
-   */
-  public Object[] execute(
-      Map<String, ScriptDocValues<?>> docProvider,
-      SourceLookup sourceLookup,
-      Map<String, Integer> parametersToIndex) {
-    return function.apply(
-        new ScriptDataContext(docProvider, sourceLookup, params, parametersToIndex));
-  }
+    /**
+     * Evaluate on the doc generate by the doc provider.
+     *
+     * @param docProvider doc look up
+     * @param sourceLookup source look up
+     * @return expr value
+     */
+    public Object[] execute(Map<String, ScriptDocValues<?>> docProvider, SourceLookup sourceLookup, Map<String, Integer> parametersToIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

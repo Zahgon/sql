@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.execution.session;
 
 import java.util.Locale;
@@ -10,20 +9,16 @@ import lombok.Getter;
 
 @Getter
 public enum SessionType {
-  INTERACTIVE("interactive");
 
-  private final String sessionType;
+    INTERACTIVE("interactive");
 
-  SessionType(String sessionType) {
-    this.sessionType = sessionType;
-  }
+    private final String sessionType;
 
-  public static SessionType fromString(String key) {
-    for (SessionType sType : SessionType.values()) {
-      if (sType.getSessionType().toLowerCase(Locale.ROOT).equals(key)) {
-        return sType;
-      }
+    SessionType(String sessionType) {
+        this.sessionType = sessionType;
     }
-    throw new IllegalArgumentException("Invalid session type: " + key);
-  }
+
+    public static SessionType fromString(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

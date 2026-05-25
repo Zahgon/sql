@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.executor;
 
 import java.util.List;
@@ -21,144 +20,146 @@ import org.opensearch.sql.data.type.ExprType;
 import org.opensearch.sql.executor.pagination.Cursor;
 import org.opensearch.sql.planner.physical.PhysicalPlan;
 
-/** Execution engine that encapsulates execution details. */
+/**
+ * Execution engine that encapsulates execution details.
+ */
 public interface ExecutionEngine {
 
-  /**
-   * Execute physical plan and call back response listener.<br>
-   * Todo. deprecated this interface after finalize {@link ExecutionContext}.
-   *
-   * @param plan executable physical plan
-   * @param listener response listener
-   */
-  void execute(PhysicalPlan plan, ResponseListener<QueryResponse> listener);
+    /**
+     * Execute physical plan and call back response listener.<br>
+     * Todo. deprecated this interface after finalize {@link ExecutionContext}.
+     *
+     * @param plan executable physical plan
+     * @param listener response listener
+     */
+    void execute(PhysicalPlan plan, ResponseListener<QueryResponse> listener);
 
-  /** Execute physical plan with {@link ExecutionContext} and call back response listener. */
-  void execute(
-      PhysicalPlan plan, ExecutionContext context, ResponseListener<QueryResponse> listener);
+    /**
+     * Execute physical plan with {@link ExecutionContext} and call back response listener.
+     */
+    void execute(PhysicalPlan plan, ExecutionContext context, ResponseListener<QueryResponse> listener);
 
-  /**
-   * Explain physical plan and call back response listener. The reason why this has to be part of
-   * execution engine interface is that the physical plan probably needs to be executed to get more
-   * info for profiling, such as actual execution time, rows fetched etc.
-   *
-   * @param plan physical plan to explain
-   * @param listener response listener
-   */
-  void explain(PhysicalPlan plan, ResponseListener<ExplainResponse> listener);
+    /**
+     * Explain physical plan and call back response listener. The reason why this has to be part of
+     * execution engine interface is that the physical plan probably needs to be executed to get more
+     * info for profiling, such as actual execution time, rows fetched etc.
+     *
+     * @param plan physical plan to explain
+     * @param listener response listener
+     */
+    void explain(PhysicalPlan plan, ResponseListener<ExplainResponse> listener);
 
-  /**
-   * Check if this engine supports vectorized execution of the given Calcite RelNode plan.
-   * Vectorized execution engines (e.g. Velox) override this to advertise support for specific plan
-   * shapes. The default returns {@code false}.
-   */
-  default boolean canVectorize(RelNode plan) {
-    return false;
-  }
+    /**
+     * Check if this engine supports vectorized execution of the given Calcite RelNode plan.
+     * Vectorized execution engines (e.g. Velox) override this to advertise support for specific plan
+     * shapes. The default returns {@code false}.
+     */
+    default boolean canVectorize(RelNode plan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Execute calcite RelNode plan with {@link ExecutionContext} and call back response listener. */
-  default void execute(
-      RelNode plan, CalcitePlanContext context, ResponseListener<QueryResponse> listener) {
-    listener.onFailure(
-        new UnsupportedOperationException(
-            getClass().getSimpleName() + " does not support RelNode execution"));
-  }
+    /**
+     * Execute calcite RelNode plan with {@link ExecutionContext} and call back response listener.
+     */
+    default void execute(RelNode plan, CalcitePlanContext context, ResponseListener<QueryResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default void explain(
-      RelNode plan,
-      ExplainMode mode,
-      CalcitePlanContext context,
-      ResponseListener<ExplainResponse> listener) {
-    listener.onFailure(
-        new UnsupportedOperationException(
-            getClass().getSimpleName() + " does not support RelNode explain"));
-  }
+    default void explain(RelNode plan, ExplainMode mode, CalcitePlanContext context, ResponseListener<ExplainResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Data class that encapsulates ExprValue. */
-  @Data
-  class QueryResponse {
-    private final Schema schema;
-    private final List<ExprValue> results;
-    private final Cursor cursor;
-  }
+    /**
+     * Data class that encapsulates ExprValue.
+     */
+    @Data
+    class QueryResponse {
 
-  @Data
-  class Schema {
-    private final List<Column> columns;
+        private final Schema schema;
+
+        private final List<ExprValue> results;
+
+        private final Cursor cursor;
+    }
 
     @Data
-    public static class Column {
-      private final String name;
-      private final String alias;
-      private final ExprType exprType;
-    }
-  }
+    class Schema {
 
-  /**
-   * Data class that encapsulates explain result. This can help decouple core engine from concrete
-   * explain response format.
-   */
-  @Data
-  class ExplainResponse {
-    private final ExplainResponseNode root;
-    // used in Calcite plan explain
-    private final ExplainResponseNodeV2 calcite;
+        private final List<Column> columns;
 
-    public ExplainResponse(ExplainResponseNode root) {
-      this.root = root;
-      this.calcite = null;
+        @Data
+        public static class Column {
+
+            private final String name;
+
+            private final String alias;
+
+            private final ExprType exprType;
+        }
     }
 
-    public ExplainResponse(ExplainResponseNodeV2 calcite) {
-      this.root = null;
-      this.calcite = calcite;
+    /**
+     * Data class that encapsulates explain result. This can help decouple core engine from concrete
+     * explain response format.
+     */
+    @Data
+    class ExplainResponse {
+
+        private final ExplainResponseNode root;
+
+        // used in Calcite plan explain
+        private final ExplainResponseNodeV2 calcite;
+
+        public ExplainResponse(ExplainResponseNode root) {
+            this.root = root;
+            this.calcite = null;
+        }
+
+        public ExplainResponse(ExplainResponseNodeV2 calcite) {
+            this.root = null;
+            this.calcite = calcite;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public int hashCode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static ExplainResponse normalizeLf(ExplainResponse response) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static String normalizeLf(String value) {
+            return value == null ? null : value.replace("\r\n", "\n");
+        }
     }
 
-    @Override
-    public boolean equals(Object o) {
-      if (this == o) return true;
-      if (o == null || getClass() != o.getClass()) return false;
-      ExplainResponse that = (ExplainResponse) o;
-      return Objects.equals(root, that.root) || Objects.equals(calcite, that.calcite);
+    @AllArgsConstructor
+    @Data
+    @RequiredArgsConstructor
+    class ExplainResponseNode {
+
+        private final String name;
+
+        private Map<String, Object> description;
+
+        private List<ExplainResponseNode> children;
     }
 
-    @Override
-    public int hashCode() {
-      return Objects.hash(root, calcite);
+    @RequiredArgsConstructor
+    @Data
+    @ToString
+    class ExplainResponseNodeV2 {
+
+        private final String logical;
+
+        private final String physical;
+
+        private final String extended;
     }
-
-    public static ExplainResponse normalizeLf(ExplainResponse response) {
-      ExecutionEngine.ExplainResponseNodeV2 calcite = response.getCalcite();
-      if (calcite != null) {
-        return new ExplainResponse(
-            new ExecutionEngine.ExplainResponseNodeV2(
-                normalizeLf(calcite.getLogical()),
-                normalizeLf(calcite.getPhysical()),
-                normalizeLf(calcite.getExtended())));
-      }
-      return response;
-    }
-
-    private static String normalizeLf(String value) {
-      return value == null ? null : value.replace("\r\n", "\n");
-    }
-  }
-
-  @AllArgsConstructor
-  @Data
-  @RequiredArgsConstructor
-  class ExplainResponseNode {
-    private final String name;
-    private Map<String, Object> description;
-    private List<ExplainResponseNode> children;
-  }
-
-  @RequiredArgsConstructor
-  @Data
-  @ToString
-  class ExplainResponseNodeV2 {
-    private final String logical;
-    private final String physical;
-    private final String extended;
-  }
 }

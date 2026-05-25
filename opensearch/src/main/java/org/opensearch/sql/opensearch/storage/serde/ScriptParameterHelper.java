@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.serde;
 
 import java.util.ArrayDeque;
@@ -22,76 +21,64 @@ import org.opensearch.sql.opensearch.storage.script.CalciteScriptEngine.Unsuppor
 
 @Getter
 public class ScriptParameterHelper {
-  public static final String MISSING_MAX = "MISSING_MAX";
 
-  public static final String SOURCES = "SOURCES";
-  public static final String DIGESTS = "DIGESTS";
+    public static final String MISSING_MAX = "MISSING_MAX";
 
-  /** Existing params derived from push down action, e.g., SORT_EXPR push down */
-  Map<String, Object> existingParams;
+    public static final String SOURCES = "SOURCES";
 
-  List<RelDataTypeField> inputFieldList;
-  Map<String, ExprType> fieldTypes;
-  RexBuilder rexBuilder;
+    public static final String DIGESTS = "DIGESTS";
 
-  /** The stack to record whether the current RexCall allows widening numeric type */
-  final Deque<Boolean> stack = new ArrayDeque<>();
+    /**
+     * Existing params derived from push down action, e.g., SORT_EXPR push down
+     */
+    Map<String, Object> existingParams;
 
-  /**
-   * Records the source of each parameter, it decides which kind of source to retrieve value.
-   *
-   * <p>0 stands for DOC_VALUE
-   *
-   * <p>1 stand for SOURCE
-   *
-   * <p>2 stands for LITERAL
-   */
-  List<Integer> sources;
+    List<RelDataTypeField> inputFieldList;
 
-  /**
-   * Records the digest of each parameter, which is used as the key to retrieve the value from the
-   * corresponding sources. It will be
-   *
-   * <p>- field name for `DOC_VALUE` and `SOURCE`,
-   *
-   * <p>- literal value itself for `LITERAL`
-   */
-  List<Object> digests;
+    Map<String, ExprType> fieldTypes;
 
-  public ScriptParameterHelper(
-      List<RelDataTypeField> inputFieldList,
-      Map<String, ExprType> fieldTypes,
-      RexBuilder rexBuilder) {
-    this(inputFieldList, fieldTypes, Collections.emptyMap(), rexBuilder);
-  }
+    RexBuilder rexBuilder;
 
-  public ScriptParameterHelper(
-      List<RelDataTypeField> inputFieldList,
-      Map<String, ExprType> fieldTypes,
-      Map<String, Object> params,
-      RexBuilder rexBuilder) {
-    this.existingParams = params;
-    this.inputFieldList = inputFieldList;
-    this.fieldTypes = fieldTypes;
-    this.rexBuilder = rexBuilder;
-    this.sources = new ArrayList<>();
-    this.digests = new ArrayList<>();
-  }
+    /**
+     * The stack to record whether the current RexCall allows widening numeric type
+     */
+    final Deque<Boolean> stack = new ArrayDeque<>();
 
-  public Map<String, Object> getParameters() {
-    //  The timestamp when the query is executed, it's used by some time-related functions.
-    long currentTime = Hook.CURRENT_TIME.get(-1L);
-    if (currentTime < 0) {
-      throw new UnsupportedScriptException(
-          "ScriptQueryExpression requires a valid current time from hook, but it is not set");
+    /**
+     * Records the source of each parameter, it decides which kind of source to retrieve value.
+     *
+     * <p>0 stands for DOC_VALUE
+     *
+     * <p>1 stand for SOURCE
+     *
+     * <p>2 stands for LITERAL
+     */
+    List<Integer> sources;
+
+    /**
+     * Records the digest of each parameter, which is used as the key to retrieve the value from the
+     * corresponding sources. It will be
+     *
+     * <p>- field name for `DOC_VALUE` and `SOURCE`,
+     *
+     * <p>- literal value itself for `LITERAL`
+     */
+    List<Object> digests;
+
+    public ScriptParameterHelper(List<RelDataTypeField> inputFieldList, Map<String, ExprType> fieldTypes, RexBuilder rexBuilder) {
+        this(inputFieldList, fieldTypes, Collections.emptyMap(), rexBuilder);
     }
-    return new LinkedHashMap<>() { // Use LinkedHashMap to make the plan stable
-      {
-        putAll(existingParams);
-        put(Variable.UTC_TIMESTAMP.camelName, currentTime);
-        put(SOURCES, sources);
-        put(DIGESTS, digests);
-      }
-    };
-  }
+
+    public ScriptParameterHelper(List<RelDataTypeField> inputFieldList, Map<String, ExprType> fieldTypes, Map<String, Object> params, RexBuilder rexBuilder) {
+        this.existingParams = params;
+        this.inputFieldList = inputFieldList;
+        this.fieldTypes = fieldTypes;
+        this.rexBuilder = rexBuilder;
+        this.sources = new ArrayList<>();
+        this.digests = new ArrayList<>();
+    }
+
+    public Map<String, Object> getParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

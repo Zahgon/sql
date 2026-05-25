@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.flint.operation;
 
 import lombok.SneakyThrows;
@@ -16,53 +15,40 @@ import org.opensearch.sql.spark.flint.FlintIndexStateModel;
 import org.opensearch.sql.spark.flint.FlintIndexStateModelService;
 import org.opensearch.sql.spark.scheduler.AsyncQueryScheduler;
 
-/** Operation to drop Flint index */
+/**
+ * Operation to drop Flint index
+ */
 public class FlintIndexOpDrop extends FlintIndexOp {
-  private static final Logger LOG = LogManager.getLogger();
 
-  private final AsyncQueryScheduler asyncQueryScheduler;
+    private static final Logger LOG = LogManager.getLogger();
 
-  public FlintIndexOpDrop(
-      FlintIndexStateModelService flintIndexStateModelService,
-      String datasourceName,
-      EMRServerlessClientFactory emrServerlessClientFactory,
-      AsyncQueryScheduler asyncQueryScheduler) {
-    super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
-    this.asyncQueryScheduler = asyncQueryScheduler;
-  }
+    private final AsyncQueryScheduler asyncQueryScheduler;
 
-  public boolean validate(FlintIndexState state) {
-    return state == FlintIndexState.REFRESHING
-        || state == FlintIndexState.EMPTY
-        || state == FlintIndexState.ACTIVE
-        || state == FlintIndexState.CREATING;
-  }
-
-  @Override
-  FlintIndexState transitioningState() {
-    return FlintIndexState.DELETING;
-  }
-
-  /** cancel EMR-S job, wait cancelled state upto 15s. */
-  @SneakyThrows
-  @Override
-  void runOp(
-      FlintIndexMetadata flintIndexMetadata,
-      FlintIndexStateModel flintIndexStateModel,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    LOG.debug(
-        "Performing drop index operation for index: {}",
-        flintIndexMetadata.getOpensearchIndexName());
-    if (flintIndexMetadata.getFlintIndexOptions().isExternalScheduler()) {
-      asyncQueryScheduler.unscheduleJob(
-          flintIndexMetadata.getOpensearchIndexName(), asyncQueryRequestContext);
-    } else {
-      cancelStreamingJob(flintIndexStateModel);
+    public FlintIndexOpDrop(FlintIndexStateModelService flintIndexStateModelService, String datasourceName, EMRServerlessClientFactory emrServerlessClientFactory, AsyncQueryScheduler asyncQueryScheduler) {
+        super(flintIndexStateModelService, datasourceName, emrServerlessClientFactory);
+        this.asyncQueryScheduler = asyncQueryScheduler;
     }
-  }
 
-  @Override
-  FlintIndexState stableState() {
-    return FlintIndexState.DELETED;
-  }
+    public boolean validate(FlintIndexState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    FlintIndexState transitioningState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * cancel EMR-S job, wait cancelled state upto 15s.
+     */
+    @SneakyThrows
+    @Override
+    void runOp(FlintIndexMetadata flintIndexMetadata, FlintIndexStateModel flintIndexStateModel, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    FlintIndexState stableState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

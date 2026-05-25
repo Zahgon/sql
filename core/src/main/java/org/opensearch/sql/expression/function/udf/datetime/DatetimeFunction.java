@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import java.util.List;
@@ -36,47 +35,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class DatetimeFunction extends ImplementorUDF {
-  public DatetimeFunction() {
-    super(new DatetimeImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.TIMESTAMP_FORCE_NULLABLE;
-  }
+    public DatetimeFunction() {
+        super(new DatetimeImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrap(
-        (CompositeOperandTypeChecker)
-            OperandTypes.TIMESTAMP_STRING
-                .or(OperandTypes.CHARACTER_CHARACTER)
-                .or(OperandTypes.TIMESTAMP)
-                .or(OperandTypes.CHARACTER));
-  }
-
-  public static class DatetimeImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      List<Expression> operandsWithProperties =
-          UserDefinedFunctionUtils.prependFunctionProperties(translatedOperands, translator);
-      return Expressions.call(DatetimeImplementor.class, "datetime", operandsWithProperties);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String datetime(FunctionProperties properties, String timestamp) {
-      ExprValue argTimestampExpr = new ExprStringValue(timestamp);
-      ExprValue datetimeExpr;
-      datetimeExpr = DateTimeFunctions.exprDateTimeNoTimezone(properties, argTimestampExpr);
-      return (String) datetimeExpr.valueForCalcite();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String datetime(
-        FunctionProperties properties, String timestamp, String timezone) {
-      ExprValue timestampExpr = new ExprStringValue(timestamp);
-      ExprValue datetimeExpr =
-          DateTimeFunctions.exprDateTime(properties, timestampExpr, new ExprStringValue(timezone));
-      return (String) datetimeExpr.valueForCalcite();
+    public static class DatetimeImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String datetime(FunctionProperties properties, String timestamp) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String datetime(FunctionProperties properties, String timestamp, String timezone) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

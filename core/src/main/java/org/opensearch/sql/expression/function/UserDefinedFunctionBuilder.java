@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function;
 
 import java.util.Collections;
@@ -26,46 +25,26 @@ import org.apache.calcite.sql.validate.SqlUserDefinedFunction;
  */
 public interface UserDefinedFunctionBuilder {
 
-  ImplementableFunction getFunction();
+    ImplementableFunction getFunction();
 
-  SqlReturnTypeInference getReturnTypeInference();
+    SqlReturnTypeInference getReturnTypeInference();
 
-  UDFOperandMetadata getOperandMetadata();
+    UDFOperandMetadata getOperandMetadata();
 
-  default SqlUserDefinedFunction toUDF(String functionName) {
-    return toUDF(functionName, true);
-  }
+    default SqlUserDefinedFunction toUDF(String functionName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * In some rare cases, we need to call out the UDF to be not deterministic to avoid Volcano
-   * planner over-optimization. For example, we don't need ReduceExpressionsRule to optimize
-   * relevance query UDF.
-   *
-   * @param functionName UDF name to be registered
-   * @param isDeterministic Specified isDeterministic flag
-   * @return Calcite SqlUserDefinedFunction
-   */
-  default SqlUserDefinedFunction toUDF(String functionName, boolean isDeterministic) {
-    SqlIdentifier udfLtrimIdentifier =
-        new SqlIdentifier(Collections.singletonList(functionName), null, SqlParserPos.ZERO, null);
-    return new SqlUserDefinedFunction(
-        udfLtrimIdentifier,
-        SqlKind.OTHER_FUNCTION,
-        getReturnTypeInference(),
-        InferTypes.ANY_NULLABLE,
-        getOperandMetadata(),
-        getFunction()) {
-      @Override
-      public boolean isDeterministic() {
-        return isDeterministic;
-      }
-
-      @Override
-      public SqlIdentifier getSqlIdentifier() {
-        // to avoid convert to sql dialog as identifier, use keyword instead
-        // check the code SqlUtil.unparseFunctionSyntax()
-        return null;
-      }
-    };
-  }
+    /**
+     * In some rare cases, we need to call out the UDF to be not deterministic to avoid Volcano
+     * planner over-optimization. For example, we don't need ReduceExpressionsRule to optimize
+     * relevance query UDF.
+     *
+     * @param functionName UDF name to be registered
+     * @param isDeterministic Specified isDeterministic flag
+     * @return Calcite SqlUserDefinedFunction
+     */
+    default SqlUserDefinedFunction toUDF(String functionName, boolean isDeterministic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

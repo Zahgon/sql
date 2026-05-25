@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -15,27 +14,29 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.Node;
 import org.opensearch.sql.ast.expression.Literal;
 
-/** AST node class for a sequence of literal values. */
+/**
+ * AST node class for a sequence of literal values.
+ */
 @ToString
 @Getter
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
 public class Values extends UnresolvedPlan {
 
-  private final List<List<Literal>> values;
+    private final List<List<Literal>> values;
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    throw new UnsupportedOperationException("Values node is supposed to have no child node");
-  }
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitValues(this, context);
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<? extends Node> getChild() {
-    return ImmutableList.of();
-  }
+    @Override
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

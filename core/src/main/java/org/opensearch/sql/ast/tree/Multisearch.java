@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -12,36 +11,34 @@ import lombok.Getter;
 import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 
-/** Logical plan node for Multisearch operation. Combines results from multiple search queries. */
+/**
+ * Logical plan node for Multisearch operation. Combines results from multiple search queries.
+ */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class Multisearch extends UnresolvedPlan {
 
-  private UnresolvedPlan child;
-  private final List<UnresolvedPlan> subsearches;
+    private UnresolvedPlan child;
 
-  public Multisearch(List<UnresolvedPlan> subsearches) {
-    this.subsearches = subsearches;
-  }
+    private final List<UnresolvedPlan> subsearches;
 
-  @Override
-  public Multisearch attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
-
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    if (this.child == null) {
-      return ImmutableList.copyOf(subsearches);
-    } else {
-      return ImmutableList.<UnresolvedPlan>builder().add(this.child).addAll(subsearches).build();
+    public Multisearch(List<UnresolvedPlan> subsearches) {
+        this.subsearches = subsearches;
     }
-  }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitMultisearch(this, context);
-  }
+    @Override
+    public Multisearch attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

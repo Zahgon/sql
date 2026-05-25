@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import java.util.LinkedHashMap;
@@ -19,30 +18,30 @@ import java.util.Map;
  * that are passed through to the OpenSearch highlight builder (e.g. {@code fragment_size}, {@code
  * number_of_fragments}, {@code type}).
  */
-public record HighlightConfig(
-    Map<String, Map<String, Object>> fields,
-    List<String> preTags,
-    List<String> postTags,
-    Integer fragmentSize) {
+public record HighlightConfig(Map<String, Map<String, Object>> fields, List<String> preTags, List<String> postTags, Integer fragmentSize) {
 
-  /** Convenience constructor for the simple array format (fields only, no tag/size overrides). */
-  public HighlightConfig(List<String> fieldNames) {
-    this(toFieldMap(fieldNames), null, null, null);
-  }
-
-  /** Returns the field names as a list (for display and iteration). */
-  public List<String> fieldNames() {
-    return fields == null ? List.of() : List.copyOf(fields.keySet());
-  }
-
-  private static Map<String, Map<String, Object>> toFieldMap(List<String> fieldNames) {
-    if (fieldNames == null) {
-      return null;
+    /**
+     * Convenience constructor for the simple array format (fields only, no tag/size overrides).
+     */
+    public HighlightConfig(List<String> fieldNames) {
+        this(toFieldMap(fieldNames), null, null, null);
     }
-    Map<String, Map<String, Object>> map = new LinkedHashMap<>();
-    for (String name : fieldNames) {
-      map.put(name, Map.of());
+
+    /**
+     * Returns the field names as a list (for display and iteration).
+     */
+    public List<String> fieldNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return map;
-  }
+
+    private static Map<String, Map<String, Object>> toFieldMap(List<String> fieldNames) {
+        if (fieldNames == null) {
+            return null;
+        }
+        Map<String, Map<String, Object>> map = new LinkedHashMap<>();
+        for (String name : fieldNames) {
+            map.put(name, Map.of());
+        }
+        return map;
+    }
 }

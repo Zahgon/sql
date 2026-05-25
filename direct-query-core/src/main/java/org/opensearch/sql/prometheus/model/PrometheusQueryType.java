@@ -2,40 +2,32 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.prometheus.model;
 
 import lombok.Getter;
 
 /**
- *
  * @opensearch.experimental
  *
  * Enum representing the types of Prometheus queries.
- *
  */
 @Getter
 public enum PrometheusQueryType {
-  INSTANT("instant"),
-  RANGE("range");
 
-  private final String value;
+    INSTANT("instant"), RANGE("range");
 
-  PrometheusQueryType(String value) {
-    this.value = value;
-  }
+    private final String value;
 
-  public static PrometheusQueryType fromString(String text) {
-    for (PrometheusQueryType type : PrometheusQueryType.values()) {
-      if (type.value.equalsIgnoreCase(text)) {
-        return type;
-      }
+    PrometheusQueryType(String value) {
+        this.value = value;
     }
-    throw new IllegalArgumentException("Unknown query type: " + text);
-  }
 
-  @Override
-  public String toString() {
-    return value;
-  }
+    public static PrometheusQueryType fromString(String text) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

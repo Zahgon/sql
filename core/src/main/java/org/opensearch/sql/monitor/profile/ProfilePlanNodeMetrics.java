@@ -2,34 +2,35 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.monitor.profile;
 
 import java.util.concurrent.atomic.LongAdder;
 
-/** Metrics captured for a single plan node. */
+/**
+ * Metrics captured for a single plan node.
+ */
 public final class ProfilePlanNodeMetrics {
 
-  private final LongAdder timeNanos = new LongAdder();
-  private final LongAdder rows = new LongAdder();
+    private final LongAdder timeNanos = new LongAdder();
 
-  public ProfilePlanNodeMetrics() {}
+    private final LongAdder rows = new LongAdder();
 
-  public void addTimeNanos(long nanos) {
-    if (nanos > 0) {
-      timeNanos.add(nanos);
+    public ProfilePlanNodeMetrics() {
     }
-  }
 
-  public void incrementRows() {
-    rows.increment();
-  }
+    public void addTimeNanos(long nanos) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public long timeNanos() {
-    return timeNanos.sum();
-  }
+    public void incrementRows() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public long rows() {
-    return rows.sum();
-  }
+    public long timeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long rows() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

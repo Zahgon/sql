@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.ip;
 
 import java.util.Collections;
@@ -43,134 +42,97 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class CompareIpFunction extends ImplementorUDF {
-  private final SqlKind kind;
 
-  private CompareIpFunction(SqlKind kind) {
-    super(new CompareImplementor(kind), NullPolicy.ANY);
-    this.kind = kind;
-  }
+    private final SqlKind kind;
 
-  public static CompareIpFunction less() {
-    return new CompareIpFunction(SqlKind.LESS_THAN);
-  }
+    private CompareIpFunction(SqlKind kind) {
+        super(new CompareImplementor(kind), NullPolicy.ANY);
+        this.kind = kind;
+    }
 
-  public static CompareIpFunction greater() {
-    return new CompareIpFunction(SqlKind.GREATER_THAN);
-  }
+    public static CompareIpFunction less() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static CompareIpFunction lessOrEquals() {
-    return new CompareIpFunction(SqlKind.LESS_THAN_OR_EQUAL);
-  }
+    public static CompareIpFunction greater() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static CompareIpFunction greaterOrEquals() {
-    return new CompareIpFunction(SqlKind.GREATER_THAN_OR_EQUAL);
-  }
+    public static CompareIpFunction lessOrEquals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static CompareIpFunction equals() {
-    return new CompareIpFunction(SqlKind.EQUALS);
-  }
+    public static CompareIpFunction greaterOrEquals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static CompareIpFunction notEquals() {
-    return new CompareIpFunction(SqlKind.NOT_EQUALS);
-  }
+    public static CompareIpFunction equals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public SqlUserDefinedFunction toUDF(String functionName, boolean isDeterministic) {
-    SqlIdentifier udfIdentifier =
-        new SqlIdentifier(Collections.singletonList(functionName), null, SqlParserPos.ZERO, null);
-    return new SqlUserDefinedFunction(
-        udfIdentifier,
-        kind,
-        getReturnTypeInference(),
-        InferTypes.ANY_NULLABLE,
-        getOperandMetadata(),
-        getFunction()) {
-      @Override
-      public boolean isDeterministic() {
-        return isDeterministic;
-      }
-
-      @Override
-      public @Nullable SqlOperator reverse() {
-        return switch (kind) {
-          case LESS_THAN -> PPLBuiltinOperators.GREATER_IP;
-          case GREATER_THAN -> PPLBuiltinOperators.LESS_IP;
-          case LESS_THAN_OR_EQUAL -> PPLBuiltinOperators.GTE_IP;
-          case GREATER_THAN_OR_EQUAL -> PPLBuiltinOperators.LTE_IP;
-          case EQUALS -> PPLBuiltinOperators.EQUALS_IP;
-          case NOT_EQUALS -> PPLBuiltinOperators.NOT_EQUALS_IP;
-          default ->
-              throw new IllegalArgumentException(
-                  String.format(
-                      Locale.ROOT, "CompareIpFunction is not supposed to be of kind: %s", kind));
-        };
-      }
-
-      @Override
-      public SqlSyntax getSyntax() {
-        return SqlSyntax.BINARY;
-      }
-    };
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BOOLEAN_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrapUDT(List.of(List.of(ExprCoreType.IP, ExprCoreType.IP)));
-  }
-
-  public static class CompareImplementor implements NotNullImplementor {
-    private final SqlKind compareType;
-
-    public CompareImplementor(SqlKind compareType) {
-      this.compareType = compareType;
+    public static CompareIpFunction notEquals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression compareResult =
-          Expressions.call(
-              CompareImplementor.class,
-              "compareTo",
-              translatedOperands.get(0),
-              translatedOperands.get(1));
-
-      return evalCompareResult(compareResult, compareType);
+    public SqlUserDefinedFunction toUDF(String functionName, boolean isDeterministic) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static Expression evalCompareResult(Expression compareResult, SqlKind compareType) {
-      final ConstantExpression zero = Expressions.constant(0);
-      return switch (compareType) {
-        case EQUALS -> Expressions.equal(compareResult, zero);
-        case NOT_EQUALS -> Expressions.notEqual(compareResult, zero);
-        case LESS_THAN -> Expressions.lessThan(compareResult, zero);
-        case LESS_THAN_OR_EQUAL -> Expressions.lessThanOrEqual(compareResult, zero);
-        case GREATER_THAN -> Expressions.greaterThan(compareResult, zero);
-        case GREATER_THAN_OR_EQUAL -> Expressions.greaterThanOrEqual(compareResult, zero);
-        default ->
-            throw new UnsupportedOperationException(
-                String.format(Locale.ROOT, "Unsupported compare type: %s", compareType));
-      };
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int compareTo(Object obj1, Object obj2) {
-      ExprIpValue v1 = toExprIpValue(obj1);
-      ExprIpValue v2 = toExprIpValue(obj2);
-      return v1.compare(v2);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static ExprIpValue toExprIpValue(Object obj) {
-      if (obj instanceof ExprIpValue) {
-        return (ExprIpValue) obj;
-      } else if (obj instanceof String) {
-        return new ExprIpValue((String) obj);
-      }
-      throw new IllegalArgumentException("Invalid IP type: " + obj);
+    public static class CompareImplementor implements NotNullImplementor {
+
+        private final SqlKind compareType;
+
+        public CompareImplementor(SqlKind compareType) {
+            this.compareType = compareType;
+        }
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static Expression evalCompareResult(Expression compareResult, SqlKind compareType) {
+            final ConstantExpression zero = Expressions.constant(0);
+            return switch(compareType) {
+                case EQUALS ->
+                    Expressions.equal(compareResult, zero);
+                case NOT_EQUALS ->
+                    Expressions.notEqual(compareResult, zero);
+                case LESS_THAN ->
+                    Expressions.lessThan(compareResult, zero);
+                case LESS_THAN_OR_EQUAL ->
+                    Expressions.lessThanOrEqual(compareResult, zero);
+                case GREATER_THAN ->
+                    Expressions.greaterThan(compareResult, zero);
+                case GREATER_THAN_OR_EQUAL ->
+                    Expressions.greaterThanOrEqual(compareResult, zero);
+                default ->
+                    throw new UnsupportedOperationException(String.format(Locale.ROOT, "Unsupported compare type: %s", compareType));
+            };
+        }
+
+        public static int compareTo(Object obj1, Object obj2) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static ExprIpValue toExprIpValue(Object obj) {
+            if (obj instanceof ExprIpValue) {
+                return (ExprIpValue) obj;
+            } else if (obj instanceof String) {
+                return new ExprIpValue((String) obj);
+            }
+            throw new IllegalArgumentException("Invalid IP type: " + obj);
+        }
     }
-  }
 }

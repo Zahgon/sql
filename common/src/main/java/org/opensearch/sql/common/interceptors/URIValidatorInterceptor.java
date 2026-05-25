@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.common.interceptors;
 
 import java.io.IOException;
@@ -17,25 +16,15 @@ import org.opensearch.sql.common.utils.URIValidationUtils;
 
 public class URIValidatorInterceptor implements Interceptor {
 
-  private final List<String> denyHostList;
+    private final List<String> denyHostList;
 
-  public URIValidatorInterceptor(@NonNull List<String> denyHostList) {
-    this.denyHostList = denyHostList;
-  }
-
-  @NotNull
-  @Override
-  public Response intercept(Interceptor.Chain chain) throws IOException {
-    Request request = chain.request();
-    String host = request.url().host();
-    boolean isValidHost = URIValidationUtils.validateURIHost(host, denyHostList);
-    if (isValidHost) {
-      return chain.proceed(request);
-    } else {
-      throw new IllegalArgumentException(
-          String.format(
-              "Disallowed hostname in the uri. Validate with %s config",
-              Settings.Key.DATASOURCES_URI_HOSTS_DENY_LIST.getKeyValue()));
+    public URIValidatorInterceptor(@NonNull List<String> denyHostList) {
+        this.denyHostList = denyHostList;
     }
-  }
+
+    @NotNull
+    @Override
+    public Response intercept(Interceptor.Chain chain) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

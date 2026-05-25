@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.data.utils;
 
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -14,153 +13,140 @@ import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 
-/** The Implementation of Content to represent {@link Object}. */
+/**
+ * The Implementation of Content to represent {@link Object}.
+ */
 @RequiredArgsConstructor
 public class ObjectContent implements Content {
 
-  private final Object value;
+    private final Object value;
 
-  /**
-   * The parse method parses the value as double value, since the key values histogram buckets are
-   * defaulted to double.
-   */
-  @Override
-  public Integer intValue() {
-    return parseNumberValue(value, v -> Double.valueOf(v).intValue(), Number::intValue);
-  }
-
-  @Override
-  public Long longValue() {
-    return parseNumberValue(value, v -> Double.valueOf(v).longValue(), Number::longValue);
-  }
-
-  @Override
-  public Short shortValue() {
-    return parseNumberValue(value, v -> Double.valueOf(v).shortValue(), Number::shortValue);
-  }
-
-  @Override
-  public Byte byteValue() {
-    return parseNumberValue(value, v -> Double.valueOf(v).byteValue(), Number::byteValue);
-  }
-
-  @Override
-  public Float floatValue() {
-    return parseNumberValue(value, Float::valueOf, Number::floatValue);
-  }
-
-  @Override
-  public Double doubleValue() {
-    return parseNumberValue(value, Double::valueOf, Number::doubleValue);
-  }
-
-  @Override
-  public String stringValue() {
-    return (String) value;
-  }
-
-  @Override
-  public Boolean booleanValue() {
-    if (value instanceof String) {
-      return Boolean.valueOf((String) value);
-    } else if (value instanceof Number) {
-      return ((Number) value).intValue() != 0;
-    } else {
-      return (Boolean) value;
+    /**
+     * The parse method parses the value as double value, since the key values histogram buckets are
+     * defaulted to double.
+     */
+    @Override
+    public Integer intValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public Object objectValue() {
-    return value;
-  }
-
-  @SuppressWarnings("unchecked")
-  @Override
-  public Iterator<Map.Entry<String, Content>> map() {
-    return ((Map<String, Object>) value)
-        .entrySet().stream()
-            .map(
-                entry ->
-                    (Map.Entry<String, Content>)
-                        new AbstractMap.SimpleEntry<String, Content>(
-                            entry.getKey(), new ObjectContent(entry.getValue())))
-            .iterator();
-  }
-
-  @SuppressWarnings("unchecked")
-  @Override
-  public Iterator<? extends Content> array() {
-    return ((List<Object>) value).stream().map(ObjectContent::new).iterator();
-  }
-
-  @Override
-  public boolean isNull() {
-    return value == null;
-  }
-
-  @Override
-  public boolean isNumber() {
-    return value instanceof Number;
-  }
-
-  @Override
-  public boolean isShort() {
-    return value instanceof Short;
-  }
-
-  @Override
-  public boolean isByte() {
-    return value instanceof Byte;
-  }
-
-  @Override
-  public boolean isInt() {
-    return value instanceof Integer;
-  }
-
-  @Override
-  public boolean isFloat() {
-    return value instanceof Float;
-  }
-
-  @Override
-  public boolean isDouble() {
-    return value instanceof Double;
-  }
-
-  @Override
-  public boolean isLong() {
-    return value instanceof Long;
-  }
-
-  @Override
-  public boolean isBoolean() {
-    return value instanceof Boolean;
-  }
-
-  @Override
-  public boolean isArray() {
-    return value instanceof ArrayNode || value instanceof List;
-  }
-
-  @Override
-  public boolean isString() {
-    return value instanceof String;
-  }
-
-  @Override
-  public Pair<Double, Double> geoValue() {
-    final String[] split = ((String) value).split(",");
-    return Pair.of(Double.valueOf(split[0]), Double.valueOf(split[1]));
-  }
-
-  private <T> T parseNumberValue(
-      Object value, Function<String, T> stringTFunction, Function<Number, T> numberTFunction) {
-    if (value instanceof String) {
-      return stringTFunction.apply((String) value);
-    } else {
-      return numberTFunction.apply((Number) value);
+    @Override
+    public Long longValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public Short shortValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Byte byteValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Float floatValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Double doubleValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String stringValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Boolean booleanValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object objectValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public Iterator<Map.Entry<String, Content>> map() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public Iterator<? extends Content> array() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isNull() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isShort() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isByte() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isInt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isFloat() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isDouble() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isLong() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isBoolean() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isArray() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Pair<Double, Double> geoValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private <T> T parseNumberValue(Object value, Function<String, T> stringTFunction, Function<Number, T> numberTFunction) {
+        if (value instanceof String) {
+            return stringTFunction.apply((String) value);
+        } else {
+            return numberTFunction.apply((Number) value);
+        }
+    }
 }

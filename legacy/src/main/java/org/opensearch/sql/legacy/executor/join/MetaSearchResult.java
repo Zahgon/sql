@@ -2,61 +2,67 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor.join;
 
-/** Created by Eliran on 4/9/2015. */
+/**
+ * Created by Eliran on 4/9/2015.
+ */
 public class MetaSearchResult {
-  private long tookImMilli;
-  private int totalNumOfShards;
-  private int successfulShards;
-  private int failedShards;
-  private boolean isTimedOut;
 
-  public MetaSearchResult() {
-    totalNumOfShards = 0;
-    failedShards = 0;
-    successfulShards = 0;
-    isTimedOut = false;
-  }
+    private long tookImMilli;
 
-  public int getTotalNumOfShards() {
-    return totalNumOfShards;
-  }
+    private int totalNumOfShards;
 
-  public int getSuccessfulShards() {
-    return successfulShards;
-  }
+    private int successfulShards;
 
-  public int getFailedShards() {
-    return failedShards;
-  }
+    private int failedShards;
 
-  public boolean isTimedOut() {
-    return isTimedOut;
-  }
+    private boolean isTimedOut;
 
-  public long getTookImMilli() {
-    return tookImMilli;
-  }
+    public MetaSearchResult() {
+        totalNumOfShards = 0;
+        failedShards = 0;
+        successfulShards = 0;
+        isTimedOut = false;
+    }
 
-  public void setTookImMilli(long tookImMilli) {
-    this.tookImMilli = tookImMilli;
-  }
+    public int getTotalNumOfShards() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void addFailedShards(int shards) {
-    this.failedShards += shards;
-  }
+    public int getSuccessfulShards() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void addSuccessfulShards(int shards) {
-    this.successfulShards += shards;
-  }
+    public int getFailedShards() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void addTotalNumOfShards(int shards) {
-    this.totalNumOfShards += shards;
-  }
+    public boolean isTimedOut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void updateTimeOut(boolean isTimedOut) {
-    this.isTimedOut = this.isTimedOut || isTimedOut;
-  }
+    public long getTookImMilli() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTookImMilli(long tookImMilli) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addFailedShards(int shards) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addSuccessfulShards(int shards) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addTotalNumOfShards(int shards) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void updateTimeOut(boolean isTimedOut) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

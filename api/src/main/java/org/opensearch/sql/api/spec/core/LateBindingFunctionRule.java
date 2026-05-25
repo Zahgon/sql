@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api.spec.core;
 
 import java.util.Map;
@@ -24,26 +23,13 @@ import org.opensearch.sql.api.spec.UnifiedFunctionSpec;
  */
 class LateBindingFunctionRule extends RelHomogeneousShuttle {
 
-  /** Operator-to-impl mappings collected from all function specs. */
-  private final Map<SqlOperator, BiFunction<RexBuilder, RexCall, RexNode>> bindings =
-      UnifiedFunctionSpec.ALL_SPECS.values().stream()
-          .filter(spec -> spec.getImpl() != null)
-          .collect(
-              Collectors.toMap(UnifiedFunctionSpec::getOperator, UnifiedFunctionSpec::getImpl));
+    /**
+     * Operator-to-impl mappings collected from all function specs.
+     */
+    private final Map<SqlOperator, BiFunction<RexBuilder, RexCall, RexNode>> bindings = UnifiedFunctionSpec.ALL_SPECS.values().stream().filter(spec -> spec.getImpl() != null).collect(Collectors.toMap(UnifiedFunctionSpec::getOperator, UnifiedFunctionSpec::getImpl));
 
-  @Override
-  public RelNode visit(RelNode node) {
-    RelNode visited = super.visit(node);
-    RexBuilder rexBuilder = node.getCluster().getRexBuilder();
-    return visited.accept(
-        new RexShuttle() {
-          @Override
-          public RexNode visitCall(RexCall call) {
-            RexCall visited = (RexCall) super.visitCall(call);
-            return Optional.ofNullable(bindings.get(visited.getOperator()))
-                .map(impl -> impl.apply(rexBuilder, visited))
-                .orElse(visited);
-          }
-        });
-  }
+    @Override
+    public RelNode visit(RelNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

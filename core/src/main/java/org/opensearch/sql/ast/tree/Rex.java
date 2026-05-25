@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -16,74 +15,82 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.expression.Literal;
 import org.opensearch.sql.ast.expression.UnresolvedExpression;
 
-/** AST node represent Rex field extraction operation. */
+/**
+ * AST node represent Rex field extraction operation.
+ */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class Rex extends UnresolvedPlan {
 
-  public enum RexMode {
-    EXTRACT,
-    SED
-  }
+    public enum RexMode {
 
-  /** Field to extract from. */
-  private final UnresolvedExpression field;
+        EXTRACT, SED
+    }
 
-  /** Pattern with named capture groups or sed expression. */
-  private final Literal pattern;
+    /**
+     * Field to extract from.
+     */
+    private final UnresolvedExpression field;
 
-  /** Rex mode (extract or sed). */
-  private final RexMode mode;
+    /**
+     * Pattern with named capture groups or sed expression.
+     */
+    private final Literal pattern;
 
-  /** Maximum number of matches (optional). */
-  private final Optional<Integer> maxMatch;
+    /**
+     * Rex mode (extract or sed).
+     */
+    private final RexMode mode;
 
-  /** Offset field name for position tracking (optional). */
-  private final Optional<String> offsetField;
+    /**
+     * Maximum number of matches (optional).
+     */
+    private final Optional<Integer> maxMatch;
 
-  /** Child Plan. */
-  @Setter private UnresolvedPlan child;
+    /**
+     * Offset field name for position tracking (optional).
+     */
+    private final Optional<String> offsetField;
 
-  public Rex(UnresolvedExpression field, Literal pattern) {
-    this(field, pattern, RexMode.EXTRACT, Optional.empty(), Optional.empty());
-  }
+    /**
+     * Child Plan.
+     */
+    @Setter
+    private UnresolvedPlan child;
 
-  public Rex(UnresolvedExpression field, Literal pattern, Optional<Integer> maxMatch) {
-    this(field, pattern, RexMode.EXTRACT, maxMatch, Optional.empty());
-  }
+    public Rex(UnresolvedExpression field, Literal pattern) {
+        this(field, pattern, RexMode.EXTRACT, Optional.empty(), Optional.empty());
+    }
 
-  public Rex(
-      UnresolvedExpression field, Literal pattern, RexMode mode, Optional<Integer> maxMatch) {
-    this(field, pattern, mode, maxMatch, Optional.empty());
-  }
+    public Rex(UnresolvedExpression field, Literal pattern, Optional<Integer> maxMatch) {
+        this(field, pattern, RexMode.EXTRACT, maxMatch, Optional.empty());
+    }
 
-  public Rex(
-      UnresolvedExpression field,
-      Literal pattern,
-      RexMode mode,
-      Optional<Integer> maxMatch,
-      Optional<String> offsetField) {
-    this.field = field;
-    this.pattern = pattern;
-    this.mode = mode;
-    this.maxMatch = maxMatch;
-    this.offsetField = offsetField;
-  }
+    public Rex(UnresolvedExpression field, Literal pattern, RexMode mode, Optional<Integer> maxMatch) {
+        this(field, pattern, mode, maxMatch, Optional.empty());
+    }
 
-  @Override
-  public Rex attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    public Rex(UnresolvedExpression field, Literal pattern, RexMode mode, Optional<Integer> maxMatch, Optional<String> offsetField) {
+        this.field = field;
+        this.pattern = pattern;
+        this.mode = mode;
+        this.maxMatch = maxMatch;
+        this.offsetField = offsetField;
+    }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return ImmutableList.of(child);
-  }
+    @Override
+    public Rex attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitRex(this, context);
-  }
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

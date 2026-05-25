@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.math;
 
 import java.util.Arrays;
@@ -26,42 +25,36 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class ScalarMinFunction extends ImplementorUDF {
 
-  public ScalarMinFunction() {
-    super(new MinImplementor(), NullPolicy.ALL);
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return opBinding -> opBinding.getTypeFactory().createSqlType(SqlTypeName.ANY);
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class MinImplementor implements NotNullImplementor {
+    public ScalarMinFunction() {
+        super(new MinImplementor(), NullPolicy.ALL);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.call(
-          MinImplementor.class, "min", Expressions.newArrayInit(Object.class, translatedOperands));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Object min(Object[] args) {
-      return findMin(args);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static Object findMin(Object[] args) {
-      if (args == null) {
-        return null;
-      }
+    public static class MinImplementor implements NotNullImplementor {
 
-      return Arrays.stream(args)
-          .filter(Objects::nonNull)
-          .min(MixedTypeComparator.INSTANCE)
-          .orElse(null);
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static Object min(Object[] args) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static Object findMin(Object[] args) {
+            if (args == null) {
+                return null;
+            }
+            return Arrays.stream(args).filter(Objects::nonNull).min(MixedTypeComparator.INSTANCE).orElse(null);
+        }
     }
-  }
 }

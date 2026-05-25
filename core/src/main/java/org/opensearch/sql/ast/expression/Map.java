@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.Arrays;
@@ -13,22 +12,26 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 
-/** Expression node of one-to-one mapping relation. */
+/**
+ * Expression node of one-to-one mapping relation.
+ */
 @Getter
 @ToString
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
 public class Map extends UnresolvedExpression {
-  private final UnresolvedExpression origin;
-  private final UnresolvedExpression target;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return Arrays.asList(origin, target);
-  }
+    private final UnresolvedExpression origin;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitMap(this, context);
-  }
+    private final UnresolvedExpression target;
+
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

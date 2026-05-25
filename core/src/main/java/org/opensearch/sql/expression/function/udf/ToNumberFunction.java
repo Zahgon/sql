@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.math.BigInteger;
@@ -39,64 +38,36 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * the minimum is {@code -2^63} (or {@code -7FFFFFFFFFFFFFFF}).
  */
 public class ToNumberFunction extends ImplementorUDF {
-  public ToNumberFunction() {
-    super(
-        new org.opensearch.sql.expression.function.udf.ToNumberFunction.ToNumberImplementor(),
-        NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-
-    return ReturnTypes.DOUBLE_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_OR_STRING_INTEGER;
-  }
-
-  public static class ToNumberImplementor implements NotNullImplementor {
+    public ToNumberFunction() {
+        super(new org.opensearch.sql.expression.function.udf.ToNumberFunction.ToNumberImplementor(), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression fieldValue = translatedOperands.get(0);
-      int base = 10;
-      if (translatedOperands.size() > 1) {
-        Expression baseExpr = translatedOperands.get(1);
-        return Expressions.call(ToNumberFunction.class, "toNumber", fieldValue, baseExpr);
-      } else {
-        return Expressions.call(ToNumberFunction.class, "toNumber", fieldValue);
-      }
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Strict
-  public static Number toNumber(String numStr) {
-    return toNumber(numStr, 10);
-  }
-
-  @Strict
-  public static Number toNumber(String numStr, int base) {
-    if (base < 2 || base > 36) {
-      throw new IllegalArgumentException("Base has to be between 2 and 36.");
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Number result = null;
-    try {
-      if (base == 10) {
-        if (numStr.contains(".")) {
-          result = Double.parseDouble(numStr);
-        } else {
-          result = Long.parseLong(numStr);
+
+    public static class ToNumberImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      } else {
-        BigInteger bigInteger = new BigInteger(numStr, base);
-        result = bigInteger.longValue();
-      }
-    } catch (Exception e) {
-
     }
-    return result;
-  }
+
+    @Strict
+    public static Number toNumber(String numStr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Strict
+    public static Number toNumber(String numStr, int base) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

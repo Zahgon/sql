@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.data.type;
 
 import static org.opensearch.sql.data.type.ExprCoreType.UNKNOWN;
-
 import lombok.EqualsAndHashCode;
 
 /**
@@ -16,19 +14,19 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = false)
 public class OpenSearchGeoPointType extends OpenSearchDataType {
 
-  private static final OpenSearchGeoPointType instance = new OpenSearchGeoPointType();
+    private static final OpenSearchGeoPointType instance = new OpenSearchGeoPointType();
 
-  private OpenSearchGeoPointType() {
-    super(MappingType.GeoPoint);
-    exprCoreType = UNKNOWN;
-  }
+    private OpenSearchGeoPointType() {
+        super(MappingType.GeoPoint);
+        exprCoreType = UNKNOWN;
+    }
 
-  public static OpenSearchGeoPointType of() {
-    return OpenSearchGeoPointType.instance;
-  }
+    public static OpenSearchGeoPointType of() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected OpenSearchDataType cloneEmpty() {
-    return instance;
-  }
+    @Override
+    protected OpenSearchDataType cloneEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

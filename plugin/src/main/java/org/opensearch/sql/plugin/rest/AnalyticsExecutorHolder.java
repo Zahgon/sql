@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.plugin.rest;
 
 import org.apache.calcite.rel.RelNode;
@@ -22,15 +21,16 @@ import org.opensearch.analytics.exec.QueryPlanExecutor;
  */
 public final class AnalyticsExecutorHolder {
 
-  private static volatile QueryPlanExecutor<RelNode, Iterable<Object[]>> executor;
+    private static volatile QueryPlanExecutor<RelNode, Iterable<Object[]>> executor;
 
-  private AnalyticsExecutorHolder() {}
+    private AnalyticsExecutorHolder() {
+    }
 
-  public static void set(QueryPlanExecutor<RelNode, Iterable<Object[]>> instance) {
-    executor = instance;
-  }
+    public static void set(QueryPlanExecutor<RelNode, Iterable<Object[]>> instance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static QueryPlanExecutor<RelNode, Iterable<Object[]>> get() {
-    return executor;
-  }
+    public static QueryPlanExecutor<RelNode, Iterable<Object[]>> get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

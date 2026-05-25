@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.flint.operation;
 
 import lombok.RequiredArgsConstructor;
@@ -15,29 +14,26 @@ import org.opensearch.sql.spark.scheduler.AsyncQueryScheduler;
 
 @RequiredArgsConstructor
 public class FlintIndexOpFactory {
-  private final FlintIndexStateModelService flintIndexStateModelService;
-  private final FlintIndexClient flintIndexClient;
-  private final FlintIndexMetadataService flintIndexMetadataService;
-  private final EMRServerlessClientFactory emrServerlessClientFactory;
-  private final AsyncQueryScheduler asyncQueryScheduler;
 
-  public FlintIndexOpDrop getDrop(String datasource) {
-    return new FlintIndexOpDrop(
-        flintIndexStateModelService, datasource, emrServerlessClientFactory, asyncQueryScheduler);
-  }
+    private final FlintIndexStateModelService flintIndexStateModelService;
 
-  public FlintIndexOpAlter getAlter(FlintIndexOptions flintIndexOptions, String datasource) {
-    return new FlintIndexOpAlter(
-        flintIndexOptions,
-        flintIndexStateModelService,
-        datasource,
-        emrServerlessClientFactory,
-        flintIndexMetadataService,
-        asyncQueryScheduler);
-  }
+    private final FlintIndexClient flintIndexClient;
 
-  public FlintIndexOpCancel getCancel(String datasource) {
-    return new FlintIndexOpCancel(
-        flintIndexStateModelService, datasource, emrServerlessClientFactory);
-  }
+    private final FlintIndexMetadataService flintIndexMetadataService;
+
+    private final EMRServerlessClientFactory emrServerlessClientFactory;
+
+    private final AsyncQueryScheduler asyncQueryScheduler;
+
+    public FlintIndexOpDrop getDrop(String datasource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlintIndexOpAlter getAlter(FlintIndexOptions flintIndexOptions, String datasource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public FlintIndexOpCancel getCancel(String datasource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

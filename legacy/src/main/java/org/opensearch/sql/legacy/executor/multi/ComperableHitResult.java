@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor.multi;
 
 import com.google.common.base.Joiner;
@@ -13,70 +12,62 @@ import java.util.Map;
 import org.opensearch.search.SearchHit;
 import org.opensearch.sql.legacy.utils.Util;
 
-/** Created by Eliran on 9/9/2016. */
+/**
+ * Created by Eliran on 9/9/2016.
+ */
 public class ComperableHitResult {
-  private final SearchHit hit;
-  private final String comperator;
-  private boolean isAllNull;
-  private final Map<String, Object> flattenMap;
 
-  public ComperableHitResult(SearchHit hit, String[] fieldsOrder, String seperator) {
-    this.hit = hit;
-    Map<String, Object> hitAsMap = hit.getSourceAsMap();
-    this.flattenMap = new HashMap<>();
-    List<String> results = new ArrayList<>();
-    this.isAllNull = true;
+    private final SearchHit hit;
 
-    for (int i = 0; i < fieldsOrder.length; i++) {
-      String field = fieldsOrder[i];
-      Object result = Util.deepSearchInMap(hitAsMap, field);
-      if (result == null) {
-        results.add("");
-      } else {
-        this.isAllNull = false;
-        results.add(result.toString());
-        this.flattenMap.put(field, result);
-      }
-    }
-    this.comperator = Joiner.on(seperator).join(results);
-  }
+    private final String comperator;
 
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
+    private boolean isAllNull;
+
+    private final Map<String, Object> flattenMap;
+
+    public ComperableHitResult(SearchHit hit, String[] fieldsOrder, String seperator) {
+        this.hit = hit;
+        Map<String, Object> hitAsMap = hit.getSourceAsMap();
+        this.flattenMap = new HashMap<>();
+        List<String> results = new ArrayList<>();
+        this.isAllNull = true;
+        for (int i = 0; i < fieldsOrder.length; i++) {
+            String field = fieldsOrder[i];
+            Object result = Util.deepSearchInMap(hitAsMap, field);
+            if (result == null) {
+                results.add("");
+            } else {
+                this.isAllNull = false;
+                results.add(result.toString());
+                this.flattenMap.put(field, result);
+            }
+        }
+        this.comperator = Joiner.on(seperator).join(results);
     }
 
-    ComperableHitResult that = (ComperableHitResult) o;
-
-    if (!comperator.equals(that.comperator)) {
-      return false;
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
+    public boolean isAllNull() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isAllNull() {
-    return isAllNull;
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return comperator.hashCode();
-  }
+    public String getComperator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getComperator() {
-    return comperator;
-  }
+    public Map<String, Object> getFlattenMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Map<String, Object> getFlattenMap() {
-    return flattenMap;
-  }
-
-  public SearchHit getOriginalHit() {
-    return hit;
-  }
+    public SearchHit getOriginalHit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

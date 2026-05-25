@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.executor.execution;
 
 import java.util.Optional;
@@ -17,81 +16,65 @@ import org.opensearch.sql.executor.QueryId;
 import org.opensearch.sql.executor.QueryService;
 import org.opensearch.sql.executor.QueryType;
 
-/** Query plan which includes a <em>select</em> query. */
+/**
+ * Query plan which includes a <em>select</em> query.
+ */
 public class QueryPlan extends AbstractPlan {
 
-  /** The query plan ast. */
-  protected final UnresolvedPlan plan;
+    /**
+     * The query plan ast.
+     */
+    protected final UnresolvedPlan plan;
 
-  /** Query service. */
-  protected final QueryService queryService;
+    /**
+     * Query service.
+     */
+    protected final QueryService queryService;
 
-  protected final ResponseListener<ExecutionEngine.QueryResponse> listener;
+    protected final ResponseListener<ExecutionEngine.QueryResponse> listener;
 
-  protected final Optional<Integer> pageSize;
+    protected final Optional<Integer> pageSize;
 
-  protected final HighlightConfig highlightConfig;
+    protected final HighlightConfig highlightConfig;
 
-  /** Constructor. */
-  public QueryPlan(
-      QueryId queryId,
-      QueryType queryType,
-      UnresolvedPlan plan,
-      QueryService queryService,
-      ResponseListener<ExecutionEngine.QueryResponse> listener) {
-    this(queryId, queryType, plan, queryService, listener, null);
-  }
-
-  /** Constructor with highlight config. */
-  public QueryPlan(
-      QueryId queryId,
-      QueryType queryType,
-      UnresolvedPlan plan,
-      QueryService queryService,
-      ResponseListener<ExecutionEngine.QueryResponse> listener,
-      HighlightConfig highlightConfig) {
-    super(queryId, queryType);
-    this.plan = plan;
-    this.queryService = queryService;
-    this.listener = listener;
-    this.pageSize = Optional.empty();
-    this.highlightConfig = highlightConfig;
-  }
-
-  /** Constructor with page size. */
-  public QueryPlan(
-      QueryId queryId,
-      QueryType queryType,
-      UnresolvedPlan plan,
-      int pageSize,
-      QueryService queryService,
-      ResponseListener<ExecutionEngine.QueryResponse> listener) {
-    super(queryId, queryType);
-    this.plan = plan;
-    this.queryService = queryService;
-    this.listener = listener;
-    this.pageSize = Optional.of(pageSize);
-    this.highlightConfig = null;
-  }
-
-  @Override
-  public void execute() {
-    if (pageSize.isPresent()) {
-      queryService.execute(new Paginate(pageSize.get(), plan), getQueryType(), listener);
-    } else {
-      queryService.execute(plan, getQueryType(), highlightConfig, listener);
+    /**
+     * Constructor.
+     */
+    public QueryPlan(QueryId queryId, QueryType queryType, UnresolvedPlan plan, QueryService queryService, ResponseListener<ExecutionEngine.QueryResponse> listener) {
+        this(queryId, queryType, plan, queryService, listener, null);
     }
-  }
 
-  @Override
-  public void explain(
-      ResponseListener<ExecutionEngine.ExplainResponse> listener, ExplainMode mode) {
-    if (pageSize.isPresent()) {
-      listener.onFailure(
-          new NotImplementedException(
-              "`explain` feature for paginated requests is not implemented yet."));
-    } else {
-      queryService.explain(plan, getQueryType(), highlightConfig, listener, mode);
+    /**
+     * Constructor with highlight config.
+     */
+    public QueryPlan(QueryId queryId, QueryType queryType, UnresolvedPlan plan, QueryService queryService, ResponseListener<ExecutionEngine.QueryResponse> listener, HighlightConfig highlightConfig) {
+        super(queryId, queryType);
+        this.plan = plan;
+        this.queryService = queryService;
+        this.listener = listener;
+        this.pageSize = Optional.empty();
+        this.highlightConfig = highlightConfig;
     }
-  }
+
+    /**
+     * Constructor with page size.
+     */
+    public QueryPlan(QueryId queryId, QueryType queryType, UnresolvedPlan plan, int pageSize, QueryService queryService, ResponseListener<ExecutionEngine.QueryResponse> listener) {
+        super(queryId, queryType);
+        this.plan = plan;
+        this.queryService = queryService;
+        this.listener = listener;
+        this.pageSize = Optional.of(pageSize);
+        this.highlightConfig = null;
+    }
+
+    @Override
+    public void execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void explain(ResponseListener<ExecutionEngine.ExplainResponse> listener, ExplainMode mode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

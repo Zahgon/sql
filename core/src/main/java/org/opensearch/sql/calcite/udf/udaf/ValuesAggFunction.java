@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.udf.udaf;
 
 import java.util.ArrayList;
@@ -25,64 +24,43 @@ import org.opensearch.sql.calcite.udf.UserDefinedAggFunction;
  *   <li>Implementation uses TreeSet for automatic sorting and deduplication
  * </ul>
  */
-public class ValuesAggFunction
-    implements UserDefinedAggFunction<ValuesAggFunction.ValuesAccumulator> {
+public class ValuesAggFunction implements UserDefinedAggFunction<ValuesAggFunction.ValuesAccumulator> {
 
-  @Override
-  public ValuesAccumulator init() {
-    return new ValuesAccumulator();
-  }
-
-  @Override
-  public Object result(ValuesAccumulator accumulator) {
-    return accumulator.value();
-  }
-
-  @Override
-  public ValuesAccumulator add(ValuesAccumulator acc, Object... values) {
-    // Handle case where no values are passed
-    if (values == null || values.length == 0) {
-      return acc;
-    }
-
-    Object value = values[0];
-
-    // Get limit from second argument (passed from AST)
-    int limit = 0; // Default to unlimited
-    if (values.length > 1 && values[1] != null) {
-      limit = (Integer) values[1];
-    }
-
-    // Filter out null values and check limit
-    if (value != null && (limit == 0 || acc.size() < limit)) {
-      // Convert value to string
-      String stringValue = String.valueOf(value);
-      acc.add(stringValue, limit);
-    }
-
-    return acc;
-  }
-
-  public static class ValuesAccumulator implements Accumulator {
-    private final Set<String> values;
-
-    public ValuesAccumulator() {
-      this.values = new TreeSet<>(); // TreeSet maintains sorted order and uniqueness
+    @Override
+    public ValuesAccumulator init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object value(Object... argList) {
-      return new ArrayList<>(values); // Return List<String> to match expected type
+    public Object result(ValuesAccumulator accumulator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void add(String value, int limit) {
-      if (limit == 0 || values.size() < limit) {
-        values.add(value);
-      }
+    @Override
+    public ValuesAccumulator add(ValuesAccumulator acc, Object... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int size() {
-      return values.size();
+    public static class ValuesAccumulator implements Accumulator {
+
+        private final Set<String> values;
+
+        public ValuesAccumulator() {
+            // TreeSet maintains sorted order and uniqueness
+            this.values = new TreeSet<>();
+        }
+
+        @Override
+        public Object value(Object... argList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void add(String value, int limit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int size() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

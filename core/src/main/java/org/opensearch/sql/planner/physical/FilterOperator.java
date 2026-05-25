@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import java.util.Collections;
@@ -25,51 +24,50 @@ import org.opensearch.sql.storage.bindingtuple.BindingTuple;
 @ToString
 @RequiredArgsConstructor
 public class FilterOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
-  @Getter private final Expression conditions;
-  @ToString.Exclude private ExprValue next = null;
-  @ToString.Exclude private boolean nextPrepared = false;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitFilter(this, context);
-  }
+    @Getter
+    private final PhysicalPlan input;
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Getter
+    private final Expression conditions;
 
-  @Override
-  public boolean hasNext() {
-    if (!nextPrepared) {
-      prepareNext();
+    @ToString.Exclude
+    private ExprValue next = null;
+
+    @ToString.Exclude
+    private boolean nextPrepared = false;
+
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return next != null;
-  }
 
-  @Override
-  public ExprValue next() {
-    if (!nextPrepared) {
-      prepareNext();
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ExprValue result = next;
-    next = null;
-    nextPrepared = false;
-    return result;
-  }
 
-  private void prepareNext() {
-    while (input.hasNext()) {
-      ExprValue inputValue = input.next();
-      ExprValue exprValue = conditions.valueOf(inputValue.bindingTuples());
-      if (!(exprValue.isNull() || exprValue.isMissing()) && exprValue.booleanValue()) {
-        next = inputValue;
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void prepareNext() {
+        while (input.hasNext()) {
+            ExprValue inputValue = input.next();
+            ExprValue exprValue = conditions.valueOf(inputValue.bindingTuples());
+            if (!(exprValue.isNull() || exprValue.isMissing()) && exprValue.booleanValue()) {
+                next = inputValue;
+                nextPrepared = true;
+                return;
+            }
+        }
+        next = null;
         nextPrepared = true;
-        return;
-      }
     }
-    next = null;
-    nextPrepared = true;
-  }
 }

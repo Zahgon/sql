@@ -2,48 +2,46 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.protocol.response.format;
 
 import org.opensearch.sql.protocol.response.QueryResult;
 
-/** Response formatter to format response to csv format. */
+/**
+ * Response formatter to format response to csv format.
+ */
 public class CsvResponseFormatter implements ResponseFormatter<QueryResult> {
-  public static final String CONTENT_TYPE = "plain/text; charset=UTF-8";
-  private final String separator;
-  private final boolean sanitize;
 
-  public CsvResponseFormatter() {
-    this(",", true);
-  }
+    public static final String CONTENT_TYPE = "plain/text; charset=UTF-8";
 
-  public CsvResponseFormatter(boolean sanitize) {
-    this(",", sanitize);
-  }
+    private final String separator;
 
-  public CsvResponseFormatter(String separator, boolean sanitize) {
-    this.separator = separator;
-    this.sanitize = sanitize;
-  }
+    private final boolean sanitize;
 
-  @Override
-  public String format(QueryResult response) {
-    FlatResponseBase flatResponse;
-    if (sanitize) {
-      flatResponse = new FlatResponseWithSanitizer(response, separator);
-    } else {
-      flatResponse = new FlatResponseBase(response, separator);
+    public CsvResponseFormatter() {
+        this(",", true);
     }
-    return flatResponse.format();
-  }
 
-  @Override
-  public String format(Throwable t) {
-    return ErrorFormatter.prettyFormat(t);
-  }
+    public CsvResponseFormatter(boolean sanitize) {
+        this(",", sanitize);
+    }
 
-  @Override
-  public String contentType() {
-    return CONTENT_TYPE;
-  }
+    public CsvResponseFormatter(String separator, boolean sanitize) {
+        this.separator = separator;
+        this.sanitize = sanitize;
+    }
+
+    @Override
+    public String format(QueryResult response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String format(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

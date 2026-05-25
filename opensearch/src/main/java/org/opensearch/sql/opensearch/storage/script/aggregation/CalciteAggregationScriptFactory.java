@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.aggregation;
 
 import java.util.Map;
@@ -13,29 +12,31 @@ import org.apache.calcite.rel.type.RelDataType;
 import org.opensearch.script.AggregationScript;
 import org.opensearch.search.lookup.SearchLookup;
 
-/** Calcite script factory that generates leaf factory. */
+/**
+ * Calcite script factory that generates leaf factory.
+ */
 @EqualsAndHashCode
 public class CalciteAggregationScriptFactory implements AggregationScript.Factory {
 
-  /** Generated code of calcite to execute. */
-  private final Function1<DataContext, Object[]> function;
+    /**
+     * Generated code of calcite to execute.
+     */
+    private final Function1<DataContext, Object[]> function;
 
-  private final RelDataType type;
+    private final RelDataType type;
 
-  public CalciteAggregationScriptFactory(
-      Function1<DataContext, Object[]> function, RelDataType type) {
-    this.function = function;
-    this.type = type;
-  }
+    public CalciteAggregationScriptFactory(Function1<DataContext, Object[]> function, RelDataType type) {
+        this.function = function;
+        this.type = type;
+    }
 
-  @Override
-  public boolean isResultDeterministic() {
-    // This implies the results are cacheable
-    return true;
-  }
+    @Override
+    public boolean isResultDeterministic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public AggregationScript.LeafFactory newFactory(Map<String, Object> params, SearchLookup lookup) {
-    return new CalciteAggregationScriptLeafFactory(function, type, params, lookup);
-  }
+    @Override
+    public AggregationScript.LeafFactory newFactory(Map<String, Object> params, SearchLookup lookup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

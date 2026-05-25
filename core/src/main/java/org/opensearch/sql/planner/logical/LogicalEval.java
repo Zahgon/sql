@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import java.util.Collections;
@@ -23,16 +22,19 @@ import org.opensearch.sql.expression.ReferenceExpression;
 @EqualsAndHashCode(callSuper = true)
 public class LogicalEval extends LogicalPlan {
 
-  @Getter private final List<Pair<ReferenceExpression, Expression>> expressions;
+    @Getter
+    private final List<Pair<ReferenceExpression, Expression>> expressions;
 
-  /** Constructor of LogicalEval. */
-  public LogicalEval(LogicalPlan child, List<Pair<ReferenceExpression, Expression>> expressions) {
-    super(Collections.singletonList(child));
-    this.expressions = expressions;
-  }
+    /**
+     * Constructor of LogicalEval.
+     */
+    public LogicalEval(LogicalPlan child, List<Pair<ReferenceExpression, Expression>> expressions) {
+        super(Collections.singletonList(child));
+        this.expressions = expressions;
+    }
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitEval(this, context);
-  }
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

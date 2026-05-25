@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script;
 
 import com.google.common.collect.ImmutableMap;
@@ -26,46 +25,33 @@ import org.opensearch.sql.opensearch.storage.serde.ExpressionSerializer;
 @RequiredArgsConstructor
 public class ExpressionScriptEngine implements ScriptEngine {
 
-  /** Expression script language name. */
-  public static final String EXPRESSION_LANG_NAME = "opensearch_query_expression";
-
-  /** All supported script contexts and function to create factory from expression. */
-  private static final Map<ScriptContext<?>, Function<Expression, Object>> CONTEXTS =
-      new ImmutableMap.Builder<ScriptContext<?>, Function<Expression, Object>>()
-          .put(FilterScript.CONTEXT, ExpressionFilterScriptFactory::new)
-          .put(AggregationScript.CONTEXT, ExpressionAggregationScriptFactory::new)
-          .build();
-
-  /** Expression serializer that (de-)serializes expression. */
-  private final ExpressionSerializer serializer;
-
-  @Override
-  public String getType() {
-    return EXPRESSION_LANG_NAME;
-  }
-
-  @Override
-  public <T> T compile(
-      String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> params) {
-    /*
-     * Note that in fact the expression source is already compiled in query engine.
-     * The "code" is actually a serialized expression tree by our serializer.
-     * Therefore the compilation here is simply to deserialize the expression tree.
+    /**
+     * Expression script language name.
      */
-    Expression expression = serializer.deserialize(scriptCode);
+    public static final String EXPRESSION_LANG_NAME = "opensearch_query_expression";
 
-    if (CONTEXTS.containsKey(context)) {
-      return context.factoryClazz.cast(CONTEXTS.get(context).apply(expression));
+    /**
+     * All supported script contexts and function to create factory from expression.
+     */
+    private static final Map<ScriptContext<?>, Function<Expression, Object>> CONTEXTS = new ImmutableMap.Builder<ScriptContext<?>, Function<Expression, Object>>().put(FilterScript.CONTEXT, ExpressionFilterScriptFactory::new).put(AggregationScript.CONTEXT, ExpressionAggregationScriptFactory::new).build();
+
+    /**
+     * Expression serializer that (de-)serializes expression.
+     */
+    private final ExpressionSerializer serializer;
+
+    @Override
+    public String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalStateException(
-        String.format(
-            "Script context is currently not supported: "
-                + "all supported contexts [%s], given context [%s] ",
-            CONTEXTS, context));
-  }
 
-  @Override
-  public Set<ScriptContext<?>> getSupportedContexts() {
-    return CONTEXTS.keySet();
-  }
+    @Override
+    public <T> T compile(String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ScriptContext<?>> getSupportedContexts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

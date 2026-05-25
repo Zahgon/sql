@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import org.opensearch.sql.storage.TableScanOperator;
@@ -16,91 +15,91 @@ import org.opensearch.sql.storage.write.TableWriteOperator;
  */
 public abstract class PhysicalPlanNodeVisitor<R, C> {
 
-  protected R visitNode(PhysicalPlan node, C context) {
-    return null;
-  }
+    protected R visitNode(PhysicalPlan node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitFilter(FilterOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitFilter(FilterOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitAggregation(AggregationOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitAggregation(AggregationOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitRename(RenameOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitRename(RenameOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitTableScan(TableScanOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitTableScan(TableScanOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitTableWrite(TableWriteOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitTableWrite(TableWriteOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitProject(ProjectOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitProject(ProjectOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitWindow(WindowOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitWindow(WindowOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitRemove(RemoveOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitRemove(RemoveOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitEval(EvalOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitEval(EvalOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitNested(NestedOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitNested(NestedOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitDedupe(DedupeOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitDedupe(DedupeOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitValues(ValuesOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitValues(ValuesOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitSort(SortOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitSort(SortOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitTakeOrdered(TakeOrderedOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitTakeOrdered(TakeOrderedOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitRareTopN(RareTopNOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitRareTopN(RareTopNOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitLimit(LimitOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitLimit(LimitOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitMLCommons(PhysicalPlan node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitMLCommons(PhysicalPlan node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitAD(PhysicalPlan node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitAD(PhysicalPlan node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitML(PhysicalPlan node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitML(PhysicalPlan node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitTrendline(TrendlineOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitTrendline(TrendlineOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public R visitCursorClose(CursorCloseOperator node, C context) {
-    return visitNode(node, context);
-  }
+    public R visitCursorClose(CursorCloseOperator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

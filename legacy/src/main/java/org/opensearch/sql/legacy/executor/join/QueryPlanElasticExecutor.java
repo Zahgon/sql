@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor.join;
 
 import java.util.List;
@@ -18,24 +17,22 @@ import org.opensearch.transport.client.Client;
  */
 class QueryPlanElasticExecutor extends ElasticJoinExecutor {
 
-  private final QueryPlanner queryPlanner;
+    private final QueryPlanner queryPlanner;
 
-  QueryPlanElasticExecutor(Client client, HashJoinQueryPlanRequestBuilder request) {
-    super(client, request);
-    this.queryPlanner = request.plan();
-  }
+    QueryPlanElasticExecutor(Client client, HashJoinQueryPlanRequestBuilder request) {
+        super(client, request);
+        this.queryPlanner = request.plan();
+    }
 
-  @Override
-  protected List<SearchHit> innerRun() {
-    List<SearchHit> result = queryPlanner.execute();
-    populateMetaResult();
-    return result;
-  }
+    @Override
+    protected List<SearchHit> innerRun() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void populateMetaResult() {
-    metaResults.addTotalNumOfShards(queryPlanner.getMetaResult().getTotalNumOfShards());
-    metaResults.addSuccessfulShards(queryPlanner.getMetaResult().getSuccessfulShards());
-    metaResults.addFailedShards(queryPlanner.getMetaResult().getFailedShards());
-    metaResults.updateTimeOut(queryPlanner.getMetaResult().isTimedOut());
-  }
+    private void populateMetaResult() {
+        metaResults.addTotalNumOfShards(queryPlanner.getMetaResult().getTotalNumOfShards());
+        metaResults.addSuccessfulShards(queryPlanner.getMetaResult().getSuccessfulShards());
+        metaResults.addFailedShards(queryPlanner.getMetaResult().getFailedShards());
+        metaResults.updateTimeOut(queryPlanner.getMetaResult().isTimedOut());
+    }
 }

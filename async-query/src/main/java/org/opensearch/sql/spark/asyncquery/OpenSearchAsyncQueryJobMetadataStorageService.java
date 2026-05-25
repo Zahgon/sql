@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.asyncquery;
 
 import java.util.Optional;
@@ -18,50 +17,34 @@ import org.opensearch.sql.spark.execution.statestore.StateStore;
 import org.opensearch.sql.spark.execution.xcontent.AsyncQueryJobMetadataXContentSerializer;
 import org.opensearch.sql.spark.utils.IDUtils;
 
-/** OpenSearch implementation of {@link AsyncQueryJobMetadataStorageService} */
+/**
+ * OpenSearch implementation of {@link AsyncQueryJobMetadataStorageService}
+ */
 @RequiredArgsConstructor
-public class OpenSearchAsyncQueryJobMetadataStorageService
-    implements AsyncQueryJobMetadataStorageService {
+public class OpenSearchAsyncQueryJobMetadataStorageService implements AsyncQueryJobMetadataStorageService {
 
-  private final StateStore stateStore;
-  private final AsyncQueryJobMetadataXContentSerializer asyncQueryJobMetadataXContentSerializer;
+    private final StateStore stateStore;
 
-  private static final Logger LOGGER =
-      LogManager.getLogger(OpenSearchAsyncQueryJobMetadataStorageService.class);
+    private final AsyncQueryJobMetadataXContentSerializer asyncQueryJobMetadataXContentSerializer;
 
-  @Override
-  public void storeJobMetadata(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    stateStore.create(
-        mapIdToDocumentId(asyncQueryJobMetadata.getId()),
-        asyncQueryJobMetadata,
-        AsyncQueryJobMetadata::copy,
-        OpenSearchStateStoreUtil.getIndexName(asyncQueryJobMetadata.getDatasourceName()));
-  }
+    private static final Logger LOGGER = LogManager.getLogger(OpenSearchAsyncQueryJobMetadataStorageService.class);
 
-  @Override
-  public void updateState(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      QueryState newState,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    // NoOp since AsyncQueryJobMetadata record does not store state now
-  }
-
-  private String mapIdToDocumentId(String id) {
-    return "qid" + id;
-  }
-
-  @Override
-  public Optional<AsyncQueryJobMetadata> getJobMetadata(String queryId) {
-    try {
-      return stateStore.get(
-          mapIdToDocumentId(queryId),
-          asyncQueryJobMetadataXContentSerializer::fromXContent,
-          OpenSearchStateStoreUtil.getIndexName(IDUtils.decode(queryId)));
-    } catch (Exception e) {
-      LOGGER.error("Error while fetching the job metadata.", e);
-      throw new AsyncQueryNotFoundException(String.format("Invalid QueryId: %s", queryId));
+    @Override
+    public void storeJobMetadata(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void updateState(AsyncQueryJobMetadata asyncQueryJobMetadata, QueryState newState, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String mapIdToDocumentId(String id) {
+        return "qid" + id;
+    }
+
+    @Override
+    public Optional<AsyncQueryJobMetadata> getJobMetadata(String queryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

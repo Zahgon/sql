@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.math;
 
 import java.util.List;
@@ -25,27 +24,26 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * and converts decimal 0.123 to .123 when casting them to string.
  */
 public class NumberToStringFunction extends ImplementorUDF {
-  public NumberToStringFunction() {
-    super(new NumberToStringImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.STRING_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.NUMERIC;
-  }
-
-  public static class NumberToStringImplementor implements NotNullImplementor {
+    public NumberToStringFunction() {
+        super(new NumberToStringImplementor(), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression operand = translatedOperands.get(0);
-      return Expressions.call(Expressions.box(operand), "toString");
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class NumberToStringImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.scan;
 
 import java.util.Collections;
@@ -31,138 +30,98 @@ import org.opensearch.tasks.CancellableTask;
  */
 public class OpenSearchIndexEnumerator implements Enumerator<Object> {
 
-  /** OpenSearch client. */
-  private final OpenSearchClient client;
-
-  private final BackgroundSearchScanner bgScanner;
-
-  private final List<String> fields;
-
-  /** Search request. */
-  @EqualsAndHashCode.Include @ToString.Include private OpenSearchRequest request;
-
-  /** Largest number of rows allowed in the response. */
-  @EqualsAndHashCode.Include @ToString.Include private final int maxResponseSize;
-
-  /** How many moveNext() calls to perform resource check once. */
-  private static final long NUMBER_OF_NEXT_CALL_TO_CHECK = 1000;
-
-  /** ResourceMonitor. */
-  private final ResourceMonitor monitor;
-
-  /** Number of rows returned. */
-  private Integer queryCount = 0;
-
-  /** Search response for current batch. */
-  private Iterator<ExprValue> iterator;
-
-  private ExprValue current = null;
-
-  private CancellableTask cancellableTask;
-
-  public OpenSearchIndexEnumerator(
-      OpenSearchClient client,
-      List<String> fields,
-      int maxResponseSize,
-      int maxResultWindow,
-      int queryBucketSize,
-      OpenSearchRequest request,
-      ResourceMonitor monitor) {
-    org.opensearch.sql.monitor.ResourceStatus status = monitor.getStatus();
-    if (!status.isHealthy()) {
-      throw new NonFallbackCalciteException(
-          String.format(
-              "Insufficient resources to start query: %s. "
-                  + "To increase the limit, adjust the 'plugins.query.memory_limit' setting "
-                  + "(default: 85%%).",
-              status.getFormattedDescription()));
-    }
-
-    this.fields = fields;
-    this.request = request;
-    this.maxResponseSize = maxResponseSize;
-    this.monitor = monitor;
-    this.client = client;
-    this.bgScanner = new BackgroundSearchScanner(client, maxResultWindow, queryBucketSize);
-    this.bgScanner.startScanning(request);
-    this.cancellableTask = OpenSearchQueryManager.getCancellableTask();
-  }
-
-  private Iterator<ExprValue> fetchNextBatch() {
-    BackgroundSearchScanner.SearchBatchResult result = bgScanner.fetchNextBatch(request);
-    return result.iterator();
-  }
-
-  @Override
-  public Object current() {
-    /* In Calcite enumerable operators, row of single column will be optimized to a scalar value.
-     * See {@link PhysTypeImpl}
+    /**
+     * OpenSearch client.
      */
-    if (fields.size() == 1) {
-      return resolveForCalcite(current, fields.getFirst());
-    }
-    return fields.stream().map(field -> resolveForCalcite(current, field)).toArray();
-  }
+    private final OpenSearchClient client;
 
-  private Object resolveForCalcite(ExprValue value, String rawPath) {
-    if (HighlightExpression.HIGHLIGHT_FIELD.equals(rawPath)) {
-      ExprValue hl = ExprValueUtils.getTupleValue(value).get(HighlightExpression.HIGHLIGHT_FIELD);
-      return (hl != null && !hl.isMissing() && !hl.isNull()) ? hl : null;
-    }
-    return ExprValueUtils.resolveRefPaths(value, List.of(rawPath.split("\\."))).valueForCalcite();
-  }
+    private final BackgroundSearchScanner bgScanner;
 
-  @Override
-  public boolean moveNext() {
-    if (queryCount >= maxResponseSize) {
-      return false;
+    private final List<String> fields;
+
+    /**
+     * Search request.
+     */
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private OpenSearchRequest request;
+
+    /**
+     * Largest number of rows allowed in the response.
+     */
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private final int maxResponseSize;
+
+    /**
+     * How many moveNext() calls to perform resource check once.
+     */
+    private static final long NUMBER_OF_NEXT_CALL_TO_CHECK = 1000;
+
+    /**
+     * ResourceMonitor.
+     */
+    private final ResourceMonitor monitor;
+
+    /**
+     * Number of rows returned.
+     */
+    private Integer queryCount = 0;
+
+    /**
+     * Search response for current batch.
+     */
+    private Iterator<ExprValue> iterator;
+
+    private ExprValue current = null;
+
+    private CancellableTask cancellableTask;
+
+    public OpenSearchIndexEnumerator(OpenSearchClient client, List<String> fields, int maxResponseSize, int maxResultWindow, int queryBucketSize, OpenSearchRequest request, ResourceMonitor monitor) {
+        org.opensearch.sql.monitor.ResourceStatus status = monitor.getStatus();
+        if (!status.isHealthy()) {
+            throw new NonFallbackCalciteException(String.format("Insufficient resources to start query: %s. " + "To increase the limit, adjust the 'plugins.query.memory_limit' setting " + "(default: 85%%).", status.getFormattedDescription()));
+        }
+        this.fields = fields;
+        this.request = request;
+        this.maxResponseSize = maxResponseSize;
+        this.monitor = monitor;
+        this.client = client;
+        this.bgScanner = new BackgroundSearchScanner(client, maxResultWindow, queryBucketSize);
+        this.bgScanner.startScanning(request);
+        this.cancellableTask = OpenSearchQueryManager.getCancellableTask();
     }
 
-    if (cancellableTask != null && cancellableTask.isCancelled()) {
-      throw new TaskCancelledException("The task is cancelled.");
+    private Iterator<ExprValue> fetchNextBatch() {
+        BackgroundSearchScanner.SearchBatchResult result = bgScanner.fetchNextBatch(request);
+        return result.iterator();
     }
 
-    boolean shouldCheck = (queryCount % NUMBER_OF_NEXT_CALL_TO_CHECK == 0);
-    if (shouldCheck) {
-      org.opensearch.sql.monitor.ResourceStatus status = this.monitor.getStatus();
-      if (!status.isHealthy()) {
-        throw new NonFallbackCalciteException(
-            String.format(
-                "Insufficient resources to continue processing query: %s. "
-                    + "Rows processed: %d. "
-                    + "To increase the limit, adjust the 'plugins.query.memory_limit' setting "
-                    + "(default: 85%%).",
-                status.getFormattedDescription(), queryCount));
-      }
+    @Override
+    public Object current() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (iterator == null || (!iterator.hasNext() && !this.bgScanner.isScanDone())) {
-      iterator = fetchNextBatch();
+    private Object resolveForCalcite(ExprValue value, String rawPath) {
+        if (HighlightExpression.HIGHLIGHT_FIELD.equals(rawPath)) {
+            ExprValue hl = ExprValueUtils.getTupleValue(value).get(HighlightExpression.HIGHLIGHT_FIELD);
+            return (hl != null && !hl.isMissing() && !hl.isNull()) ? hl : null;
+        }
+        return ExprValueUtils.resolveRefPaths(value, List.of(rawPath.split("\\."))).valueForCalcite();
     }
-    if (iterator.hasNext()) {
-      current = iterator.next();
-      queryCount++;
-      return true;
-    } else {
-      return false;
-    }
-  }
 
-  @Override
-  public void reset() {
-    bgScanner.reset(request);
-    iterator = bgScanner.fetchNextBatch(request).iterator();
-    queryCount = 0;
-  }
-
-  @Override
-  public void close() {
-    iterator = Collections.emptyIterator();
-    queryCount = 0;
-    bgScanner.close();
-    if (request != null) {
-      client.forceCleanup(request);
-      request = null;
+    @Override
+    public boolean moveNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

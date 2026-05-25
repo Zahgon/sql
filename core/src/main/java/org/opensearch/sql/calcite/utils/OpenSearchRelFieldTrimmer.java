@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.utils;
 
 import java.util.LinkedHashSet;
@@ -31,40 +30,11 @@ import org.opensearch.sql.calcite.plan.rel.Dedup;
  */
 public class OpenSearchRelFieldTrimmer extends RelFieldTrimmer {
 
-  public OpenSearchRelFieldTrimmer(@Nullable SqlValidator validator, RelBuilder relBuilder) {
-    super(validator, relBuilder);
-  }
-
-  public TrimResult trimFields(
-      Dedup dedup, ImmutableBitSet fieldsUsed, Set<RelDataTypeField> extraFields) {
-    final RelDataType rowType = dedup.getRowType();
-    final int fieldCount = rowType.getFieldCount();
-    final List<RexNode> dedupFields = dedup.getDedupeFields();
-    RelNode input = dedup.getInput();
-
-    final Set<RelDataTypeField> inputExtraFields = new LinkedHashSet<>(extraFields);
-    RelOptUtil.InputFinder inputFinder = new RelOptUtil.InputFinder(inputExtraFields, fieldsUsed);
-    inputFinder.visitEach(dedup.getDedupeFields());
-    final ImmutableBitSet inputFieldsUsed = inputFinder.build();
-
-    // Create input with trimmed columns.
-    TrimResult trimResult = trimChild(dedup, input, inputFieldsUsed, inputExtraFields);
-    RelNode newInput = trimResult.left;
-    final Mapping inputMapping = trimResult.right;
-
-    // If the input is unchanged, and we need to project all columns,
-    // there's nothing we can do.
-    if (newInput == input && fieldsUsed.cardinality() == fieldCount) {
-      return result(dedup, Mappings.createIdentity(fieldCount));
+    public OpenSearchRelFieldTrimmer(@Nullable SqlValidator validator, RelBuilder relBuilder) {
+        super(validator, relBuilder);
     }
 
-    // Build new project expressions, and populate the mapping.
-    final RexVisitor<RexNode> shuttle = new RexPermuteInputsShuttle(inputMapping, newInput);
-    List<RexNode> newDedupFields = shuttle.visitList(dedupFields);
-
-    // The result has the same mapping as the input gave us. Sometimes we
-    // return fields that the consumer didn't ask for, because the filter
-    // needs them for its condition.
-    return result(dedup.copy(newInput, newDedupFields), inputMapping);
-  }
+    public TrimResult trimFields(Dedup dedup, ImmutableBitSet fieldsUsed, Set<RelDataTypeField> extraFields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import com.google.common.collect.ImmutableMap;
@@ -26,95 +25,63 @@ import org.opensearch.sql.expression.NamedExpression;
 import org.opensearch.sql.expression.parse.ParseExpression;
 import org.opensearch.sql.planner.SerializablePlan;
 
-/** Project the fields specified in {@link ProjectOperator#projectList} from input. */
+/**
+ * Project the fields specified in {@link ProjectOperator#projectList} from input.
+ */
 @ToString
 @EqualsAndHashCode(callSuper = false)
 @AllArgsConstructor
 public class ProjectOperator extends PhysicalPlan implements SerializablePlan {
-  @Getter private PhysicalPlan input;
-  @Getter private List<NamedExpression> projectList;
-  @Getter private List<NamedExpression> namedParseExpressions;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitProject(this, context);
-  }
+    @Getter
+    private PhysicalPlan input;
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Getter
+    private List<NamedExpression> projectList;
 
-  @Override
-  public boolean hasNext() {
-    return input.hasNext();
-  }
+    @Getter
+    private List<NamedExpression> namedParseExpressions;
 
-  @Override
-  public ExprValue next() {
-    ExprValue inputValue = input.next();
-    ImmutableMap.Builder<String, ExprValue> mapBuilder = new Builder<>();
-
-    // ParseExpression will always override NamedExpression when identifier conflicts
-    // TODO needs a better implementation, see https://github.com/opensearch-project/sql/issues/458
-    for (NamedExpression expr : projectList) {
-      ExprValue exprValue = expr.valueOf(inputValue.bindingTuples());
-      Optional<NamedExpression> optionalParseExpression =
-          namedParseExpressions.stream()
-              .filter(parseExpr -> parseExpr.getNameOrAlias().equals(expr.getNameOrAlias()))
-              .findFirst();
-      if (optionalParseExpression.isEmpty()) {
-        mapBuilder.put(expr.getNameOrAlias(), exprValue);
-        continue;
-      }
-
-      NamedExpression parseExpression = optionalParseExpression.get();
-      ExprValue sourceFieldValue =
-          inputValue
-              .bindingTuples()
-              .resolve(((ParseExpression) parseExpression.getDelegated()).getSourceField());
-      if (sourceFieldValue.isMissing()) {
-        // source field will be missing after stats command, read from inputValue if it exists
-        // otherwise do nothing since it should not appear as a field
-        ExprValue tupleValue =
-            ExprValueUtils.getTupleValue(inputValue).get(parseExpression.getNameOrAlias());
-        if (tupleValue != null) {
-          mapBuilder.put(parseExpression.getNameOrAlias(), tupleValue);
-        }
-      } else {
-        ExprValue parsedValue = parseExpression.valueOf(inputValue.bindingTuples());
-        mapBuilder.put(parseExpression.getNameOrAlias(), parsedValue);
-      }
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ExprTupleValue.fromExprValueMap(mapBuilder.build());
-  }
 
-  @Override
-  public ExecutionEngine.Schema schema() {
-    return new ExecutionEngine.Schema(
-        getProjectList().stream()
-            .map(
-                expr -> // the column name is the delegated expression string from NamedExpression
-                new ExecutionEngine.Schema.Column(expr.getName(), expr.getAlias(), expr.type()))
-            .collect(Collectors.toList()));
-  }
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Don't use, it is for deserialization needs only. */
-  @Deprecated
-  public ProjectOperator() {}
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
-    projectList = (List<NamedExpression>) in.readObject();
-    // note: namedParseExpressions aren't serialized and deserialized
-    namedParseExpressions = List.of();
-    input = (PhysicalPlan) in.readObject();
-  }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void writeExternal(ObjectOutput out) throws IOException {
-    out.writeObject(projectList);
-    out.writeObject(((SerializablePlan) input).getPlanForSerialization());
-  }
+    @Override
+    public ExecutionEngine.Schema schema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Don't use, it is for deserialization needs only.
+     */
+    @Deprecated
+    public ProjectOperator() {
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public void readExternal(ObjectInput in) throws IOException, ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void writeExternal(ObjectOutput out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

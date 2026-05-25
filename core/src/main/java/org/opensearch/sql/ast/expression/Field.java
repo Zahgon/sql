@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import com.google.common.collect.ImmutableList;
@@ -18,32 +17,36 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 @EqualsAndHashCode(callSuper = false)
 public class Field extends UnresolvedExpression {
 
-  private final UnresolvedExpression field;
+    private final UnresolvedExpression field;
 
-  private final List<Argument> fieldArgs;
+    private final List<Argument> fieldArgs;
 
-  /** Constructor of Field. */
-  public Field(UnresolvedExpression field) {
-    this(field, Collections.emptyList());
-  }
+    /**
+     * Constructor of Field.
+     */
+    public Field(UnresolvedExpression field) {
+        this(field, Collections.emptyList());
+    }
 
-  /** Constructor of Field. */
-  public Field(UnresolvedExpression field, List<Argument> fieldArgs) {
-    this.field = field;
-    this.fieldArgs = fieldArgs;
-  }
+    /**
+     * Constructor of Field.
+     */
+    public Field(UnresolvedExpression field, List<Argument> fieldArgs) {
+        this.field = field;
+        this.fieldArgs = fieldArgs;
+    }
 
-  public boolean hasArgument() {
-    return !fieldArgs.isEmpty();
-  }
+    public boolean hasArgument() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return ImmutableList.of(this.field);
-  }
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitField(this, context);
-  }
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

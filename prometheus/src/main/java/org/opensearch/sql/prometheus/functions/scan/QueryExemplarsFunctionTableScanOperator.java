@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.prometheus.functions.scan;
 
 import java.io.IOException;
@@ -26,55 +25,42 @@ import org.opensearch.sql.storage.TableScanOperator;
 @RequiredArgsConstructor
 public class QueryExemplarsFunctionTableScanOperator extends TableScanOperator {
 
-  private final PrometheusClient prometheusClient;
+    private final PrometheusClient prometheusClient;
 
-  @Getter private final PrometheusQueryExemplarsRequest request;
-  private QueryExemplarsFunctionResponseHandle queryExemplarsFunctionResponseHandle;
-  private static final Logger LOG = LogManager.getLogger();
+    @Getter
+    private final PrometheusQueryExemplarsRequest request;
 
-  @Override
-  public void open() {
-    super.open();
-    try {
-      JSONArray responseArray =
-          prometheusClient.queryExemplars(
-              request.getQuery(), request.getStartTime(), request.getEndTime());
-      this.queryExemplarsFunctionResponseHandle = new QueryExemplarsFunctionResponseHandle(responseArray);
-    } catch (IOException e) {
-      LOG.error(e.getMessage());
-      throw new RuntimeException(
-          String.format(
-              "Error fetching data from prometheus server: %s", e.getMessage()));
+    private QueryExemplarsFunctionResponseHandle queryExemplarsFunctionResponseHandle;
+
+    private static final Logger LOG = LogManager.getLogger();
+
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void close() {
-    super.close();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean hasNext() {
-    return this.queryExemplarsFunctionResponseHandle.hasNext();
-  }
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    return this.queryExemplarsFunctionResponseHandle.next();
-  }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String explain() {
-    return String.format(
-        Locale.ROOT,
-        "query_exemplars(%s, %s, %s)",
-        request.getQuery(),
-        request.getStartTime(),
-        request.getEndTime());
-  }
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExecutionEngine.Schema schema() {
-    return queryExemplarsFunctionResponseHandle.schema();
-  }
+    @Override
+    public ExecutionEngine.Schema schema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

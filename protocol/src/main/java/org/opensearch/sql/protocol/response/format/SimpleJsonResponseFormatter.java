@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.protocol.response.format;
 
 import java.util.List;
@@ -38,57 +37,49 @@ import org.opensearch.sql.protocol.response.QueryResult;
  */
 public class SimpleJsonResponseFormatter extends JsonResponseFormatter<QueryResult> {
 
-  public SimpleJsonResponseFormatter(Style style) {
-    super(style);
-  }
-
-  @Override
-  public Object buildJsonObject(QueryResult response) {
-    ProfileMetric formatMetric = QueryProfiling.current().getOrCreateMetric(MetricName.FORMAT);
-    long formatTime = System.nanoTime();
-
-    JsonResponse.JsonResponseBuilder json = JsonResponse.builder();
-
-    json.total(response.size()).size(response.size());
-
-    response.columnNameTypes().forEach((name, type) -> json.column(new Column(name, type)));
-
-    json.datarows(fetchDataRows(response));
-
-    formatMetric.set(System.nanoTime() - formatTime);
-
-    json.profile(QueryProfiling.current().finish());
-    return json.build();
-  }
-
-  private Object[][] fetchDataRows(QueryResult response) {
-    Object[][] rows = new Object[response.size()][];
-    int i = 0;
-    for (Object[] values : response) {
-      rows[i++] = values;
+    public SimpleJsonResponseFormatter(Style style) {
+        super(style);
     }
-    return rows;
-  }
 
-  /** org.json requires these inner data classes be public (and static) */
-  @Builder
-  @Getter
-  public static class JsonResponse {
-    private final QueryProfile profile;
+    @Override
+    public Object buildJsonObject(QueryResult response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @Singular("column")
-    private final List<Column> schema;
+    private Object[][] fetchDataRows(QueryResult response) {
+        Object[][] rows = new Object[response.size()][];
+        int i = 0;
+        for (Object[] values : response) {
+            rows[i++] = values;
+        }
+        return rows;
+    }
 
-    private final Object[][] datarows;
+    /**
+     * org.json requires these inner data classes be public (and static)
+     */
+    @Builder
+    @Getter
+    public static class JsonResponse {
 
-    private long total;
-    private long size;
-  }
+        private final QueryProfile profile;
 
-  @RequiredArgsConstructor
-  @Getter
-  public static class Column {
-    private final String name;
-    private final String type;
-  }
+        @Singular("column")
+        private final List<Column> schema;
+
+        private final Object[][] datarows;
+
+        private long total;
+
+        private long size;
+    }
+
+    @RequiredArgsConstructor
+    @Getter
+    public static class Column {
+
+        private final String name;
+
+        private final String type;
+    }
 }

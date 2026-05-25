@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.transport;
 
 import org.opensearch.action.ActionType;
@@ -19,47 +18,29 @@ import org.opensearch.sql.datasources.service.DataSourceServiceImpl;
 import org.opensearch.tasks.Task;
 import org.opensearch.transport.TransportService;
 
-public class TransportDeleteDataSourceAction
-    extends HandledTransportAction<DeleteDataSourceActionRequest, DeleteDataSourceActionResponse> {
+public class TransportDeleteDataSourceAction extends HandledTransportAction<DeleteDataSourceActionRequest, DeleteDataSourceActionResponse> {
 
-  public static final String NAME = "cluster:admin/opensearch/ql/datasources/delete";
-  public static final ActionType<DeleteDataSourceActionResponse> ACTION_TYPE =
-      new ActionType<>(NAME, DeleteDataSourceActionResponse::new);
+    public static final String NAME = "cluster:admin/opensearch/ql/datasources/delete";
 
-  private final DataSourceService dataSourceService;
+    public static final ActionType<DeleteDataSourceActionResponse> ACTION_TYPE = new ActionType<>(NAME, DeleteDataSourceActionResponse::new);
 
-  /**
-   * TransportDeleteDataSourceAction action for deleting datasource.
-   *
-   * @param transportService transportService.
-   * @param actionFilters actionFilters.
-   * @param dataSourceService dataSourceService.
-   */
-  @Inject
-  public TransportDeleteDataSourceAction(
-      TransportService transportService,
-      ActionFilters actionFilters,
-      DataSourceServiceImpl dataSourceService) {
-    super(
-        TransportDeleteDataSourceAction.NAME,
-        transportService,
-        actionFilters,
-        DeleteDataSourceActionRequest::new);
-    this.dataSourceService = dataSourceService;
-  }
+    private final DataSourceService dataSourceService;
 
-  @Override
-  protected void doExecute(
-      Task task,
-      DeleteDataSourceActionRequest request,
-      ActionListener<DeleteDataSourceActionResponse> actionListener) {
-    try {
-      dataSourceService.deleteDataSource(request.getDataSourceName());
-      actionListener.onResponse(
-          new DeleteDataSourceActionResponse(
-              "Deleted DataSource with name " + request.getDataSourceName()));
-    } catch (Exception e) {
-      actionListener.onFailure(e);
+    /**
+     * TransportDeleteDataSourceAction action for deleting datasource.
+     *
+     * @param transportService transportService.
+     * @param actionFilters actionFilters.
+     * @param dataSourceService dataSourceService.
+     */
+    @Inject
+    public TransportDeleteDataSourceAction(TransportService transportService, ActionFilters actionFilters, DataSourceServiceImpl dataSourceService) {
+        super(TransportDeleteDataSourceAction.NAME, transportService, actionFilters, DeleteDataSourceActionRequest::new);
+        this.dataSourceService = dataSourceService;
     }
-  }
+
+    @Override
+    protected void doExecute(Task task, DeleteDataSourceActionRequest request, ActionListener<DeleteDataSourceActionResponse> actionListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

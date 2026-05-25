@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.data.model;
 
 import java.time.Instant;
@@ -15,72 +14,61 @@ import org.opensearch.sql.data.type.ExprCoreType;
 import org.opensearch.sql.data.type.ExprType;
 import org.opensearch.sql.exception.ExpressionEvaluationException;
 
-/** Expression String Value. */
+/**
+ * Expression String Value.
+ */
 @RequiredArgsConstructor
 public class ExprStringValue extends AbstractExprValue {
-  private final String value;
 
-  @Override
-  public Object value() {
-    return value;
-  }
+    private final String value;
 
-  @Override
-  public ExprType type() {
-    return ExprCoreType.STRING;
-  }
-
-  @Override
-  public String stringValue() {
-    return value;
-  }
-
-  @Override
-  public Instant timestampValue() {
-    try {
-      return new ExprTimestampValue(value).timestampValue();
-    } catch (ExpressionEvaluationException e) {
-      return new ExprTimestampValue(
-              LocalDateTime.of(new ExprDateValue(value).dateValue(), LocalTime.of(0, 0, 0)))
-          .timestampValue();
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public LocalDate dateValue() {
-    try {
-      return new ExprTimestampValue(value).dateValue();
-    } catch (ExpressionEvaluationException e) {
-      return new ExprDateValue(value).dateValue();
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public LocalTime timeValue() {
-    try {
-      return new ExprTimestampValue(value).timeValue();
-    } catch (ExpressionEvaluationException e) {
-      return new ExprTimeValue(value).timeValue();
+    @Override
+    public String stringValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String toString() {
-    return String.format("\"%s\"", value);
-  }
+    @Override
+    public Instant timestampValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int compare(ExprValue other) {
-    return value.compareTo(other.stringValue());
-  }
+    @Override
+    public LocalDate dateValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equal(ExprValue other) {
-    return value.equals(other.stringValue());
-  }
+    @Override
+    public LocalTime timeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(value);
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int compare(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equal(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

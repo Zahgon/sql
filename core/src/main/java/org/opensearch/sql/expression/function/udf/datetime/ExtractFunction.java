@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import java.util.List;
@@ -38,60 +37,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class ExtractFunction extends ImplementorUDF {
-  public ExtractFunction() {
-    super(new ExtractImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BIGINT_FORCE_NULLABLE;
-  }
+    public ExtractFunction() {
+        super(new ExtractImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_DATETIME;
-  }
-
-  public static class ExtractImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression unit = translatedOperands.get(0);
-      Expression datetime = translatedOperands.get(1);
-      ExprType datetimeType =
-          OpenSearchTypeFactory.convertRelDataTypeToExprType(call.getOperands().get(1).getType());
-
-      Expression functionProperties =
-          Expressions.call(
-              UserDefinedFunctionUtils.class, "restoreFunctionProperties", translator.getRoot());
-
-      Expression exprDatetimeValue =
-          Expressions.call(
-              ExprValueUtils.class,
-              "fromObjectValue",
-              datetime,
-              Expressions.constant(datetimeType));
-
-      Expression part = Expressions.new_(ExprStringValue.class, unit);
-
-      if (ExprCoreType.TIME.equals(datetimeType)) {
-        return Expressions.call(
-            ExtractImplementor.class,
-            "extractForTime",
-            functionProperties,
-            part,
-            exprDatetimeValue);
-      }
-      return Expressions.call(ExtractImplementor.class, "extract", part, exprDatetimeValue);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long extract(ExprStringValue part, ExprValue datetime) {
-      return DateTimeFunctions.formatExtractFunction(part, datetime).longValue();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static long extractForTime(
-        FunctionProperties functionProperties, ExprStringValue part, ExprValue datetime) {
-      return DateTimeFunctions.exprExtractForTime(functionProperties, part, datetime).longValue();
+    public static class ExtractImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static long extract(ExprStringValue part, ExprValue datetime) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static long extractForTime(FunctionProperties functionProperties, ExprStringValue part, ExprValue datetime) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

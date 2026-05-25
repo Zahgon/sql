@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.execution.session;
 
 import com.google.common.collect.ImmutableList;
@@ -15,29 +14,20 @@ import lombok.Getter;
 
 @Getter
 public enum SessionState {
-  NOT_STARTED("not_started"),
-  RUNNING("running"),
-  DEAD("dead"),
-  FAIL("fail");
 
-  public static final List<SessionState> END_STATE = ImmutableList.of(DEAD, FAIL);
+    NOT_STARTED("not_started"), RUNNING("running"), DEAD("dead"), FAIL("fail");
 
-  private final String sessionState;
+    public static final List<SessionState> END_STATE = ImmutableList.of(DEAD, FAIL);
 
-  SessionState(String sessionState) {
-    this.sessionState = sessionState;
-  }
+    private final String sessionState;
 
-  private static Map<String, SessionState> STATES =
-      Arrays.stream(SessionState.values())
-          .collect(Collectors.toMap(t -> t.name().toLowerCase(), t -> t));
-
-  public static SessionState fromString(String key) {
-    for (SessionState ss : SessionState.values()) {
-      if (ss.getSessionState().toLowerCase(Locale.ROOT).equals(key)) {
-        return ss;
-      }
+    SessionState(String sessionState) {
+        this.sessionState = sessionState;
     }
-    throw new IllegalArgumentException("Invalid session state: " + key);
-  }
+
+    private static Map<String, SessionState> STATES = Arrays.stream(SessionState.values()).collect(Collectors.toMap(t -> t.name().toLowerCase(), t -> t));
+
+    public static SessionState fromString(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

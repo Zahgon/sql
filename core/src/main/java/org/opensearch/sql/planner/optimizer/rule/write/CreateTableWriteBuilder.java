@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.optimizer.rule.write;
 
 import static org.opensearch.sql.planner.optimizer.pattern.Patterns.writeTable;
-
 import com.facebook.presto.matching.Capture;
 import com.facebook.presto.matching.Captures;
 import com.facebook.presto.matching.Pattern;
@@ -24,22 +22,28 @@ import org.opensearch.sql.storage.write.TableWriteBuilder;
  */
 public class CreateTableWriteBuilder implements Rule<LogicalWrite> {
 
-  /** Capture the table inside matched logical relation operator. */
-  private final Capture<Table> capture;
+    /**
+     * Capture the table inside matched logical relation operator.
+     */
+    private final Capture<Table> capture;
 
-  /** Pattern that matches logical relation operator. */
-  @Accessors(fluent = true)
-  @Getter
-  private final Pattern<LogicalWrite> pattern;
+    /**
+     * Pattern that matches logical relation operator.
+     */
+    @Accessors(fluent = true)
+    @Getter
+    private final Pattern<LogicalWrite> pattern;
 
-  /** Construct create table write builder rule. */
-  public CreateTableWriteBuilder() {
-    this.capture = Capture.newCapture();
-    this.pattern = Pattern.typeOf(LogicalWrite.class).with(writeTable().capturedAs(capture));
-  }
+    /**
+     * Construct create table write builder rule.
+     */
+    public CreateTableWriteBuilder() {
+        this.capture = Capture.newCapture();
+        this.pattern = Pattern.typeOf(LogicalWrite.class).with(writeTable().capturedAs(capture));
+    }
 
-  @Override
-  public LogicalPlan apply(LogicalWrite plan, Captures captures) {
-    return captures.get(capture).createWriteBuilder(plan);
-  }
+    @Override
+    public LogicalPlan apply(LogicalWrite plan, Captures captures) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

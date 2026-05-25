@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.List;
@@ -13,22 +12,26 @@ import lombok.Getter;
 import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 
-/** Expression node of Highlight function. */
+/**
+ * Expression node of Highlight function.
+ */
 @AllArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Getter
 @ToString
 public class HighlightFunction extends UnresolvedExpression {
-  private final UnresolvedExpression highlightField;
-  private final Map<String, Literal> arguments;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitHighlightFunction(this, context);
-  }
+    private final UnresolvedExpression highlightField;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return List.of(highlightField);
-  }
+    private final Map<String, Literal> arguments;
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

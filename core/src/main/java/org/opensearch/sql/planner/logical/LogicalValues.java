@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import com.google.common.collect.ImmutableList;
@@ -35,16 +34,18 @@ import org.opensearch.sql.expression.LiteralExpression;
 @EqualsAndHashCode(callSuper = true)
 public class LogicalValues extends LogicalPlan {
 
-  private final List<List<LiteralExpression>> values;
+    private final List<List<LiteralExpression>> values;
 
-  /** Constructor of LogicalValues. */
-  public LogicalValues(List<List<LiteralExpression>> values) {
-    super(ImmutableList.of());
-    this.values = values;
-  }
+    /**
+     * Constructor of LogicalValues.
+     */
+    public LogicalValues(List<List<LiteralExpression>> values) {
+        super(ImmutableList.of());
+        this.values = values;
+    }
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitValues(this, context);
-  }
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

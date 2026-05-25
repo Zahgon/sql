@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.data.utils;
 
 import com.google.common.collect.Ordering;
@@ -16,15 +15,16 @@ import org.opensearch.sql.data.model.ExprValue;
  */
 @RequiredArgsConstructor
 public class ReverseExprValueOrdering extends ExprValueOrdering {
-  private final ExprValueOrdering forwardOrder;
 
-  @Override
-  public int compare(ExprValue left, ExprValue right) {
-    return forwardOrder.compare(right, left);
-  }
+    private final ExprValueOrdering forwardOrder;
 
-  @Override
-  public ExprValueOrdering reverse() {
-    return forwardOrder;
-  }
+    @Override
+    public int compare(ExprValue left, ExprValue right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValueOrdering reverse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

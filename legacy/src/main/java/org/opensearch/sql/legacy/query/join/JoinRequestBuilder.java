@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.join;
 
 import com.alibaba.druid.sql.ast.statement.SQLJoinTableSource;
@@ -17,99 +16,81 @@ import org.opensearch.core.xcontent.ToXContent;
 import org.opensearch.core.xcontent.XContentBuilder;
 import org.opensearch.sql.legacy.query.SqlElasticRequestBuilder;
 
-/** Created by Eliran on 15/9/2015. */
+/**
+ * Created by Eliran on 15/9/2015.
+ */
 public class JoinRequestBuilder implements SqlElasticRequestBuilder {
 
-  private MultiSearchRequest multi;
-  private final TableInJoinRequestBuilder firstTable;
-  private final TableInJoinRequestBuilder secondTable;
-  private SQLJoinTableSource.JoinType joinType;
-  private int totalLimit;
+    private MultiSearchRequest multi;
 
-  public JoinRequestBuilder() {
-    firstTable = new TableInJoinRequestBuilder();
-    secondTable = new TableInJoinRequestBuilder();
-  }
+    private final TableInJoinRequestBuilder firstTable;
 
-  @Override
-  public ActionRequest request() {
-    if (multi == null) {
-      buildMulti();
+    private final TableInJoinRequestBuilder secondTable;
+
+    private SQLJoinTableSource.JoinType joinType;
+
+    private int totalLimit;
+
+    public JoinRequestBuilder() {
+        firstTable = new TableInJoinRequestBuilder();
+        secondTable = new TableInJoinRequestBuilder();
     }
-    return multi;
-  }
 
-  private void buildMulti() {
-    multi = new MultiSearchRequest();
-    multi.add(firstTable.getRequestBuilder());
-    multi.add(secondTable.getRequestBuilder());
-  }
-
-  @Override
-  public String explain() {
-    try {
-      XContentBuilder firstBuilder = XContentFactory.jsonBuilder().prettyPrint();
-      firstTable
-          .getRequestBuilder()
-          .request()
-          .source()
-          .toXContent(firstBuilder, ToXContent.EMPTY_PARAMS);
-
-      XContentBuilder secondBuilder = XContentFactory.jsonBuilder().prettyPrint();
-      secondTable
-          .getRequestBuilder()
-          .request()
-          .source()
-          .toXContent(secondBuilder, ToXContent.EMPTY_PARAMS);
-      return String.format(
-          " first query:\n%s\n second query:\n%s",
-          BytesReference.bytes(firstBuilder).utf8ToString(),
-          BytesReference.bytes(secondBuilder).utf8ToString());
-    } catch (IOException e) {
-      e.printStackTrace();
+    @Override
+    public ActionRequest request() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  @Override
-  public ActionResponse get() {
-    return null;
-  }
+    private void buildMulti() {
+        multi = new MultiSearchRequest();
+        multi.add(firstTable.getRequestBuilder());
+        multi.add(secondTable.getRequestBuilder());
+    }
 
-  @Override
-  public ActionRequestBuilder getBuilder() {
-    return this.firstTable.getRequestBuilder();
-  }
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public MultiSearchRequest getMulti() {
-    return multi;
-  }
+    @Override
+    public ActionResponse get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setMulti(MultiSearchRequest multi) {
-    this.multi = multi;
-  }
+    @Override
+    public ActionRequestBuilder getBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public SQLJoinTableSource.JoinType getJoinType() {
-    return joinType;
-  }
+    public MultiSearchRequest getMulti() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setJoinType(SQLJoinTableSource.JoinType joinType) {
-    this.joinType = joinType;
-  }
+    public void setMulti(MultiSearchRequest multi) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public TableInJoinRequestBuilder getFirstTable() {
-    return firstTable;
-  }
+    public SQLJoinTableSource.JoinType getJoinType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public TableInJoinRequestBuilder getSecondTable() {
-    return secondTable;
-  }
+    public void setJoinType(SQLJoinTableSource.JoinType joinType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public int getTotalLimit() {
-    return totalLimit;
-  }
+    public TableInJoinRequestBuilder getFirstTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setTotalLimit(int totalLimit) {
-    this.totalLimit = totalLimit;
-  }
+    public TableInJoinRequestBuilder getSecondTable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getTotalLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setTotalLimit(int totalLimit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor.adapter;
 
 import com.google.common.base.Strings;
@@ -17,27 +16,21 @@ import org.opensearch.sql.legacy.query.SqlElasticRequestBuilder;
  * framework.
  */
 public class QueryPlanQueryAction extends QueryAction {
-  private final QueryPlanRequestBuilder requestBuilder;
 
-  public QueryPlanQueryAction(QueryPlanRequestBuilder requestBuilder) {
-    super(null, null);
-    this.requestBuilder = requestBuilder;
-  }
+    private final QueryPlanRequestBuilder requestBuilder;
 
-  @Override
-  public SqlElasticRequestBuilder explain() {
-    return requestBuilder;
-  }
+    public QueryPlanQueryAction(QueryPlanRequestBuilder requestBuilder) {
+        super(null, null);
+        this.requestBuilder = requestBuilder;
+    }
 
-  @Override
-  public Optional<List<String>> getFieldNames() {
-    List<String> fieldNames =
-        ((QueryPlanRequestBuilder) requestBuilder)
-            .outputColumns().stream()
-                .map(
-                    node ->
-                        Strings.isNullOrEmpty(node.getAlias()) ? node.getName() : node.getAlias())
-                .collect(Collectors.toList());
-    return Optional.of(fieldNames);
-  }
+    @Override
+    public SqlElasticRequestBuilder explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<List<String>> getFieldNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

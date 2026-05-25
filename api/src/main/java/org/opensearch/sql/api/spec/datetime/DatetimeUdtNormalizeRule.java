@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api.spec.datetime;
 
 import java.util.Optional;
@@ -26,33 +25,8 @@ import org.opensearch.sql.api.spec.datetime.DatetimeExtension.UdtMapping;
  */
 class DatetimeUdtNormalizeRule extends RelHomogeneousShuttle {
 
-  @Override
-  public RelNode visit(RelNode other) {
-    RelNode visited = super.visit(other);
-    RexBuilder rexBuilder = visited.getCluster().getRexBuilder();
-    RelDataTypeFactory typeFactory = rexBuilder.getTypeFactory();
-    return visited.accept(
-        new RexShuttle() {
-          @Override
-          public RexNode visitCall(RexCall call) {
-            call = (RexCall) super.visitCall(call);
-            Optional<UdtMapping> mapping = UdtMapping.fromUdtType(call.getType());
-            if (mapping.isEmpty()) {
-              return call;
-            }
-
-            // Normalize UDT return type to standard Calcite DATE/TIME/TIMESTAMP
-            UdtMapping m = mapping.get();
-            SqlTypeName stdTypeName = m.getStdType();
-            RelDataType baseType =
-                stdTypeName.allowsPrec()
-                    ? typeFactory.createSqlType(
-                        stdTypeName, typeFactory.getTypeSystem().getMaxPrecision(stdTypeName))
-                    : typeFactory.createSqlType(stdTypeName);
-            RelDataType stdType =
-                typeFactory.createTypeWithNullability(baseType, call.getType().isNullable());
-            return call.clone(stdType, call.getOperands());
-          }
-        });
-  }
+    @Override
+    public RelNode visit(RelNode other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.protocol.response.format;
 
 import lombok.RequiredArgsConstructor;
@@ -16,31 +15,31 @@ import org.opensearch.sql.utils.YamlFormatter;
 @RequiredArgsConstructor
 public abstract class YamlResponseFormatter<R> implements ResponseFormatter<R> {
 
-  public static final String CONTENT_TYPE = "application/yaml; charset=UTF-8";
+    public static final String CONTENT_TYPE = "application/yaml; charset=UTF-8";
 
-  @Override
-  public String format(R response) {
-    return yamlify(buildYamlObject(response));
-  }
+    @Override
+    public String format(R response) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String format(Throwable t) {
-    return yamlify(t);
-  }
+    @Override
+    public String format(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String contentType() {
-    return CONTENT_TYPE;
-  }
+    public String contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Build YAML object to generate response yaml string.
-   *
-   * @param response response
-   * @return yaml object for response
-   */
-  protected abstract Object buildYamlObject(R response);
+    /**
+     * Build YAML object to generate response yaml string.
+     *
+     * @param response response
+     * @return yaml object for response
+     */
+    protected abstract Object buildYamlObject(R response);
 
-  protected String yamlify(Object yamlObject) {
-    return YamlFormatter.formatToYaml(yamlObject);
-  }
+    protected String yamlify(Object yamlObject) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,13 +2,11 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.NULLABLE_DATE_UDT;
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.NULLABLE_TIMESTAMP_UDT;
 import static org.opensearch.sql.utils.DateTimeUtils.extractTimestamp;
-
 import java.time.ZoneOffset;
 import java.time.temporal.TemporalAmount;
 import java.util.List;
@@ -54,122 +52,53 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class AddSubDateFunction extends ImplementorUDF {
-  public AddSubDateFunction(boolean isAdd) {
-    super(new AddSubDateImplementor(isAdd), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return opBinding -> {
-      RelDataType temporalType = opBinding.getOperandType(0);
-      RelDataType temporalDeltaType = opBinding.getOperandType(1);
-      if (OpenSearchTypeFactory.convertRelDataTypeToExprType(temporalType) == ExprCoreType.DATE
-          && SqlTypeFamily.NUMERIC.contains(temporalDeltaType)) {
-        return NULLABLE_DATE_UDT;
-      } else {
-        return NULLABLE_TIMESTAMP_UDT;
-      }
-    };
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrap(
-        (CompositeOperandTypeChecker)
-            OperandTypes.DATETIME_INTERVAL.or(
-                OperandTypes.family(SqlTypeFamily.DATETIME, SqlTypeFamily.INTEGER)));
-  }
-
-  @RequiredArgsConstructor
-  public static class AddSubDateImplementor implements NotNullImplementor {
-    private final boolean isAdd;
+    public AddSubDateFunction(boolean isAdd) {
+        super(new AddSubDateImplementor(isAdd), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression temporal = translatedOperands.get(0);
-      Expression temporalDelta = translatedOperands.get(1);
-      RelDataType temporalType = call.getOperands().get(0).getType();
-      RelDataType temporalDeltaType = call.getOperands().get(1).getType();
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Expression base =
-          Expressions.call(
-              ExprValueUtils.class,
-              "fromObjectValue",
-              temporal,
-              Expressions.constant(
-                  OpenSearchTypeFactory.convertRelDataTypeToExprType(temporalType)));
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Expression properties =
-          Expressions.call(
-              UserDefinedFunctionUtils.class, "restoreFunctionProperties", translator.getRoot());
+    @RequiredArgsConstructor
+    public static class AddSubDateImplementor implements NotNullImplementor {
 
-      if (SqlTypeFamily.NUMERIC.contains(temporalDeltaType)) {
-        String applyDaysFuncName;
-        if (ExprCoreType.DATE.equals(
-            OpenSearchTypeFactory.convertRelDataTypeToExprType(temporalType))) {
-          applyDaysFuncName = isAdd ? "dateAddDaysOnDate" : "dateSubDaysOnDate";
-        } else {
-          applyDaysFuncName = isAdd ? "dateAddDaysOnTimestamp" : "dateSubDaysOnTimestamp";
+        private final boolean isAdd;
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        return Expressions.call(
-            AddSubDateImplementor.class,
-            applyDaysFuncName,
-            properties,
-            base,
-            Expressions.convert_(Expressions.box(temporalDelta), long.class));
-      } else if (SqlTypeFamily.DATETIME_INTERVAL.contains(temporalDeltaType)) {
-        Expression interval =
-            Expressions.call(
-                DateTimeConversionUtils.class,
-                "convertToTemporalAmount",
-                Expressions.convert_(Expressions.box(temporalDelta), long.class),
-                Expressions.constant(
-                    Objects.requireNonNull(temporalDeltaType.getIntervalQualifier()).getUnit()));
 
-        String applyIntervalFuncName = isAdd ? "dateAddInterval" : "dateSubInterval";
-        return Expressions.call(
-            AddSubDateImplementor.class, applyIntervalFuncName, properties, base, interval);
-      } else {
-        throw new IllegalArgumentException(
-            String.format(
-                "The second argument of %s function must be a number or an interval",
-                isAdd ? "date_add" : "date_sub"));
-      }
-    }
+        public static String dateAddDaysOnDate(FunctionProperties ignored, ExprValue datetime, long days) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public static String dateAddDaysOnDate(
-        FunctionProperties ignored, ExprValue datetime, long days) {
-      return (String) new ExprDateValue(datetime.dateValue().plusDays(days)).valueForCalcite();
-    }
+        public static String dateSubDaysOnDate(FunctionProperties ignored, ExprValue datetime, long days) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public static String dateSubDaysOnDate(
-        FunctionProperties ignored, ExprValue datetime, long days) {
-      return (String) new ExprDateValue(datetime.dateValue().minusDays(days)).valueForCalcite();
-    }
+        public static String dateAddDaysOnTimestamp(FunctionProperties properties, ExprValue datetime, long days) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public static String dateAddDaysOnTimestamp(
-        FunctionProperties properties, ExprValue datetime, long days) {
-      var dt = extractTimestamp(datetime, properties).atZone(ZoneOffset.UTC).toLocalDateTime();
-      return (String) new ExprTimestampValue(dt.plusDays(days)).valueForCalcite();
-    }
+        public static String dateSubDaysOnTimestamp(FunctionProperties properties, ExprValue datetime, long days) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public static String dateSubDaysOnTimestamp(
-        FunctionProperties properties, ExprValue datetime, long days) {
-      var dt = extractTimestamp(datetime, properties).atZone(ZoneOffset.UTC).toLocalDateTime();
-      return (String) new ExprTimestampValue(dt.minusDays(days)).valueForCalcite();
-    }
+        public static String dateAddInterval(FunctionProperties properties, ExprValue datetime, TemporalAmount interval) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    public static String dateAddInterval(
-        FunctionProperties properties, ExprValue datetime, TemporalAmount interval) {
-      var dt = extractTimestamp(datetime, properties).atZone(ZoneOffset.UTC).toLocalDateTime();
-      return (String) new ExprTimestampValue(dt.plus(interval)).valueForCalcite();
+        public static String dateSubInterval(FunctionProperties properties, ExprValue datetime, TemporalAmount interval) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    public static String dateSubInterval(
-        FunctionProperties properties, ExprValue datetime, TemporalAmount interval) {
-      var dt = extractTimestamp(datetime, properties).atZone(ZoneOffset.UTC).toLocalDateTime();
-      return (String) new ExprTimestampValue(dt.minus(interval)).valueForCalcite();
-    }
-  }
 }

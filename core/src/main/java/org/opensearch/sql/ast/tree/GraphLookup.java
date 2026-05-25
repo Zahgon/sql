@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -34,74 +33,109 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @AllArgsConstructor
 @Builder(toBuilder = true)
 public class GraphLookup extends UnresolvedPlan {
-  /** Direction mode for graph traversal. */
-  public enum Direction {
-    /** Unidirectional - traverse edges in one direction only. */
-    UNI,
-    /** Bidirectional - traverse edges in both directions. */
-    BI
-  }
 
-  /** Target table for graph traversal lookup. */
-  private final UnresolvedPlan fromTable;
+    /**
+     * Direction mode for graph traversal.
+     */
+    public enum Direction {
 
-  /** Field in sourceTable to start with (piped mode). Null when using literal start values. */
-  private @Nullable final Field startField;
+        /**
+         * Unidirectional - traverse edges in one direction only.
+         */
+        UNI,
+        /**
+         * Bidirectional - traverse edges in both directions.
+         */
+        BI
+    }
 
-  /** Literal start values for top-level graphlookup (mutually exclusive with startField). */
-  private @Nullable final List<Literal> startValues;
+    /**
+     * Target table for graph traversal lookup.
+     */
+    private final UnresolvedPlan fromTable;
 
-  /** Field in fromTable that represents the outgoing edge. */
-  private final Field fromField;
+    /**
+     * Field in sourceTable to start with (piped mode). Null when using literal start values.
+     */
+    @Nullable
+    private final Field startField;
 
-  /** Field in input/fromTable to match against for traversal. */
-  private final Field toField;
+    /**
+     * Literal start values for top-level graphlookup (mutually exclusive with startField).
+     */
+    @Nullable
+    private final List<Literal> startValues;
 
-  /** Output field name for collected traversal results. */
-  private final Field as;
+    /**
+     * Field in fromTable that represents the outgoing edge.
+     */
+    private final Field fromField;
 
-  /** Maximum traversal depth. Zero means no limit. */
-  private final Literal maxDepth;
+    /**
+     * Field in input/fromTable to match against for traversal.
+     */
+    private final Field toField;
 
-  /** Optional field name to include recursion depth in output. */
-  private @Nullable final Field depthField;
+    /**
+     * Output field name for collected traversal results.
+     */
+    private final Field as;
 
-  /** Direction mode: UNI (default) or BIO for bidirectional. */
-  private final Direction direction;
+    /**
+     * Maximum traversal depth. Zero means no limit.
+     */
+    private final Literal maxDepth;
 
-  /** Whether to support array-typed fields without early filter pushdown. */
-  private final boolean supportArray;
+    /**
+     * Optional field name to include recursion depth in output.
+     */
+    @Nullable
+    private final Field depthField;
 
-  /** Whether to batch all source start values into a single unified BFS traversal. */
-  private final boolean batchMode;
+    /**
+     * Direction mode: UNI (default) or BIO for bidirectional.
+     */
+    private final Direction direction;
 
-  /** Whether to use PIT (Point In Time) search for the lookup table to get complete results. */
-  private final boolean usePIT;
+    /**
+     * Whether to support array-typed fields without early filter pushdown.
+     */
+    private final boolean supportArray;
 
-  /**
-   * Optional filter condition to restrict which lookup table documents participate in traversal.
-   */
-  private @Nullable final UnresolvedExpression filter;
+    /**
+     * Whether to batch all source start values into a single unified BFS traversal.
+     */
+    private final boolean batchMode;
 
-  private UnresolvedPlan child;
+    /**
+     * Whether to use PIT (Point In Time) search for the lookup table to get complete results.
+     */
+    private final boolean usePIT;
 
-  public String getDepthFieldName() {
-    return depthField == null ? null : depthField.getField().toString();
-  }
+    /**
+     * Optional filter condition to restrict which lookup table documents participate in traversal.
+     */
+    @Nullable
+    private final UnresolvedExpression filter;
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private UnresolvedPlan child;
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return child == null ? ImmutableList.of() : ImmutableList.of(child);
-  }
+    public String getDepthFieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitGraphLookup(this, context);
-  }
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

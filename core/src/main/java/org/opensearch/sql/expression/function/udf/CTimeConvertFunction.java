@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.time.Instant;
@@ -28,78 +27,39 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class CTimeConvertFunction extends ImplementorUDF {
 
-  private static final String DEFAULT_FORMAT = "%m/%d/%Y %H:%M:%S";
+    private static final String DEFAULT_FORMAT = "%m/%d/%Y %H:%M:%S";
 
-  public CTimeConvertFunction() {
-    super(new CTimeImplementor(), NullPolicy.ANY);
-  }
+    public CTimeConvertFunction() {
+        super(new CTimeImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.STRING_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.ANY_OPTIONAL_STRING;
-  }
-
-  public static class CTimeImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      if (translatedOperands.isEmpty()) {
-        return Expressions.constant(null, String.class);
-      }
-      Expression fieldValue = Expressions.box(translatedOperands.get(0));
-      if (translatedOperands.size() == 1) {
-        return Expressions.call(CTimeConvertFunction.class, "convert", fieldValue);
-      }
-      Expression timeFormat = Expressions.box(translatedOperands.get(1));
-      return Expressions.call(
-          CTimeConvertFunction.class, "convertWithFormat", fieldValue, timeFormat);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static String convert(Object value) {
-    return convertWithFormat(value, null);
-  }
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String convertWithFormat(Object value, Object timeFormatObj) {
-    Double timestamp = toEpochSeconds(value);
-    if (timestamp == null) {
-      return null;
-    }
-    String format = (timeFormatObj != null) ? timeFormatObj.toString().trim() : DEFAULT_FORMAT;
-    if (format.isEmpty()) {
-      return null;
-    }
-    try {
-      long seconds = timestamp.longValue();
-      int nanos = (int) ((timestamp - seconds) * 1_000_000_000);
-      Instant instant = Instant.ofEpochSecond(seconds, nanos);
-      ZonedDateTime zdt = ZonedDateTime.ofInstant(instant, ZoneId.of("UTC"));
-      return StrftimeFormatterUtil.formatZonedDateTime(zdt, format).stringValue();
-    } catch (Exception e) {
-      return null;
-    }
-  }
+    public static class CTimeImplementor implements NotNullImplementor {
 
-  public static Double toEpochSeconds(Object value) {
-    if (value == null) {
-      return null;
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    if (value instanceof Number) {
-      return ((Number) value).doubleValue();
+
+    public static String convert(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String str = value.toString().trim();
-    if (str.isEmpty()) {
-      return null;
+
+    public static String convertWithFormat(Object value, Object timeFormatObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      return Double.parseDouble(str);
-    } catch (NumberFormatException e) {
-      return null;
+
+    public static Double toEpochSeconds(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

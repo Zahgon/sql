@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.window.frame;
 
 import com.google.common.collect.PeekingIterator;
@@ -21,41 +20,27 @@ import org.opensearch.sql.expression.window.WindowDefinition;
 @ToString
 public class BufferPatternRowsWindowFrame extends PeerRowsWindowFrame {
 
-  private final Expression sourceField;
+    private final Expression sourceField;
 
-  @Getter private final BrainLogParser logParser;
+    @Getter
+    private final BrainLogParser logParser;
 
-  @EqualsAndHashCode.Exclude private final List<List<String>> preprocessedMessages;
+    @EqualsAndHashCode.Exclude
+    private final List<List<String>> preprocessedMessages;
 
-  public BufferPatternRowsWindowFrame(
-      WindowDefinition windowDefinition, BrainLogParser logParser, Expression sourceField) {
-    super(windowDefinition);
-    this.logParser = logParser;
-    this.sourceField = sourceField;
-    this.preprocessedMessages = new ArrayList<>();
-  }
-
-  @Override
-  public void load(PeekingIterator<ExprValue> it) {
-    if (hasNext()) {
-      return;
+    public BufferPatternRowsWindowFrame(WindowDefinition windowDefinition, BrainLogParser logParser, Expression sourceField) {
+        super(windowDefinition);
+        this.logParser = logParser;
+        this.sourceField = sourceField;
+        this.preprocessedMessages = new ArrayList<>();
     }
 
-    this.preprocessedMessages.clear();
-    loadAllRows(it);
+    @Override
+    public void load(PeekingIterator<ExprValue> it) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    List<String> logMessages =
-        peers.stream()
-            .map(
-                exprValue -> {
-                  ExprValue value = sourceField.valueOf(exprValue.bindingTuples());
-                  return value.isNull() || value.isMissing() ? "" : value.stringValue();
-                })
-            .collect(Collectors.toList());
-    this.preprocessedMessages.addAll(logParser.preprocessAllLogs(logMessages));
-  }
-
-  public List<String> currentPreprocessedMessage() {
-    return this.preprocessedMessages.get(position);
-  }
+    public List<String> currentPreprocessedMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.plugin.config;
 
 import java.util.List;
@@ -43,83 +42,74 @@ import org.opensearch.transport.client.node.NodeClient;
 @RequiredArgsConstructor
 public class OpenSearchPluginModule extends AbstractModule {
 
-  private final List<ExecutionEngine> executionEngineExtensions;
+    private final List<ExecutionEngine> executionEngineExtensions;
 
-  /** Default constructor for when no engines are available. */
-  public OpenSearchPluginModule() {
-    this(List.of());
-  }
-
-  private final BuiltinFunctionRepository functionRepository =
-      BuiltinFunctionRepository.getInstance();
-
-  @Override
-  protected void configure() {}
-
-  @Provides
-  public OpenSearchClient openSearchClient(NodeClient nodeClient) {
-    return new OpenSearchNodeClient(nodeClient);
-  }
-
-  @Provides
-  public StorageEngine storageEngine(OpenSearchClient client, Settings settings) {
-    return new OpenSearchStorageEngine(client, settings);
-  }
-
-  @Provides
-  @Singleton
-  public ExecutionEngine executionEngine(
-      OpenSearchClient client, ExecutionProtector protector, PlanSerializer planSerializer) {
-    ExecutionEngine defaultEngine =
-        new OpenSearchExecutionEngine(client, protector, planSerializer);
-    if (executionEngineExtensions.isEmpty()) {
-      return defaultEngine;
+    /**
+     * Default constructor for when no engines are available.
+     */
+    public OpenSearchPluginModule() {
+        this(List.of());
     }
-    return new DelegatingExecutionEngine(defaultEngine, executionEngineExtensions);
-  }
 
-  @Provides
-  public ResourceMonitor resourceMonitor(Settings settings) {
-    return new OpenSearchResourceMonitor(settings, new OpenSearchMemoryHealthy(settings));
-  }
+    private final BuiltinFunctionRepository functionRepository = BuiltinFunctionRepository.getInstance();
 
-  @Provides
-  public ExecutionProtector protector(ResourceMonitor resourceMonitor) {
-    return new OpenSearchExecutionProtector(resourceMonitor);
-  }
+    @Override
+    protected void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public PlanSerializer planSerializer(StorageEngine storageEngine) {
-    return new PlanSerializer(storageEngine);
-  }
+    @Provides
+    public OpenSearchClient openSearchClient(NodeClient nodeClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public QueryManager queryManager(NodeClient nodeClient, Settings settings) {
-    return new OpenSearchQueryManager(nodeClient, settings);
-  }
+    @Provides
+    public StorageEngine storageEngine(OpenSearchClient client, Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public PPLService pplService(
-      QueryManager queryManager, QueryPlanFactory queryPlanFactory, Settings settings) {
-    return new PPLService(new PPLSyntaxParser(), queryManager, queryPlanFactory, settings);
-  }
+    @Provides
+    @Singleton
+    public ExecutionEngine executionEngine(OpenSearchClient client, ExecutionProtector protector, PlanSerializer planSerializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SQLService sqlService(QueryManager queryManager, QueryPlanFactory queryPlanFactory) {
-    return new SQLService(new SQLSyntaxParser(), queryManager, queryPlanFactory);
-  }
+    @Provides
+    public ResourceMonitor resourceMonitor(Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@link QueryPlanFactory}. */
-  @Provides
-  public QueryPlanFactory queryPlanFactory(
-      DataSourceService dataSourceService, ExecutionEngine executionEngine, Settings settings) {
-    Analyzer analyzer =
-        new Analyzer(
-            new ExpressionAnalyzer(functionRepository), dataSourceService, functionRepository);
-    Planner planner = new Planner(LogicalPlanOptimizer.create());
-    QueryService queryService =
-        new QueryService(analyzer, executionEngine, planner, dataSourceService, settings);
-    return new QueryPlanFactory(queryService);
-  }
+    @Provides
+    public ExecutionProtector protector(ResourceMonitor resourceMonitor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Provides
+    public PlanSerializer planSerializer(StorageEngine storageEngine) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Provides
+    @Singleton
+    public QueryManager queryManager(NodeClient nodeClient, Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Provides
+    public PPLService pplService(QueryManager queryManager, QueryPlanFactory queryPlanFactory, Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Provides
+    public SQLService sqlService(QueryManager queryManager, QueryPlanFactory queryPlanFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * {@link QueryPlanFactory}.
+     */
+    @Provides
+    public QueryPlanFactory queryPlanFactory(DataSourceService dataSourceService, ExecutionEngine executionEngine, Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

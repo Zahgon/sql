@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.converter;
 
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlSelectQueryBlock;
@@ -23,49 +22,48 @@ import org.opensearch.sql.legacy.query.planner.physical.node.project.PhysicalPro
 import org.opensearch.sql.legacy.query.planner.physical.node.scroll.PhysicalScroll;
 import org.opensearch.transport.client.Client;
 
-/** Definition of SQL to PhysicalOperator converter. */
+/**
+ * Definition of SQL to PhysicalOperator converter.
+ */
 public class SQLToOperatorConverter extends MySqlASTVisitorAdapter {
-  private static final Logger LOG = LogManager.getLogger(SQLToOperatorConverter.class);
 
-  private final Client client;
-  private final SQLAggregationParser aggregationParser;
+    private static final Logger LOG = LogManager.getLogger(SQLToOperatorConverter.class);
 
-  @Getter private PhysicalOperator<BindingTuple> physicalOperator;
+    private final Client client;
 
-  public SQLToOperatorConverter(Client client, ColumnTypeProvider columnTypeProvider) {
-    this.client = client;
-    this.aggregationParser = new SQLAggregationParser(columnTypeProvider);
-  }
+    private final SQLAggregationParser aggregationParser;
 
-  @Override
-  public boolean visit(MySqlSelectQueryBlock query) {
+    @Getter
+    private PhysicalOperator<BindingTuple> physicalOperator;
 
-    // 1. parse the aggregation
-    aggregationParser.parse(query);
+    public SQLToOperatorConverter(Client client, ColumnTypeProvider columnTypeProvider) {
+        this.client = client;
+        this.aggregationParser = new SQLAggregationParser(columnTypeProvider);
+    }
 
-    // 2. construct the PhysicalOperator
-    physicalOperator = project(scroll(query));
-    return false;
-  }
+    @Override
+    public boolean visit(MySqlSelectQueryBlock query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Get list of {@link ColumnNode}.
-   *
-   * @return list of {@link ColumnNode}.
-   */
-  public List<ColumnNode> getColumnNodes() {
-    return aggregationParser.getColumnNodes();
-  }
+    /**
+     * Get list of {@link ColumnNode}.
+     *
+     * @return list of {@link ColumnNode}.
+     */
+    public List<ColumnNode> getColumnNodes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private PhysicalOperator<BindingTuple> project(PhysicalOperator<BindingTuple> input) {
-    return new PhysicalProject(input, aggregationParser.getColumnNodes());
-  }
+    private PhysicalOperator<BindingTuple> project(PhysicalOperator<BindingTuple> input) {
+        return new PhysicalProject(input, aggregationParser.getColumnNodes());
+    }
 
-  @SneakyThrows
-  private PhysicalOperator<BindingTuple> scroll(MySqlSelectQueryBlock query) {
-    query.getSelectList().clear();
-    query.getSelectList().addAll(aggregationParser.selectItemList());
-    Select select = new SqlParser().parseSelect(query);
-    return new PhysicalScroll(new AggregationQueryAction(client, select));
-  }
+    @SneakyThrows
+    private PhysicalOperator<BindingTuple> scroll(MySqlSelectQueryBlock query) {
+        query.getSelectList().clear();
+        query.getSelectList().addAll(aggregationParser.selectItemList());
+        Select select = new SqlParser().parseSelect(query);
+        return new PhysicalScroll(new AggregationQueryAction(client, select));
+    }
 }

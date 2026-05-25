@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.CollectionUDF;
 
 import java.util.HashMap;
@@ -29,87 +28,52 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class MapAppendFunctionImpl extends ImplementorUDF {
 
-  public MapAppendFunctionImpl() {
-    super(new MapAppendImplementor(), NullPolicy.ALL);
-  }
+    public MapAppendFunctionImpl() {
+        super(new MapAppendImplementor(), NullPolicy.ALL);
+    }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return sqlOperatorBinding -> {
-      RelDataTypeFactory typeFactory = sqlOperatorBinding.getTypeFactory();
-      return typeFactory.createMapType(
-          typeFactory.createSqlType(SqlTypeName.VARCHAR),
-          typeFactory.createSqlType(SqlTypeName.ANY));
-    };
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class MapAppendImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      if (translatedOperands.size() != 2) {
-        throw new IllegalArgumentException("MAP_APPEND function requires exactly 2 arguments");
-      }
-
-      return Expressions.call(
-          Types.lookupMethod(MapAppendFunctionImpl.class, "mapAppend", Object.class, Object.class),
-          translatedOperands.get(0),
-          translatedOperands.get(1));
-    }
-  }
-
-  public static Object mapAppend(Object map1, Object map2) {
-    if (map1 == null && map2 == null) {
-      return null;
-    }
-    if (map1 == null) {
-      return mapAppendImpl(verifyMap(map2));
-    }
-    if (map2 == null) {
-      return mapAppendImpl(verifyMap(map1));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return mapAppendImpl(verifyMap(map1), verifyMap(map2));
-  }
-
-  @SuppressWarnings("unchecked")
-  private static Map<String, Object> verifyMap(Object map) {
-    if (!(map instanceof Map)) {
-      throw new IllegalArgumentException(
-          "MAP_APPEND function requires both arguments to be MAP type");
-    }
-    return (Map<String, Object>) map;
-  }
-
-  static Map<String, Object> mapAppendImpl(Map<String, Object> map) {
-    Map<String, Object> result = new HashMap<>();
-    for (String key : map.keySet()) {
-      result.put(key, MVAppendCore.collectElements(map.get(key)));
-    }
-    return result;
-  }
-
-  static Map<String, Object> mapAppendImpl(
-      Map<String, Object> firstMap, Map<String, Object> secondMap) {
-    Map<String, Object> result = new HashMap<>();
-
-    for (String key : mergeKeys(firstMap, secondMap)) {
-      result.put(key, MVAppendCore.collectElements(firstMap.get(key), secondMap.get(key)));
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return result;
-  }
+    public static class MapAppendImplementor implements NotNullImplementor {
 
-  private static Set<String> mergeKeys(
-      Map<String, Object> firstMap, Map<String, Object> secondMap) {
-    Set<String> keys = new HashSet<>();
-    keys.addAll(firstMap.keySet());
-    keys.addAll(secondMap.keySet());
-    return keys;
-  }
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Object mapAppend(Object map1, Object map2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> verifyMap(Object map) {
+        if (!(map instanceof Map)) {
+            throw new IllegalArgumentException("MAP_APPEND function requires both arguments to be MAP type");
+        }
+        return (Map<String, Object>) map;
+    }
+
+    static Map<String, Object> mapAppendImpl(Map<String, Object> map) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Map<String, Object> mapAppendImpl(Map<String, Object> firstMap, Map<String, Object> secondMap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static Set<String> mergeKeys(Map<String, Object> firstMap, Map<String, Object> secondMap) {
+        Set<String> keys = new HashSet<>();
+        keys.addAll(firstMap.keySet());
+        keys.addAll(secondMap.keySet());
+        return keys;
+    }
 }

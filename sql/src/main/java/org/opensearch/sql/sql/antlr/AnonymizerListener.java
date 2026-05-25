@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.sql.antlr;
 
 import static org.opensearch.sql.sql.antlr.parser.OpenSearchSQLLexer.BACKTICK_QUOTE_ID;
@@ -24,84 +23,43 @@ import static org.opensearch.sql.sql.antlr.parser.OpenSearchSQLLexer.TIMESTAMP;
 import static org.opensearch.sql.sql.antlr.parser.OpenSearchSQLLexer.TRUE;
 import static org.opensearch.sql.sql.antlr.parser.OpenSearchSQLLexer.TWO_DECIMAL;
 import static org.opensearch.sql.sql.antlr.parser.OpenSearchSQLLexer.ZERO_DECIMAL;
-
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.tree.ErrorNode;
 import org.antlr.v4.runtime.tree.ParseTreeListener;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
-/** Parse tree listener for anonymizing SQL requests. */
+/**
+ * Parse tree listener for anonymizing SQL requests.
+ */
 public class AnonymizerListener implements ParseTreeListener {
-  private String anonymizedQueryString = "";
-  private static final int NO_TYPE = -1;
-  private int previousType = NO_TYPE;
 
-  @Override
-  public void enterEveryRule(ParserRuleContext ctx) {}
+    private String anonymizedQueryString = "";
 
-  @Override
-  public void exitEveryRule(ParserRuleContext ctx) {}
+    private static final int NO_TYPE = -1;
 
-  @Override
-  public void visitTerminal(TerminalNode node) {
-    // In these situations don't add a space prior:
-    // 1. a DOT between two identifiers
-    // 2. before a comma
-    // 3. between equal comparison tokens: e.g <=
-    // 4.  between alt not equals: <>
-    int token = node.getSymbol().getType();
-    boolean isDotIdentifiers = token == DOT || previousType == DOT;
-    boolean isComma = token == COMMA;
-    boolean isEqualComparison =
-        ((token == EQUAL_SYMBOL)
-            && (previousType == LESS_SYMBOL
-                || previousType == GREATER_SYMBOL
-                || previousType == EXCLAMATION_SYMBOL));
-    boolean isNotEqualComparisonAlternative =
-        previousType == LESS_SYMBOL && token == GREATER_SYMBOL;
-    if (!isDotIdentifiers && !isComma && !isEqualComparison && !isNotEqualComparisonAlternative) {
-      anonymizedQueryString += " ";
+    private int previousType = NO_TYPE;
+
+    @Override
+    public void enterEveryRule(ParserRuleContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // anonymize the following tokens
-    switch (node.getSymbol().getType()) {
-      case ID:
-      case TIMESTAMP:
-      case BACKTICK_QUOTE_ID:
-        if (previousType == FROM) {
-          anonymizedQueryString += "table";
-        } else {
-          anonymizedQueryString += "identifier";
-        }
-        break;
-      case ZERO_DECIMAL:
-      case ONE_DECIMAL:
-      case TWO_DECIMAL:
-      case DECIMAL_LITERAL:
-      case REAL_LITERAL:
-        anonymizedQueryString += "number";
-        break;
-      case STRING_LITERAL:
-        anonymizedQueryString += "'string_literal'";
-        break;
-      case BOOLEAN:
-      case TRUE:
-      case FALSE:
-        anonymizedQueryString += "boolean_literal";
-        break;
-      case NO_TYPE:
-        // end of file
-        break;
-      default:
-        anonymizedQueryString += node.getText().toUpperCase();
+    @Override
+    public void exitEveryRule(ParserRuleContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    previousType = node.getSymbol().getType();
-  }
 
-  @Override
-  public void visitErrorNode(ErrorNode node) {}
+    @Override
+    public void visitTerminal(TerminalNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getAnonymizedQueryString() {
-    return "(" + anonymizedQueryString + ")";
-  }
+    @Override
+    public void visitErrorNode(ErrorNode node) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getAnonymizedQueryString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

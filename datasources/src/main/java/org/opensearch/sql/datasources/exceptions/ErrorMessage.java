@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.datasources.exceptions;
 
 import com.google.gson.Gson;
@@ -11,65 +10,61 @@ import lombok.Getter;
 import org.opensearch.core.rest.RestStatus;
 import org.opensearch.sql.utils.SerializeUtils;
 
-/** Error Message. */
+/**
+ * Error Message.
+ */
 public class ErrorMessage {
 
-  protected final Throwable exception;
+    protected final Throwable exception;
 
-  private final int status;
+    private final int status;
 
-  @Getter private final String type;
+    @Getter
+    private final String type;
 
-  @Getter private final String reason;
+    @Getter
+    private final String reason;
 
-  @Getter private final String details;
+    @Getter
+    private final String details;
 
-  /** Error Message Constructor. */
-  public ErrorMessage(Throwable exception, int status) {
-    this.exception = exception;
-    this.status = status;
-
-    this.type = fetchType();
-    this.reason = fetchReason();
-    this.details = fetchDetails();
-  }
-
-  private String fetchType() {
-    return exception.getClass().getSimpleName();
-  }
-
-  protected String fetchReason() {
-    if (status == RestStatus.TOO_MANY_REQUESTS.getStatus()) {
-      return "Too Many Requests";
+    /**
+     * Error Message Constructor.
+     */
+    public ErrorMessage(Throwable exception, int status) {
+        this.exception = exception;
+        this.status = status;
+        this.type = fetchType();
+        this.reason = fetchReason();
+        this.details = fetchDetails();
     }
-    return status == RestStatus.BAD_REQUEST.getStatus()
-        ? "Invalid Request"
-        : "There was internal problem at backend";
-  }
 
-  protected String fetchDetails() {
-    // Some exception prints internal information (full class name) which is security concern
-    return emptyStringIfNull(exception.getLocalizedMessage());
-  }
+    private String fetchType() {
+        return exception.getClass().getSimpleName();
+    }
 
-  private String emptyStringIfNull(String str) {
-    return str != null ? str : "";
-  }
+    protected String fetchReason() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    JsonObject jsonObject = new JsonObject();
-    jsonObject.addProperty("status", status);
-    jsonObject.add("error", getErrorAsJson());
-    Gson gson = SerializeUtils.getGsonBuilder().setPrettyPrinting().create();
-    return gson.toJson(jsonObject);
-  }
+    protected String fetchDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private JsonObject getErrorAsJson() {
-    JsonObject errorJson = new JsonObject();
-    errorJson.addProperty("type", type);
-    errorJson.addProperty("reason", reason);
-    errorJson.addProperty("details", details);
-    return errorJson;
-  }
+    private String emptyStringIfNull(String str) {
+        return str != null ? str : "";
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private JsonObject getErrorAsJson() {
+        JsonObject errorJson = new JsonObject();
+        errorJson.addProperty("type", type);
+        errorJson.addProperty("reason", reason);
+        errorJson.addProperty("details", details);
+        return errorJson;
+    }
 }

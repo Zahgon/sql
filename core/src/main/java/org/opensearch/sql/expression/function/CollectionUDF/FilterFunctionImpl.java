@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.CollectionUDF;
 
 import java.util.ArrayList;
@@ -25,46 +24,30 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * boolean. For example, array=array(1, 2, -1) filter(array, x -> x > 0) = [1, 2]
  */
 public class FilterFunctionImpl extends ImplementorUDF {
-  public FilterFunctionImpl() {
-    super(new FilterImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.ARG0;
-  }
+    public FilterFunctionImpl() {
+        super(new FilterImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class FilterImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ScalarFunctionImpl function =
-          (ScalarFunctionImpl)
-              ScalarFunctionImpl.create(
-                  Types.lookupMethod(FilterFunctionImpl.class, "eval", Object[].class));
-      return function.getImplementor().implement(translator, call, RexImpTable.NullAs.NULL);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static Object eval(Object... args) {
-    org.apache.calcite.linq4j.function.Function1 lambdaFunction =
-        (org.apache.calcite.linq4j.function.Function1) args[1];
-    List<Object> target = (List<Object>) args[0];
-    List<Object> results = new ArrayList<>();
-    try {
-      for (Object candidate : target) {
-        if ((Boolean) lambdaFunction.apply(candidate)) {
-          results.add(candidate);
-        }
-      }
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return results;
-  }
+
+    public static class FilterImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Object eval(Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

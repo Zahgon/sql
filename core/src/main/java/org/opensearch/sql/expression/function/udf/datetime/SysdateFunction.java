@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.prependFunctionProperties;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -38,37 +36,33 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class SysdateFunction extends ImplementorUDF {
 
-  public SysdateFunction() {
-    super(new SysdateImplementor(), NullPolicy.ANY);
-  }
+    public SysdateFunction() {
+        super(new SysdateImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.OPTIONAL_INTEGER;
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.TIMESTAMP_FORCE_NULLABLE;
-  }
-
-  public static class SysdateImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      List<Expression> operandsWithProperties =
-          prependFunctionProperties(translatedOperands, translator);
-      return Expressions.call(SysdateImplementor.class, "sysdate", operandsWithProperties);
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String sysdate(FunctionProperties properties) {
-      var localDateTime = DateTimeFunctions.formatNow(properties.getSystemClock(), 0);
-      return (String) new ExprTimestampValue(localDateTime).valueForCalcite();
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String sysdate(FunctionProperties properties, int precision) {
-      var localDateTime = DateTimeFunctions.formatNow(properties.getSystemClock(), precision);
-      return (String) new ExprTimestampValue(localDateTime).valueForCalcite();
+    public static class SysdateImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String sysdate(FunctionProperties properties) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String sysdate(FunctionProperties properties, int precision) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

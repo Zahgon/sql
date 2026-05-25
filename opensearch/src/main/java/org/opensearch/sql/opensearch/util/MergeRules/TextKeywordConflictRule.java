@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.util.MergeRules;
 
 import java.util.Map;
@@ -20,53 +19,28 @@ import org.opensearch.sql.opensearch.data.type.OpenSearchTextType;
  */
 public class TextKeywordConflictRule implements MergeRule {
 
-  @Override
-  public boolean isMatch(OpenSearchDataType source, OpenSearchDataType target) {
-    if (source == null || target == null) {
-      return false;
+    @Override
+    public boolean isMatch(OpenSearchDataType source, OpenSearchDataType target) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    MappingType sourceMapping = source.getMappingType();
-    MappingType targetMapping = target.getMappingType();
-    if (sourceMapping == null || targetMapping == null) {
-      return false;
-    }
-    // Match when one is text and the other is keyword
-    if (isTextLike(sourceMapping) && isKeyword(targetMapping)) {
-      return true;
-    }
-    if (isKeyword(sourceMapping) && isTextLike(targetMapping)) {
-      return true;
-    }
-    // Match when both are text but one has keyword subfields and the other does not
-    if (isTextLike(sourceMapping) && isTextLike(targetMapping)) {
-      boolean sourceHasKeywordSub = hasKeywordSubField(source);
-      boolean targetHasKeywordSub = hasKeywordSubField(target);
-      return sourceHasKeywordSub != targetHasKeywordSub;
-    }
-    return false;
-  }
 
-  @Override
-  public void mergeInto(
-      String key, OpenSearchDataType source, Map<String, OpenSearchDataType> target) {
-    // Always merge to text WITHOUT keyword subfields.
-    // This forces _source retrieval, which works for both text and keyword fields.
-    target.put(key, OpenSearchTextType.of());
-  }
-
-  private static boolean isTextLike(MappingType mappingType) {
-    return mappingType == MappingType.Text || mappingType == MappingType.MatchOnlyText;
-  }
-
-  private static boolean isKeyword(MappingType mappingType) {
-    return mappingType == MappingType.Keyword;
-  }
-
-  private static boolean hasKeywordSubField(OpenSearchDataType type) {
-    if (type instanceof OpenSearchTextType textType) {
-      return textType.getFields().values().stream()
-          .anyMatch(f -> f.getMappingType() == MappingType.Keyword);
+    @Override
+    public void mergeInto(String key, OpenSearchDataType source, Map<String, OpenSearchDataType> target) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
+
+    private static boolean isTextLike(MappingType mappingType) {
+        return mappingType == MappingType.Text || mappingType == MappingType.MatchOnlyText;
+    }
+
+    private static boolean isKeyword(MappingType mappingType) {
+        return mappingType == MappingType.Keyword;
+    }
+
+    private static boolean hasKeywordSubField(OpenSearchDataType type) {
+        if (type instanceof OpenSearchTextType textType) {
+            return textType.getFields().values().stream().anyMatch(f -> f.getMappingType() == MappingType.Keyword);
+        }
+        return false;
+    }
 }

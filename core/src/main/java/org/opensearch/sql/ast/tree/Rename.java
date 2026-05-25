@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -20,51 +19,47 @@ import org.opensearch.sql.calcite.plan.OpenSearchConstants;
 @EqualsAndHashCode(callSuper = false)
 @Getter
 public class Rename extends UnresolvedPlan {
-  private final List<Map> renameList;
-  private UnresolvedPlan child;
 
-  public Rename(List<Map> renameList, UnresolvedPlan child) {
-    this.renameList = renameList;
-    this.child = child;
-    validate();
-  }
+    private final List<Map> renameList;
 
-  public Rename(List<Map> renameList) {
-    this.renameList = renameList;
-    validate();
-  }
+    private UnresolvedPlan child;
 
-  private void validate() {
-    renameList.forEach(rename -> validate(rename.getTarget()));
-  }
-
-  private void validate(UnresolvedExpression expr) {
-    if (expr instanceof Field field) {
-      String name = field.getField().toString();
-      if (OpenSearchConstants.METADATAFIELD_TYPE_MAP.containsKey(name)) {
-        throw new IllegalArgumentException(
-            String.format("Cannot use metadata field [%s] in Rename command.", name));
-      }
+    public Rename(List<Map> renameList, UnresolvedPlan child) {
+        this.renameList = renameList;
+        this.child = child;
+        validate();
     }
-  }
 
-  @Override
-  public Rename attach(UnresolvedPlan child) {
-    if (null == this.child) {
-      this.child = child;
-    } else {
-      this.child.attach(child);
+    public Rename(List<Map> renameList) {
+        this.renameList = renameList;
+        validate();
     }
-    return this;
-  }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    private void validate() {
+        renameList.forEach(rename -> validate(rename.getTarget()));
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitRename(this, context);
-  }
+    private void validate(UnresolvedExpression expr) {
+        if (expr instanceof Field field) {
+            String name = field.getField().toString();
+            if (OpenSearchConstants.METADATAFIELD_TYPE_MAP.containsKey(name)) {
+                throw new IllegalArgumentException(String.format("Cannot use metadata field [%s] in Rename command.", name));
+            }
+        }
+    }
+
+    @Override
+    public Rename attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

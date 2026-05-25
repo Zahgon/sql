@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import java.time.LocalDate;
@@ -36,56 +35,40 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class PeriodNameFunction extends ImplementorUDF {
-  public PeriodNameFunction(TimeUnit periodUnit) {
-    super(new PeriodNameFunctionImplementor(periodUnit), NullPolicy.ANY);
-    if (!periodUnit.equals(TimeUnit.DAY) && !periodUnit.equals(TimeUnit.MONTH)) {
-      throw new IllegalArgumentException(
-          "PeriodName is only implemented for DAY and MONTH, but got: " + periodUnit);
-    }
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.STRING_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATE_OR_TIMESTAMP_OR_STRING;
-  }
-
-  public static class PeriodNameFunctionImplementor implements NotNullImplementor {
-    private final TimeUnit periodUnit;
-
-    public PeriodNameFunctionImplementor(TimeUnit periodUnit) {
-      super();
-      this.periodUnit = periodUnit;
+    public PeriodNameFunction(TimeUnit periodUnit) {
+        super(new PeriodNameFunctionImplementor(periodUnit), NullPolicy.ANY);
+        if (!periodUnit.equals(TimeUnit.DAY) && !periodUnit.equals(TimeUnit.MONTH)) {
+            throw new IllegalArgumentException("PeriodName is only implemented for DAY and MONTH, but got: " + periodUnit);
+        }
     }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ExprType dateType =
-          OpenSearchTypeFactory.convertRelDataTypeToExprType(
-              call.getOperands().getFirst().getType());
-      return Expressions.call(
-          PeriodNameFunctionImplementor.class,
-          "name",
-          translatedOperands.getFirst(),
-          Expressions.constant(periodUnit));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String name(String date, TimeUnit periodUnit) {
-      LocalDate localDate = new ExprDateValue(date).dateValue();
-
-      if (periodUnit.equals(TimeUnit.MONTH)) {
-        return localDate.getMonth().getDisplayName(TextStyle.FULL, Locale.getDefault());
-      } else if (periodUnit.equals(TimeUnit.DAY)) {
-        return localDate.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.getDefault());
-      } else {
-        throw new IllegalArgumentException(
-            "PeriodName is only implemented for DAY and MONTH, but got: " + periodUnit);
-      }
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static class PeriodNameFunctionImplementor implements NotNullImplementor {
+
+        private final TimeUnit periodUnit;
+
+        public PeriodNameFunctionImplementor(TimeUnit periodUnit) {
+            super();
+            this.periodUnit = periodUnit;
+        }
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String name(String date, TimeUnit periodUnit) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

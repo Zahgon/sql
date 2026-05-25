@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.udf.udaf;
 
 import java.util.ArrayList;
@@ -26,55 +25,42 @@ import org.opensearch.sql.calcite.udf.UserDefinedAggFunction;
  */
 public class ListAggFunction implements UserDefinedAggFunction<ListAggFunction.ListAccumulator> {
 
-  private static final int DEFAULT_LIMIT = 100;
+    private static final int DEFAULT_LIMIT = 100;
 
-  @Override
-  public ListAccumulator init() {
-    return new ListAccumulator();
-  }
-
-  @Override
-  public Object result(ListAccumulator accumulator) {
-    return accumulator.value();
-  }
-
-  @Override
-  public ListAccumulator add(ListAccumulator acc, Object... values) {
-    // Handle case where no values are passed
-    if (values == null || values.length == 0) {
-      return acc;
-    }
-
-    Object value = values[0];
-
-    // Filter out null values and enforce 100-item limit
-    if (value != null && acc.size() < DEFAULT_LIMIT) {
-      // Convert value to string, handling all types safely
-      String stringValue = String.valueOf(value);
-      acc.add(stringValue);
-    }
-
-    return acc;
-  }
-
-  public static class ListAccumulator implements Accumulator {
-    private final List<String> values;
-
-    public ListAccumulator() {
-      this.values = new ArrayList<>();
+    @Override
+    public ListAccumulator init() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public Object value(Object... argList) {
-      return values;
+    public Object result(ListAccumulator accumulator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void add(String value) {
-      values.add(value);
+    @Override
+    public ListAccumulator add(ListAccumulator acc, Object... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public int size() {
-      return values.size();
+    public static class ListAccumulator implements Accumulator {
+
+        private final List<String> values;
+
+        public ListAccumulator() {
+            this.values = new ArrayList<>();
+        }
+
+        @Override
+        public Object value(Object... argList) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void add(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public int size() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.math;
 
 import java.util.List;
@@ -28,48 +27,41 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * (INTEGER, INTEGER, INTEGER) -> STRING
  */
 public class ConvFunction extends ImplementorUDF {
-  public ConvFunction() {
-    super(new ConvImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.STRING_FORCE_NULLABLE;
-  }
+    public ConvFunction() {
+        super(new ConvImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_OR_INTEGER_INTEGER_INTEGER;
-  }
-
-  public static class ConvImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      RelDataType numberType = call.getOperands().getFirst().getType();
-      Expression number = translatedOperands.getFirst();
-      Expression fromBase = translatedOperands.get(1);
-      Expression toBase = translatedOperands.get(2);
-      if (numberType.getFamily() == SqlTypeFamily.NUMERIC) {
-        // Convert the first operand to String
-        number = Expressions.call(Expressions.box(number), "toString");
-      }
-      return Expressions.call(ConvImplementor.class, "conv", number, fromBase, toBase);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    /**
-     * Convert numStr from fromBase to toBase
-     *
-     * @param numStr the number to convert (case-insensitive for alphanumeric digits, may have a
-     *     leading '-')
-     * @param fromBase base of the input number (2 to 36)
-     * @param toBase target base (2 to 36)
-     * @return the converted number in the target base (uppercase), "0" if the input is invalid, or
-     *     null if bases are out of range.
-     */
-    @Strict
-    public static String conv(String numStr, int fromBase, int toBase) {
-      return Long.toString(Long.parseLong(numStr, fromBase), toBase);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static class ConvImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Convert numStr from fromBase to toBase
+         *
+         * @param numStr the number to convert (case-insensitive for alphanumeric digits, may have a
+         *     leading '-')
+         * @param fromBase base of the input number (2 to 36)
+         * @param toBase target base (2 to 36)
+         * @return the converted number in the target base (uppercase), "0" if the input is invalid, or
+         *     null if bases are out of range.
+         */
+        @Strict
+        public static String conv(String numStr, int fromBase, int toBase) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

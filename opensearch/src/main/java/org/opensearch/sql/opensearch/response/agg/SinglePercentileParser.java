@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.response.agg;
 
 import com.google.common.collect.Streams;
@@ -20,17 +19,11 @@ import org.opensearch.search.aggregations.metrics.Percentiles;
 @RequiredArgsConstructor
 public class SinglePercentileParser implements MetricParser {
 
-  @Getter private final String name;
+    @Getter
+    private final String name;
 
-  @Override
-  public List<Map<String, Object>> parse(Aggregation agg) {
-    return Collections.singletonList(
-        new HashMap<>(
-            Collections.singletonMap(
-                agg.getName(),
-                // TODO `Percentiles` implements interface
-                // `org.opensearch.search.aggregations.metrics.MultiValue`, but there is not
-                // method `values()` available in this interface. So we
-                Streams.stream(((Percentiles) agg).iterator()).findFirst().get().getValue())));
-  }
+    @Override
+    public List<Map<String, Object>> parse(Aggregation agg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

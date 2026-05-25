@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression;
 
 import org.opensearch.sql.expression.aggregation.Aggregator;
@@ -20,85 +19,79 @@ import org.opensearch.sql.expression.parse.ParseExpression;
  */
 public abstract class ExpressionNodeVisitor<T, C> {
 
-  public T visitNode(Expression node, C context) {
-    return null;
-  }
-
-  /**
-   * Visit children nodes in function arguments.
-   *
-   * @param node function node
-   * @param context context
-   * @return result
-   */
-  public T visitChildren(FunctionImplementation node, C context) {
-    T result = defaultResult();
-
-    for (Expression child : node.getArguments()) {
-      T childResult = child.accept(this, context);
-      result = aggregateResult(result, childResult);
+    public T visitNode(Expression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
 
-  private T defaultResult() {
-    return null;
-  }
+    /**
+     * Visit children nodes in function arguments.
+     *
+     * @param node function node
+     * @param context context
+     * @return result
+     */
+    public T visitChildren(FunctionImplementation node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private T aggregateResult(T aggregate, T nextResult) {
-    return nextResult;
-  }
+    private T defaultResult() {
+        return null;
+    }
 
-  public T visitLiteral(LiteralExpression node, C context) {
-    return visitNode(node, context);
-  }
+    private T aggregateResult(T aggregate, T nextResult) {
+        return nextResult;
+    }
 
-  public T visitNamed(NamedExpression node, C context) {
-    return node.getDelegated().accept(this, context);
-  }
+    public T visitLiteral(LiteralExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitHighlight(HighlightExpression node, C context) {
-    return visitNode(node, context);
-  }
+    public T visitNamed(NamedExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitReference(ReferenceExpression node, C context) {
-    return visitNode(node, context);
-  }
+    public T visitHighlight(HighlightExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitParse(ParseExpression node, C context) {
-    return visitNode(node, context);
-  }
+    public T visitReference(ReferenceExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitFunction(FunctionExpression node, C context) {
-    return visitChildren(node, context);
-  }
+    public T visitParse(ParseExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitAggregator(Aggregator<?> node, C context) {
-    return visitChildren(node, context);
-  }
+    public T visitFunction(FunctionExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitNamedAggregator(NamedAggregator node, C context) {
-    return visitChildren(node, context);
-  }
+    public T visitAggregator(Aggregator<?> node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Call visitFunction() by default rather than visitChildren(). This makes CASE/WHEN able to be
-   * handled:
-   *
-   * <ol>
-   *   <li>by visitFunction() if not overwritten: ex. FilterQueryBuilder
-   *   <li>by visitCase/When() otherwise if any special logic: ex. ExprReferenceOptimizer
-   * </ol>
-   */
-  public T visitCase(CaseClause node, C context) {
-    return visitFunction(node, context);
-  }
+    public T visitNamedAggregator(NamedAggregator node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitWhen(WhenClause node, C context) {
-    return visitFunction(node, context);
-  }
+    /**
+     * Call visitFunction() by default rather than visitChildren(). This makes CASE/WHEN able to be
+     * handled:
+     *
+     * <ol>
+     *   <li>by visitFunction() if not overwritten: ex. FilterQueryBuilder
+     *   <li>by visitCase/When() otherwise if any special logic: ex. ExprReferenceOptimizer
+     * </ol>
+     */
+    public T visitCase(CaseClause node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T visitNamedArgument(NamedArgumentExpression node, C context) {
-    return visitNode(node, context);
-  }
+    public T visitWhen(WhenClause node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public T visitNamedArgument(NamedArgumentExpression node, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

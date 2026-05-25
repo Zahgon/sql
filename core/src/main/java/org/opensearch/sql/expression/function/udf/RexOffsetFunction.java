@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.util.List;
@@ -21,74 +20,34 @@ import org.opensearch.sql.calcite.utils.PPLOperandTypes;
 import org.opensearch.sql.expression.function.ImplementorUDF;
 import org.opensearch.sql.expression.function.UDFOperandMetadata;
 
-/** Custom REX_OFFSET function for calculating regex match positions. */
+/**
+ * Custom REX_OFFSET function for calculating regex match positions.
+ */
 public final class RexOffsetFunction extends ImplementorUDF {
 
-  public RexOffsetFunction() {
-    super(new RexOffsetImplementor(), NullPolicy.ARG0);
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.VARCHAR_2000_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_STRING;
-  }
-
-  private static class RexOffsetImplementor implements NotNullImplementor {
+    public RexOffsetFunction() {
+        super(new RexOffsetImplementor(), NullPolicy.ARG0);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression field = translatedOperands.get(0);
-      Expression pattern = translatedOperands.get(1);
-
-      return Expressions.call(RexOffsetFunction.class, "calculateOffsets", field, pattern);
-    }
-  }
-
-  public static String calculateOffsets(String text, String patternStr) {
-    if (text == null || patternStr == null) {
-      return null;
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      Pattern pattern = Pattern.compile(patternStr);
-      Matcher matcher = pattern.matcher(text);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      if (!matcher.find()) {
-        return null;
-      }
+    private static class RexOffsetImplementor implements NotNullImplementor {
 
-      List<String> offsetPairs = new java.util.ArrayList<>();
-
-      Pattern namedGroupPattern = Pattern.compile("\\(\\?<([^>]+)>");
-      Matcher namedGroupMatcher = namedGroupPattern.matcher(patternStr);
-
-      int groupIndex = 1;
-
-      while (namedGroupMatcher.find()) {
-        String groupName = namedGroupMatcher.group(1);
-
-        if (groupIndex <= matcher.groupCount()) {
-          int start = matcher.start(groupIndex);
-          int end = matcher.end(groupIndex);
-
-          if (start >= 0 && end >= 0) {
-            offsetPairs.add(groupName + "=" + start + "-" + (end - 1));
-          }
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        groupIndex++;
-      }
-
-      java.util.Collections.sort(offsetPairs);
-      return offsetPairs.isEmpty() ? null : String.join("&", offsetPairs);
-    } catch (PatternSyntaxException e) {
-      throw new IllegalArgumentException(
-          "Invalid regex pattern in rex command: " + e.getMessage(), e);
     }
-  }
+
+    public static String calculateOffsets(String text, String patternStr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

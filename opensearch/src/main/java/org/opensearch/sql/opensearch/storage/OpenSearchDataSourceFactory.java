@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage;
 
 import lombok.RequiredArgsConstructor;
@@ -16,21 +15,20 @@ import org.opensearch.sql.storage.DataSourceFactory;
 @RequiredArgsConstructor
 public class OpenSearchDataSourceFactory implements DataSourceFactory {
 
-  /** OpenSearch client connection. */
-  private final OpenSearchClient client;
+    /**
+     * OpenSearch client connection.
+     */
+    private final OpenSearchClient client;
 
-  private final Settings settings;
+    private final Settings settings;
 
-  @Override
-  public DataSourceType getDataSourceType() {
-    return DataSourceType.OPENSEARCH;
-  }
+    @Override
+    public DataSourceType getDataSourceType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DataSource createDataSource(DataSourceMetadata metadata) {
-    return new DataSource(
-        metadata.getName(),
-        DataSourceType.OPENSEARCH,
-        new OpenSearchStorageEngine(client, settings));
-  }
+    @Override
+    public DataSource createDataSource(DataSourceMetadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.sort;
 
 import java.util.Map;
@@ -13,26 +12,28 @@ import org.apache.calcite.rel.type.RelDataType;
 import org.opensearch.script.NumberSortScript;
 import org.opensearch.search.lookup.SearchLookup;
 
-/** Calcite number sort script factory that generates leaf factory. */
+/**
+ * Calcite number sort script factory that generates leaf factory.
+ */
 @EqualsAndHashCode(callSuper = false)
 public class CalciteNumberSortScriptFactory implements NumberSortScript.Factory {
 
-  /** Generated code of calcite to execute. */
-  private final Function1<DataContext, Object[]> function;
+    /**
+     * Generated code of calcite to execute.
+     */
+    private final Function1<DataContext, Object[]> function;
 
-  public CalciteNumberSortScriptFactory(
-      Function1<DataContext, Object[]> function, RelDataType type) {
-    this.function = function;
-  }
+    public CalciteNumberSortScriptFactory(Function1<DataContext, Object[]> function, RelDataType type) {
+        this.function = function;
+    }
 
-  @Override
-  public boolean isResultDeterministic() {
-    // This implies the results are cacheable
-    return true;
-  }
+    @Override
+    public boolean isResultDeterministic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NumberSortScript.LeafFactory newFactory(Map<String, Object> params, SearchLookup lookup) {
-    return new CalciteNumberSortScriptLeafFactory(function, params, lookup);
-  }
+    @Override
+    public NumberSortScript.LeafFactory newFactory(Map<String, Object> params, SearchLookup lookup) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

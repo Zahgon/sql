@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.serde;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -41,97 +40,58 @@ import org.opensearch.sql.opensearch.executor.OpenSearchExecutionEngine.Operator
 @Getter
 public class RelJsonSerializer {
 
-  private final RelOptCluster cluster;
-  private static final ObjectMapper mapper = new ObjectMapper();
-  private static final TypeReference<LinkedHashMap<String, Object>> TYPE_REF =
-      new TypeReference<>() {};
-  private static volatile SqlOperatorTable pplSqlOperatorTable;
+    private final RelOptCluster cluster;
 
-  static {
-    mapper.configure(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, true);
-  }
+    private static final ObjectMapper mapper = new ObjectMapper();
 
-  public RelJsonSerializer(RelOptCluster cluster) {
-    this.cluster = cluster;
-  }
+    private static final TypeReference<LinkedHashMap<String, Object>> TYPE_REF = new TypeReference<>() {
+    };
 
-  private static SqlOperatorTable getPplSqlOperatorTable() {
-    if (pplSqlOperatorTable == null) {
-      synchronized (RelJsonSerializer.class) {
+    private static volatile SqlOperatorTable pplSqlOperatorTable;
+
+    static {
+        mapper.configure(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS, true);
+    }
+
+    public RelJsonSerializer(RelOptCluster cluster) {
+        this.cluster = cluster;
+    }
+
+    private static SqlOperatorTable getPplSqlOperatorTable() {
         if (pplSqlOperatorTable == null) {
-          pplSqlOperatorTable =
-              SqlOperatorTables.chain(
-                  PPLBuiltinOperators.instance(),
-                  SqlStdOperatorTable.instance(),
-                  OperatorTable.instance(),
-                  // Add a list of necessary SqlLibrary if needed
-                  SqlLibraryOperatorTableFactory.INSTANCE.getOperatorTable(
-                      SqlLibrary.MYSQL,
-                      SqlLibrary.BIG_QUERY,
-                      SqlLibrary.SPARK,
-                      SqlLibrary.POSTGRESQL));
+            synchronized (RelJsonSerializer.class) {
+                if (pplSqlOperatorTable == null) {
+                    pplSqlOperatorTable = SqlOperatorTables.chain(PPLBuiltinOperators.instance(), SqlStdOperatorTable.instance(), OperatorTable.instance(), // Add a list of necessary SqlLibrary if needed
+                    SqlLibraryOperatorTableFactory.INSTANCE.getOperatorTable(SqlLibrary.MYSQL, SqlLibrary.BIG_QUERY, SqlLibrary.SPARK, SqlLibrary.POSTGRESQL));
+                }
+            }
         }
-      }
+        return pplSqlOperatorTable;
     }
-    return pplSqlOperatorTable;
-  }
 
-  /**
-   * Serializes Calcite expressions and field types into a map object string.
-   *
-   * <p>This method:
-   * <li>Standardize the original RexNode
-   * <li>Convert RexNode objects to JSON strings.
-   * <li>Encodes the resulting map into a final object string
-   *
-   * @param rexNode pushed down RexNode
-   * @return serialized string of RexNode expression.
-   */
-  public String serialize(RexNode rexNode, ScriptParameterHelper parameterHelper) {
-    RexNode standardizedRexExpr =
-        RexStandardizer.standardizeRexNodeExpression(rexNode, parameterHelper);
-    try {
-      // Serialize RexNode and RelDataType by JSON
-      JsonBuilder jsonBuilder = new JsonBuilder();
-      RelJson relJson = ExtendedRelJson.create(jsonBuilder);
-      String rexNodeJson = jsonBuilder.toJsonString(relJson.toJson(standardizedRexExpr));
-
-      if (CalcitePlanContext.skipEncoding.get()) return rexNodeJson;
-      // Write bytes of all serializable contents
-      ByteArrayOutputStream output = new ByteArrayOutputStream();
-      ObjectOutputStream objectOutput = new ObjectOutputStream(output);
-      objectOutput.writeObject(rexNodeJson);
-      objectOutput.flush();
-      return Base64.getEncoder().encodeToString(output.toByteArray());
-    } catch (Exception e) {
-      throw new IllegalStateException("Failed to serialize RexNode: " + standardizedRexExpr, e);
+    /**
+     * Serializes Calcite expressions and field types into a map object string.
+     *
+     * <p>This method:
+     * <li>Standardize the original RexNode
+     * <li>Convert RexNode objects to JSON strings.
+     * <li>Encodes the resulting map into a final object string
+     *
+     * @param rexNode pushed down RexNode
+     * @return serialized string of RexNode expression.
+     */
+    public String serialize(RexNode rexNode, ScriptParameterHelper parameterHelper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Deserialize serialized map structure string into a map of RexNode, RelDataType and OpenSearch
-   * field types.
-   *
-   * @param struct input serialized map structure string
-   * @return map of RexNode, RelDataType and OpenSearch field types
-   */
-  public RexNode deserialize(String struct) {
-    String exprStr = null;
-    try {
-      ByteArrayInputStream input = new ByteArrayInputStream(Base64.getDecoder().decode(struct));
-      ObjectInputStream objectInput = new ObjectInputStream(input);
-      exprStr = (String) objectInput.readObject();
-
-      // Deserialize RelDataType and RexNode by JSON
-      RelJson relJson = ExtendedRelJson.create((JsonBuilder) null);
-      relJson =
-          relJson
-              .withInputTranslator(ExtendedRelJson::translateInput)
-              .withOperatorTable(getPplSqlOperatorTable());
-      Map<String, Object> exprMap = mapper.readValue(exprStr, TYPE_REF);
-      return relJson.toRex(cluster, exprMap);
-    } catch (Exception e) {
-      throw new IllegalStateException("Failed to deserialize RexNode " + exprStr, e);
+    /**
+     * Deserialize serialized map structure string into a map of RexNode, RelDataType and OpenSearch
+     * field types.
+     *
+     * @param struct input serialized map structure string
+     * @return map of RexNode, RelDataType and OpenSearch field types
+     */
+    public RexNode deserialize(String struct) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

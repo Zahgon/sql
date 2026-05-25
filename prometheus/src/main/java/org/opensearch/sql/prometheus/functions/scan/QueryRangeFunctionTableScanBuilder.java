@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.prometheus.functions.scan;
 
 import lombok.AllArgsConstructor;
@@ -21,17 +20,17 @@ import org.opensearch.sql.storage.read.TableScanBuilder;
 @AllArgsConstructor
 public class QueryRangeFunctionTableScanBuilder extends TableScanBuilder {
 
-  private final PrometheusClient prometheusClient;
+    private final PrometheusClient prometheusClient;
 
-  private final PrometheusQueryRequest prometheusQueryRequest;
+    private final PrometheusQueryRequest prometheusQueryRequest;
 
-  @Override
-  public TableScanOperator build() {
-    return new QueryRangeFunctionTableScanOperator(prometheusClient, prometheusQueryRequest);
-  }
+    @Override
+    public TableScanOperator build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean pushDownProject(LogicalProject project) {
-    return true;
-  }
+    @Override
+    public boolean pushDownProject(LogicalProject project) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

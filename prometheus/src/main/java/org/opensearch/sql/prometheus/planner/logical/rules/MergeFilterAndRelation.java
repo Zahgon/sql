@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.prometheus.planner.logical.rules;
 
 import static com.facebook.presto.matching.Pattern.typeOf;
 import static org.opensearch.sql.planner.optimizer.pattern.Patterns.source;
-
 import com.facebook.presto.matching.Capture;
 import com.facebook.presto.matching.Captures;
 import com.facebook.presto.matching.Pattern;
@@ -17,31 +15,30 @@ import org.opensearch.sql.planner.logical.LogicalRelation;
 import org.opensearch.sql.planner.optimizer.Rule;
 import org.opensearch.sql.prometheus.planner.logical.PrometheusLogicalMetricScan;
 
-/** Merge Filter -- Relation to LogicalMetricScan. */
+/**
+ * Merge Filter -- Relation to LogicalMetricScan.
+ */
 public class MergeFilterAndRelation implements Rule<LogicalFilter> {
 
-  private final Capture<LogicalRelation> relationCapture;
-  private final Pattern<LogicalFilter> pattern;
+    private final Capture<LogicalRelation> relationCapture;
 
-  /** Constructor of MergeFilterAndRelation. */
-  public MergeFilterAndRelation() {
-    this.relationCapture = Capture.newCapture();
-    this.pattern =
-        typeOf(LogicalFilter.class)
-            .with(source().matching(typeOf(LogicalRelation.class).capturedAs(relationCapture)));
-  }
+    private final Pattern<LogicalFilter> pattern;
 
-  @Override
-  public Pattern<LogicalFilter> pattern() {
-    return pattern;
-  }
+    /**
+     * Constructor of MergeFilterAndRelation.
+     */
+    public MergeFilterAndRelation() {
+        this.relationCapture = Capture.newCapture();
+        this.pattern = typeOf(LogicalFilter.class).with(source().matching(typeOf(LogicalRelation.class).capturedAs(relationCapture)));
+    }
 
-  @Override
-  public LogicalPlan apply(LogicalFilter filter, Captures captures) {
-    LogicalRelation relation = captures.get(relationCapture);
-    return PrometheusLogicalMetricScan.builder()
-        .metricName(relation.getRelationName())
-        .filter(filter.getCondition())
-        .build();
-  }
+    @Override
+    public Pattern<LogicalFilter> pattern() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public LogicalPlan apply(LogicalFilter filter, Captures captures) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

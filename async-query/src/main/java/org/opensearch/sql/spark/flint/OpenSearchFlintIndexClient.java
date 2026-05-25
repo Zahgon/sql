@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.flint;
 
 import lombok.RequiredArgsConstructor;
@@ -14,14 +13,13 @@ import org.opensearch.transport.client.Client;
 
 @RequiredArgsConstructor
 public class OpenSearchFlintIndexClient implements FlintIndexClient {
-  private static final Logger LOG = LogManager.getLogger();
 
-  private final Client client;
+    private static final Logger LOG = LogManager.getLogger();
 
-  @Override
-  public void deleteIndex(String indexName) {
-    DeleteIndexRequest request = new DeleteIndexRequest().indices(indexName);
-    AcknowledgedResponse response = client.admin().indices().delete(request).actionGet();
-    LOG.info("OpenSearch index delete result: {}", response.isAcknowledged());
-  }
+    private final Client client;
+
+    @Override
+    public void deleteIndex(String indexName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

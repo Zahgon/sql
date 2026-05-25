@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.transport;
 
 import java.util.Set;
@@ -22,77 +21,55 @@ import org.opensearch.sql.protocol.response.format.JsonResponseFormatter;
 import org.opensearch.tasks.Task;
 import org.opensearch.transport.TransportService;
 
-public class TransportGetDataSourceAction
-    extends HandledTransportAction<GetDataSourceActionRequest, GetDataSourceActionResponse> {
+public class TransportGetDataSourceAction extends HandledTransportAction<GetDataSourceActionRequest, GetDataSourceActionResponse> {
 
-  public static final String NAME = "cluster:admin/opensearch/ql/datasources/read";
-  public static final ActionType<GetDataSourceActionResponse> ACTION_TYPE =
-      new ActionType<>(NAME, GetDataSourceActionResponse::new);
+    public static final String NAME = "cluster:admin/opensearch/ql/datasources/read";
 
-  private final DataSourceService dataSourceService;
+    public static final ActionType<GetDataSourceActionResponse> ACTION_TYPE = new ActionType<>(NAME, GetDataSourceActionResponse::new);
 
-  /**
-   * TransportGetDataSourceAction action for getting datasource.
-   *
-   * @param transportService transportService.
-   * @param actionFilters actionFilters.
-   * @param dataSourceService dataSourceService.
-   */
-  @Inject
-  public TransportGetDataSourceAction(
-      TransportService transportService,
-      ActionFilters actionFilters,
-      DataSourceServiceImpl dataSourceService) {
-    super(
-        TransportGetDataSourceAction.NAME,
-        transportService,
-        actionFilters,
-        GetDataSourceActionRequest::new);
-    this.dataSourceService = dataSourceService;
-  }
+    private final DataSourceService dataSourceService;
 
-  @Override
-  protected void doExecute(
-      Task task,
-      GetDataSourceActionRequest request,
-      ActionListener<GetDataSourceActionResponse> actionListener) {
-    try {
-      String responseContent;
-      if (request.getDataSourceName() == null) {
-        responseContent = handleGetAllDataSourcesRequest();
-
-      } else {
-        responseContent = handleSingleDataSourceRequest(request.getDataSourceName());
-      }
-      actionListener.onResponse(new GetDataSourceActionResponse(responseContent));
-    } catch (Exception e) {
-      actionListener.onFailure(e);
+    /**
+     * TransportGetDataSourceAction action for getting datasource.
+     *
+     * @param transportService transportService.
+     * @param actionFilters actionFilters.
+     * @param dataSourceService dataSourceService.
+     */
+    @Inject
+    public TransportGetDataSourceAction(TransportService transportService, ActionFilters actionFilters, DataSourceServiceImpl dataSourceService) {
+        super(TransportGetDataSourceAction.NAME, transportService, actionFilters, GetDataSourceActionRequest::new);
+        this.dataSourceService = dataSourceService;
     }
-  }
 
-  private String handleGetAllDataSourcesRequest() {
-    String responseContent;
-    Set<DataSourceMetadata> dataSourceMetadataSet = dataSourceService.getDataSourceMetadata(false);
-    responseContent =
-        new JsonResponseFormatter<Set<DataSourceMetadata>>(JsonResponseFormatter.Style.PRETTY) {
-          @Override
-          protected Object buildJsonObject(Set<DataSourceMetadata> response) {
-            return response;
-          }
+    @Override
+    protected void doExecute(Task task, GetDataSourceActionRequest request, ActionListener<GetDataSourceActionResponse> actionListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String handleGetAllDataSourcesRequest() {
+        String responseContent;
+        Set<DataSourceMetadata> dataSourceMetadataSet = dataSourceService.getDataSourceMetadata(false);
+        responseContent = new JsonResponseFormatter<Set<DataSourceMetadata>>(JsonResponseFormatter.Style.PRETTY) {
+
+            @Override
+            protected Object buildJsonObject(Set<DataSourceMetadata> response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         }.format(dataSourceMetadataSet);
-    return responseContent;
-  }
+        return responseContent;
+    }
 
-  private String handleSingleDataSourceRequest(String datasourceName) {
-    String responseContent;
-    DataSourceMetadata dataSourceMetadata = dataSourceService.getDataSourceMetadata(datasourceName);
-    responseContent =
-        new JsonResponseFormatter<DataSourceMetadata>(JsonResponseFormatter.Style.PRETTY) {
-          @Override
-          protected Object buildJsonObject(DataSourceMetadata response) {
-            return response;
-          }
+    private String handleSingleDataSourceRequest(String datasourceName) {
+        String responseContent;
+        DataSourceMetadata dataSourceMetadata = dataSourceService.getDataSourceMetadata(datasourceName);
+        responseContent = new JsonResponseFormatter<DataSourceMetadata>(JsonResponseFormatter.Style.PRETTY) {
+
+            @Override
+            protected Object buildJsonObject(DataSourceMetadata response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         }.format(dataSourceMetadata);
-    return responseContent;
-  }
+        return responseContent;
+    }
 }

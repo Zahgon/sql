@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.filter;
 
 import java.util.Map;
@@ -24,37 +23,29 @@ import org.opensearch.sql.opensearch.storage.script.core.ExpressionScript;
 @EqualsAndHashCode(callSuper = false)
 class ExpressionFilterScript extends FilterScript {
 
-  /** Expression Script. */
-  private final ExpressionScript expressionScript;
+    /**
+     * Expression Script.
+     */
+    private final ExpressionScript expressionScript;
 
-  public ExpressionFilterScript(
-      Expression expression,
-      SearchLookup lookup,
-      LeafReaderContext context,
-      Map<String, Object> params) {
-    super(params, lookup, context);
-    this.expressionScript = new ExpressionScript(expression);
-  }
-
-  @Override
-  public boolean execute() {
-    return expressionScript.execute(this::getDoc, this::evaluateExpression).booleanValue();
-  }
-
-  private ExprValue evaluateExpression(
-      Expression expression, Environment<Expression, ExprValue> valueEnv) {
-    ExprValue result = expression.valueOf(valueEnv);
-    if (result.isNull()) {
-      return ExprBooleanValue.of(false);
+    public ExpressionFilterScript(Expression expression, SearchLookup lookup, LeafReaderContext context, Map<String, Object> params) {
+        super(params, lookup, context);
+        this.expressionScript = new ExpressionScript(expression);
     }
 
-    if (result.type() != ExprCoreType.BOOLEAN) {
-      throw new IllegalStateException(
-          String.format(
-              "Expression has wrong result type instead of boolean: "
-                  + "expression [%s], result [%s]",
-              expression, result));
+    @Override
+    public boolean execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
+
+    private ExprValue evaluateExpression(Expression expression, Environment<Expression, ExprValue> valueEnv) {
+        ExprValue result = expression.valueOf(valueEnv);
+        if (result.isNull()) {
+            return ExprBooleanValue.of(false);
+        }
+        if (result.type() != ExprCoreType.BOOLEAN) {
+            throw new IllegalStateException(String.format("Expression has wrong result type instead of boolean: " + "expression [%s], result [%s]", expression, result));
+        }
+        return result;
+    }
 }

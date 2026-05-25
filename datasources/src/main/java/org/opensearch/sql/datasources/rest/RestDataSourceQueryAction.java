@@ -4,14 +4,12 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.rest;
 
 import static org.opensearch.core.rest.RestStatus.BAD_REQUEST;
 import static org.opensearch.core.rest.RestStatus.INTERNAL_SERVER_ERROR;
 import static org.opensearch.core.rest.RestStatus.NOT_FOUND;
 import static org.opensearch.rest.RestRequest.Method.*;
-
 import com.google.common.collect.ImmutableList;
 import java.io.IOException;
 import java.util.List;
@@ -46,301 +44,155 @@ import org.opensearch.transport.client.node.NodeClient;
 @RequiredArgsConstructor
 public class RestDataSourceQueryAction extends BaseRestHandler {
 
-  public static final String DATASOURCE_ACTIONS = "datasource_actions";
-  public static final String BASE_DATASOURCE_ACTION_URL = "/_plugins/_query/_datasources";
+    public static final String DATASOURCE_ACTIONS = "datasource_actions";
 
-  private static final Logger LOG = LogManager.getLogger(RestDataSourceQueryAction.class);
+    public static final String BASE_DATASOURCE_ACTION_URL = "/_plugins/_query/_datasources";
 
-  private final OpenSearchSettings settings;
+    private static final Logger LOG = LogManager.getLogger(RestDataSourceQueryAction.class);
 
-  @Override
-  public String getName() {
-    return DATASOURCE_ACTIONS;
-  }
+    private final OpenSearchSettings settings;
 
-  @Override
-  public List<Route> routes() {
-    return ImmutableList.of(
-
-        /*
-         *
-         * Create a new datasource.
-         * Request URL: POST
-         * Request body:
-         * Ref [org.opensearch.sql.plugin.transport.datasource.model.CreateDataSourceActionRequest]
-         * Response body:
-         * Ref [org.opensearch.sql.plugin.transport.datasource.model.CreateDataSourceActionResponse]
-         */
-        new Route(POST, BASE_DATASOURCE_ACTION_URL),
-
-        /*
-         * GET datasources
-         * Request URL: GET
-         * Request body:
-         * Ref [org.opensearch.sql.plugin.transport.datasource.model.GetDataSourceActionRequest]
-         * Response body:
-         * Ref [org.opensearch.sql.plugin.transport.datasource.model.GetDataSourceActionResponse]
-         */
-        new Route(
-            GET,
-            String.format(Locale.ROOT, "%s/{%s}", BASE_DATASOURCE_ACTION_URL, "dataSourceName")),
-        new Route(GET, BASE_DATASOURCE_ACTION_URL),
-
-        /*
-         * PUT datasources
-         * Request body:
-         * Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.UpdateDataSourceActionRequest]
-         * Response body:
-         * Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.UpdateDataSourceActionResponse]
-         */
-        new Route(PUT, BASE_DATASOURCE_ACTION_URL),
-
-        /*
-         * PATCH datasources
-         * Request body:
-         * Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.PatchDataSourceActionRequest]
-         * Response body:
-         * Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.PatchDataSourceActionResponse]
-         */
-        new Route(PATCH, BASE_DATASOURCE_ACTION_URL),
-
-        /*
-         * DELETE datasources
-         * Request body: Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.DeleteDataSourceActionRequest]
-         * Response body: Ref
-         * [org.opensearch.sql.plugin.transport.datasource.model.DeleteDataSourceActionResponse]
-         */
-        new Route(
-            DELETE,
-            String.format(Locale.ROOT, "%s/{%s}", BASE_DATASOURCE_ACTION_URL, "dataSourceName")));
-  }
-
-  @Override
-  protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient)
-      throws IOException {
-    if (!enabled()) {
-      return disabledError(restRequest);
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    switch (restRequest.method()) {
-      case POST:
-        return executePostRequest(restRequest, nodeClient);
-      case GET:
-        return executeGetRequest(restRequest, nodeClient);
-      case PUT:
-        return executeUpdateRequest(restRequest, nodeClient);
-      case DELETE:
-        return executeDeleteRequest(restRequest, nodeClient);
-      case PATCH:
-        return executePatchRequest(restRequest, nodeClient);
-      default:
-        return restChannel ->
-            restChannel.sendResponse(
-                new BytesRestResponse(
-                    RestStatus.METHOD_NOT_ALLOWED, String.valueOf(restRequest.method())));
+
+    @Override
+    public List<Route> routes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private RestChannelConsumer executePostRequest(RestRequest restRequest, NodeClient nodeClient)
-      throws IOException {
-    MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_CREATION_REQ_COUNT);
-    DataSourceMetadata dataSourceMetadata =
-        XContentParserUtils.toDataSourceMetadata(restRequest.contentParser());
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportCreateDataSourceAction.ACTION_TYPE,
-                    new CreateDataSourceActionRequest(dataSourceMetadata),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          CreateDataSourceActionResponse createDataSourceActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.CREATED,
-                                "application/json; charset=UTF-8",
-                                createDataSourceActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel);
-                      }
-                    }));
-  }
-
-  private RestChannelConsumer executeGetRequest(RestRequest restRequest, NodeClient nodeClient) {
-    MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_GET_REQ_COUNT);
-    String dataSourceName = restRequest.param("dataSourceName");
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportGetDataSourceAction.ACTION_TYPE,
-                    new GetDataSourceActionRequest(dataSourceName),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          GetDataSourceActionResponse getDataSourceActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                getDataSourceActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel);
-                      }
-                    }));
-  }
-
-  private RestChannelConsumer executeUpdateRequest(RestRequest restRequest, NodeClient nodeClient)
-      throws IOException {
-    MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_PUT_REQ_COUNT);
-    DataSourceMetadata dataSourceMetadata =
-        XContentParserUtils.toDataSourceMetadata(restRequest.contentParser());
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportUpdateDataSourceAction.ACTION_TYPE,
-                    new UpdateDataSourceActionRequest(dataSourceMetadata),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          UpdateDataSourceActionResponse updateDataSourceActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                updateDataSourceActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel);
-                      }
-                    }));
-  }
-
-  private RestChannelConsumer executePatchRequest(RestRequest restRequest, NodeClient nodeClient)
-      throws IOException {
-    MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_PATCH_REQ_COUNT);
-    Map<String, Object> dataSourceData = XContentParserUtils.toMap(restRequest.contentParser());
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportPatchDataSourceAction.ACTION_TYPE,
-                    new PatchDataSourceActionRequest(dataSourceData),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          PatchDataSourceActionResponse patchDataSourceActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                patchDataSourceActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel);
-                      }
-                    }));
-  }
-
-  private RestChannelConsumer executeDeleteRequest(RestRequest restRequest, NodeClient nodeClient) {
-    MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_DELETE_REQ_COUNT);
-    String dataSourceName = restRequest.param("dataSourceName");
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportDeleteDataSourceAction.ACTION_TYPE,
-                    new DeleteDataSourceActionRequest(dataSourceName),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(
-                          DeleteDataSourceActionResponse deleteDataSourceActionResponse) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.NO_CONTENT,
-                                "application/json; charset=UTF-8",
-                                deleteDataSourceActionResponse.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel);
-                      }
-                    }));
-  }
-
-  private void handleException(Exception e, RestChannel restChannel) {
-    if (e instanceof DataSourceNotFoundException) {
-      MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
-      reportError(restChannel, e, NOT_FOUND);
-    } else if (e instanceof OpenSearchSecurityException) {
-      MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
-      OpenSearchSecurityException exception = (OpenSearchSecurityException) e;
-      reportError(restChannel, exception, exception.status());
-    } else if (e instanceof OpenSearchException) {
-      MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_SYS);
-      OpenSearchException exception = (OpenSearchException) e;
-      reportError(restChannel, exception, exception.status());
-    } else {
-      LOG.error("Error happened during request handling", e);
-      if (isClientError(e)) {
-        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
-        reportError(restChannel, e, BAD_REQUEST);
-      } else {
-        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_SYS);
-        reportError(restChannel, e, INTERNAL_SERVER_ERROR);
-      }
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
-    channel.sendResponse(
-        new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
-  }
+    private RestChannelConsumer executePostRequest(RestRequest restRequest, NodeClient nodeClient) throws IOException {
+        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_CREATION_REQ_COUNT);
+        DataSourceMetadata dataSourceMetadata = XContentParserUtils.toDataSourceMetadata(restRequest.contentParser());
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportCreateDataSourceAction.ACTION_TYPE, new CreateDataSourceActionRequest(dataSourceMetadata), new ActionListener<>() {
 
-  private static boolean isClientError(Exception e) {
-    return e instanceof NullPointerException
-        // NPE is hard to differentiate but more likely caused by bad query
-        || e instanceof IllegalArgumentException
-        || e instanceof IllegalStateException;
-  }
+            @Override
+            public void onResponse(CreateDataSourceActionResponse createDataSourceActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-  private boolean enabled() {
-    return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
-  }
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
 
-  private RestChannelConsumer disabledError(RestRequest request) {
+    private RestChannelConsumer executeGetRequest(RestRequest restRequest, NodeClient nodeClient) {
+        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_GET_REQ_COUNT);
+        String dataSourceName = restRequest.param("dataSourceName");
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportGetDataSourceAction.ACTION_TYPE, new GetDataSourceActionRequest(dataSourceName), new ActionListener<>() {
 
-    RestRequestUtil.consumeAllRequestParameters(request);
+            @Override
+            public void onResponse(GetDataSourceActionResponse getDataSourceActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-    return channel -> {
-      reportError(
-          channel,
-          new OpenSearchStatusException(
-              String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue()),
-              BAD_REQUEST),
-          BAD_REQUEST);
-    };
-  }
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private RestChannelConsumer executeUpdateRequest(RestRequest restRequest, NodeClient nodeClient) throws IOException {
+        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_PUT_REQ_COUNT);
+        DataSourceMetadata dataSourceMetadata = XContentParserUtils.toDataSourceMetadata(restRequest.contentParser());
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportUpdateDataSourceAction.ACTION_TYPE, new UpdateDataSourceActionRequest(dataSourceMetadata), new ActionListener<>() {
+
+            @Override
+            public void onResponse(UpdateDataSourceActionResponse updateDataSourceActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private RestChannelConsumer executePatchRequest(RestRequest restRequest, NodeClient nodeClient) throws IOException {
+        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_PATCH_REQ_COUNT);
+        Map<String, Object> dataSourceData = XContentParserUtils.toMap(restRequest.contentParser());
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportPatchDataSourceAction.ACTION_TYPE, new PatchDataSourceActionRequest(dataSourceData), new ActionListener<>() {
+
+            @Override
+            public void onResponse(PatchDataSourceActionResponse patchDataSourceActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private RestChannelConsumer executeDeleteRequest(RestRequest restRequest, NodeClient nodeClient) {
+        MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_DELETE_REQ_COUNT);
+        String dataSourceName = restRequest.param("dataSourceName");
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportDeleteDataSourceAction.ACTION_TYPE, new DeleteDataSourceActionRequest(dataSourceName), new ActionListener<>() {
+
+            @Override
+            public void onResponse(DeleteDataSourceActionResponse deleteDataSourceActionResponse) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private void handleException(Exception e, RestChannel restChannel) {
+        if (e instanceof DataSourceNotFoundException) {
+            MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
+            reportError(restChannel, e, NOT_FOUND);
+        } else if (e instanceof OpenSearchSecurityException) {
+            MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
+            OpenSearchSecurityException exception = (OpenSearchSecurityException) e;
+            reportError(restChannel, exception, exception.status());
+        } else if (e instanceof OpenSearchException) {
+            MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_SYS);
+            OpenSearchException exception = (OpenSearchException) e;
+            reportError(restChannel, exception, exception.status());
+        } else {
+            LOG.error("Error happened during request handling", e);
+            if (isClientError(e)) {
+                MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_CUS);
+                reportError(restChannel, e, BAD_REQUEST);
+            } else {
+                MetricUtils.incrementNumericalMetric(MetricName.DATASOURCE_FAILED_REQ_COUNT_SYS);
+                reportError(restChannel, e, INTERNAL_SERVER_ERROR);
+            }
+        }
+    }
+
+    private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
+        channel.sendResponse(new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
+    }
+
+    private static boolean isClientError(Exception e) {
+        return e instanceof NullPointerException || // NPE is hard to differentiate but more likely caused by bad query
+        e instanceof IllegalArgumentException || e instanceof IllegalStateException;
+    }
+
+    private boolean enabled() {
+        return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
+    }
+
+    private RestChannelConsumer disabledError(RestRequest request) {
+        RestRequestUtil.consumeAllRequestParameters(request);
+        return channel -> {
+            reportError(channel, new OpenSearchStatusException(String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue()), BAD_REQUEST), BAD_REQUEST);
+        };
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.rest;
 
 import static org.opensearch.core.rest.RestStatus.BAD_REQUEST;
@@ -10,7 +9,6 @@ import static org.opensearch.core.rest.RestStatus.INTERNAL_SERVER_ERROR;
 import static org.opensearch.rest.RestRequest.Method.DELETE;
 import static org.opensearch.rest.RestRequest.Method.GET;
 import static org.opensearch.rest.RestRequest.Method.POST;
-
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Locale;
@@ -49,199 +47,92 @@ import org.opensearch.transport.client.node.NodeClient;
 @RequiredArgsConstructor
 public class RestDirectQueryResourcesManagementAction extends BaseRestHandler {
 
-  public static final String DIRECT_QUERY_RESOURCES_ACTIONS = "direct_query_resources_actions";
-  public static final String BASE_DIRECT_QUERY_RESOURCES_URL =
-      "/_plugins/_directquery/_resources/{dataSource}";
+    public static final String DIRECT_QUERY_RESOURCES_ACTIONS = "direct_query_resources_actions";
 
-  private static final Logger LOG =
-      LogManager.getLogger(RestDirectQueryResourcesManagementAction.class);
-  private final OpenSearchSettings settings;
+    public static final String BASE_DIRECT_QUERY_RESOURCES_URL = "/_plugins/_directquery/_resources/{dataSource}";
 
-  @Override
-  public String getName() {
-    return DIRECT_QUERY_RESOURCES_ACTIONS;
-  }
+    private static final Logger LOG = LogManager.getLogger(RestDirectQueryResourcesManagementAction.class);
 
-  // TODO: Update these routes to be more generic and move away from prometheus
-  @Override
-  public List<Route> routes() {
-    return ImmutableList.of(
-        // Ruler API routes (more specific, listed first)
-        new Route(
-            GET,
-            String.format(
-                Locale.ROOT, "%s/api/v1/rules/{namespace}", BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            POST,
-            String.format(
-                Locale.ROOT, "%s/api/v1/rules/{namespace}", BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            DELETE,
-            String.format(
-                Locale.ROOT, "%s/api/v1/rules/{namespace}", BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            DELETE,
-            String.format(
-                Locale.ROOT,
-                "%s/api/v1/rules/{namespace}/{groupName}",
-                BASE_DIRECT_QUERY_RESOURCES_URL)),
-        // Generic resource routes
-        new Route(
-            GET,
-            String.format(
-                Locale.ROOT, "%s/api/v1/{resourceType}", BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            GET,
-            String.format(
-                Locale.ROOT,
-                "%s/api/v1/{resourceType}/{resourceName}/values",
-                BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            GET,
-            String.format(
-                Locale.ROOT,
-                "%s/alertmanager/api/v2/alerts/groups",
-                BASE_DIRECT_QUERY_RESOURCES_URL)),
-        new Route(
-            GET,
-            String.format(
-                Locale.ROOT,
-                "%s/alertmanager/api/v2/{resourceType}",
-                BASE_DIRECT_QUERY_RESOURCES_URL)),
-        // Create alert silences
-        new Route(
-            POST,
-            String.format(
-                Locale.ROOT,
-                "%s/alertmanager/api/v2/{resourceType}",
-                BASE_DIRECT_QUERY_RESOURCES_URL)),
-        // Expire (delete) a specific silence
-        new Route(
-            DELETE,
-            String.format(
-                Locale.ROOT,
-                "%s/alertmanager/api/v2/silence/{silenceID}",
-                BASE_DIRECT_QUERY_RESOURCES_URL)));
-  }
+    private final OpenSearchSettings settings;
 
-  @Override
-  protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient) {
-    if (!dataSourcesEnabled()) {
-      return dataSourcesDisabledError(restRequest);
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    switch (restRequest.method()) {
-      case GET:
-        return executeGetResourcesRequest(restRequest, nodeClient);
-      case POST:
-      case DELETE:
-        return executeWriteResourcesRequest(restRequest, nodeClient);
-      default:
-        return restChannel ->
-            restChannel.sendResponse(
-                new BytesRestResponse(
-                    RestStatus.METHOD_NOT_ALLOWED, String.valueOf(restRequest.method())));
+    // TODO: Update these routes to be more generic and move away from prometheus
+    @Override
+    public List<Route> routes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private RestChannelConsumer executeGetResourcesRequest(
-      RestRequest restRequest, NodeClient nodeClient) {
-    GetDirectQueryResourcesRequest directQueryRequest =
-        DirectQueryResourcesRequestConverter.toGetDirectRestRequest(restRequest);
-
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportGetDirectQueryResourcesRequestAction.ACTION_TYPE,
-                    new ReadDirectQueryResourcesActionRequest(directQueryRequest),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(ReadDirectQueryResourcesActionResponse response) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                response.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel, restRequest.method());
-                      }
-                    }));
-  }
-
-  private RestChannelConsumer executeWriteResourcesRequest(
-      RestRequest restRequest, NodeClient nodeClient) {
-    WriteDirectQueryResourcesRequest directQueryRequest =
-        DirectQueryResourcesRequestConverter.toWriteDirectRestRequest(restRequest);
-
-    return restChannel ->
-        Scheduler.schedule(
-            nodeClient,
-            () ->
-                nodeClient.execute(
-                    TransportWriteDirectQueryResourcesRequestAction.ACTION_TYPE,
-                    new WriteDirectQueryResourcesActionRequest(directQueryRequest),
-                    new ActionListener<>() {
-                      @Override
-                      public void onResponse(WriteDirectQueryResourcesActionResponse response) {
-                        restChannel.sendResponse(
-                            new BytesRestResponse(
-                                RestStatus.OK,
-                                "application/json; charset=UTF-8",
-                                response.getResult()));
-                      }
-
-                      @Override
-                      public void onFailure(Exception e) {
-                        handleException(e, restChannel, restRequest.method());
-                      }
-                    }));
-  }
-
-  private void handleException(
-      Exception e, RestChannel restChannel, RestRequest.Method requestMethod) {
-    if (e instanceof OpenSearchException) {
-      OpenSearchException exception = (OpenSearchException) e;
-      reportError(restChannel, exception, exception.status());
-    } else {
-      LOG.error("Error happened during request handling", e);
-      if (isClientError(e)) {
-        reportError(restChannel, e, BAD_REQUEST);
-      } else {
-        reportError(restChannel, e, INTERNAL_SERVER_ERROR);
-      }
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest restRequest, NodeClient nodeClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
-    channel.sendResponse(
-        new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
-  }
+    private RestChannelConsumer executeGetResourcesRequest(RestRequest restRequest, NodeClient nodeClient) {
+        GetDirectQueryResourcesRequest directQueryRequest = DirectQueryResourcesRequestConverter.toGetDirectRestRequest(restRequest);
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportGetDirectQueryResourcesRequestAction.ACTION_TYPE, new ReadDirectQueryResourcesActionRequest(directQueryRequest), new ActionListener<>() {
 
-  private static boolean isClientError(Exception e) {
-    return e instanceof IllegalArgumentException
-        || e instanceof IllegalStateException
-        || e instanceof DataSourceClientException
-        || e instanceof IllegalAccessException;
-  }
+            @Override
+            public void onResponse(ReadDirectQueryResourcesActionResponse response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-  private boolean dataSourcesEnabled() {
-    return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
-  }
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
 
-  private RestChannelConsumer dataSourcesDisabledError(RestRequest request) {
-    RestRequestUtil.consumeAllRequestParameters(request);
+    private RestChannelConsumer executeWriteResourcesRequest(RestRequest restRequest, NodeClient nodeClient) {
+        WriteDirectQueryResourcesRequest directQueryRequest = DirectQueryResourcesRequestConverter.toWriteDirectRestRequest(restRequest);
+        return restChannel -> Scheduler.schedule(nodeClient, () -> nodeClient.execute(TransportWriteDirectQueryResourcesRequestAction.ACTION_TYPE, new WriteDirectQueryResourcesActionRequest(directQueryRequest), new ActionListener<>() {
 
-    return channel -> {
-      reportError(
-          channel,
-          new IllegalAccessException(
-              String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue())),
-          BAD_REQUEST);
-    };
-  }
+            @Override
+            public void onResponse(WriteDirectQueryResourcesActionResponse response) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }));
+    }
+
+    private void handleException(Exception e, RestChannel restChannel, RestRequest.Method requestMethod) {
+        if (e instanceof OpenSearchException) {
+            OpenSearchException exception = (OpenSearchException) e;
+            reportError(restChannel, exception, exception.status());
+        } else {
+            LOG.error("Error happened during request handling", e);
+            if (isClientError(e)) {
+                reportError(restChannel, e, BAD_REQUEST);
+            } else {
+                reportError(restChannel, e, INTERNAL_SERVER_ERROR);
+            }
+        }
+    }
+
+    private void reportError(final RestChannel channel, final Exception e, final RestStatus status) {
+        channel.sendResponse(new BytesRestResponse(status, new ErrorMessage(e, status.getStatus()).toString()));
+    }
+
+    private static boolean isClientError(Exception e) {
+        return e instanceof IllegalArgumentException || e instanceof IllegalStateException || e instanceof DataSourceClientException || e instanceof IllegalAccessException;
+    }
+
+    private boolean dataSourcesEnabled() {
+        return settings.getSettingValue(Settings.Key.DATASOURCES_ENABLED);
+    }
+
+    private RestChannelConsumer dataSourcesDisabledError(RestRequest request) {
+        RestRequestUtil.consumeAllRequestParameters(request);
+        return channel -> {
+            reportError(channel, new IllegalAccessException(String.format("%s setting is false", Settings.Key.DATASOURCES_ENABLED.getKeyValue())), BAD_REQUEST);
+        };
+    }
 }

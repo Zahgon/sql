@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.parser;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
@@ -15,92 +14,62 @@ import org.opensearch.script.ScriptType;
 import org.opensearch.sql.legacy.exception.SqlParseException;
 import org.opensearch.sql.legacy.utils.Util;
 
-/** Created by Eliran on 11/12/2015. */
+/**
+ * Created by Eliran on 11/12/2015.
+ */
 public class ScriptFilter {
-  private String script;
-  private Map<String, Object> args;
-  private ScriptType scriptType;
 
-  public ScriptFilter() {
+    private String script;
 
-    args = null;
-    scriptType = ScriptType.INLINE;
-  }
+    private Map<String, Object> args;
 
-  public ScriptFilter(String script, Map<String, Object> args, ScriptType scriptType) {
-    this.script = script;
-    this.args = args;
-    this.scriptType = scriptType;
-  }
+    private ScriptType scriptType;
 
-  public boolean tryParseFromMethodExpr(SQLMethodInvokeExpr expr) throws SqlParseException {
-    if (!expr.getMethodName().toLowerCase().equals("script")) {
-      return false;
-    }
-    List<SQLExpr> methodParameters = expr.getParameters();
-    if (methodParameters.size() == 0) {
-      return false;
-    }
-    script = Util.extendedToString(methodParameters.get(0));
-
-    if (methodParameters.size() == 1) {
-      return true;
+    public ScriptFilter() {
+        args = null;
+        scriptType = ScriptType.INLINE;
     }
 
-    args = new HashMap<>();
-    for (int i = 1; i < methodParameters.size(); i++) {
-
-      SQLExpr innerExpr = methodParameters.get(i);
-      if (!(innerExpr instanceof SQLBinaryOpExpr)) {
-        return false;
-      }
-      SQLBinaryOpExpr binaryOpExpr = (SQLBinaryOpExpr) innerExpr;
-      if (!binaryOpExpr.getOperator().getName().equals("=")) {
-        return false;
-      }
-
-      SQLExpr right = binaryOpExpr.getRight();
-      Object value = Util.expr2Object(right);
-      String key = Util.extendedToString(binaryOpExpr.getLeft());
-      if (key.equals("script_type")) {
-        parseAndUpdateScriptType(value.toString());
-      } else {
-        args.put(key, value);
-      }
+    public ScriptFilter(String script, Map<String, Object> args, ScriptType scriptType) {
+        this.script = script;
+        this.args = args;
+        this.scriptType = scriptType;
     }
-    return true;
-  }
 
-  private void parseAndUpdateScriptType(String scriptType) {
-    String scriptTypeUpper = scriptType.toUpperCase();
-    switch (scriptTypeUpper) {
-      case "INLINE":
-        this.scriptType = ScriptType.INLINE;
-        break;
-      case "INDEXED":
-      case "STORED":
-        this.scriptType = ScriptType.STORED;
-        break;
+    public boolean tryParseFromMethodExpr(SQLMethodInvokeExpr expr) throws SqlParseException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public boolean containsParameters() {
-    return args != null && args.size() > 0;
-  }
+    private void parseAndUpdateScriptType(String scriptType) {
+        String scriptTypeUpper = scriptType.toUpperCase();
+        switch(scriptTypeUpper) {
+            case "INLINE":
+                this.scriptType = ScriptType.INLINE;
+                break;
+            case "INDEXED":
+            case "STORED":
+                this.scriptType = ScriptType.STORED;
+                break;
+        }
+    }
 
-  public String getScript() {
-    return script;
-  }
+    public boolean containsParameters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ScriptType getScriptType() {
-    return scriptType;
-  }
+    public String getScript() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Map<String, Object> getArgs() {
-    return args;
-  }
+    public ScriptType getScriptType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setArgs(Map<String, Object> args) {
-    this.args = args;
-  }
+    public Map<String, Object> getArgs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setArgs(Map<String, Object> args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

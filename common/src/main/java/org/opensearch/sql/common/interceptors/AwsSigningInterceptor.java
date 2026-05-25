@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.common.interceptors;
 
 import com.amazonaws.auth.AWSCredentials;
@@ -22,53 +21,27 @@ import org.apache.logging.log4j.Logger;
 
 public class AwsSigningInterceptor implements Interceptor {
 
-  private final OkHttpAwsV4Signer okHttpAwsV4Signer;
+    private final OkHttpAwsV4Signer okHttpAwsV4Signer;
 
-  private final AWSCredentialsProvider awsCredentialsProvider;
+    private final AWSCredentialsProvider awsCredentialsProvider;
 
-  private static final Logger LOG = LogManager.getLogger();
+    private static final Logger LOG = LogManager.getLogger();
 
-  /**
-   * AwsSigningInterceptor which intercepts http requests and adds required headers for sigv4
-   * authentication.
-   *
-   * @param awsCredentialsProvider awsCredentialsProvider.
-   * @param region region.
-   * @param serviceName serviceName.
-   */
-  public AwsSigningInterceptor(
-      @NonNull AWSCredentialsProvider awsCredentialsProvider,
-      @NonNull String region,
-      @NonNull String serviceName) {
-    this.okHttpAwsV4Signer = new OkHttpAwsV4Signer(region, serviceName);
-    this.awsCredentialsProvider = awsCredentialsProvider;
-  }
-
-  @Override
-  public Response intercept(Interceptor.Chain chain) throws IOException {
-    Request request = chain.request();
-
-    DateTimeFormatter timestampFormat =
-        DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'").withZone(ZoneId.of("GMT"));
-
-    Request.Builder newRequestBuilder =
-        request
-            .newBuilder()
-            .addHeader("x-amz-date", timestampFormat.format(ZonedDateTime.now()))
-            .addHeader("host", request.url().host());
-
-    AWSCredentials awsCredentials = awsCredentialsProvider.getCredentials();
-    if (awsCredentialsProvider instanceof STSAssumeRoleSessionCredentialsProvider) {
-      newRequestBuilder.addHeader(
-          "x-amz-security-token",
-          ((STSAssumeRoleSessionCredentialsProvider) awsCredentialsProvider)
-              .getCredentials()
-              .getSessionToken());
+    /**
+     * AwsSigningInterceptor which intercepts http requests and adds required headers for sigv4
+     * authentication.
+     *
+     * @param awsCredentialsProvider awsCredentialsProvider.
+     * @param region region.
+     * @param serviceName serviceName.
+     */
+    public AwsSigningInterceptor(@NonNull AWSCredentialsProvider awsCredentialsProvider, @NonNull String region, @NonNull String serviceName) {
+        this.okHttpAwsV4Signer = new OkHttpAwsV4Signer(region, serviceName);
+        this.awsCredentialsProvider = awsCredentialsProvider;
     }
-    Request newRequest = newRequestBuilder.build();
-    Request signed =
-        okHttpAwsV4Signer.sign(
-            newRequest, awsCredentials.getAWSAccessKeyId(), awsCredentials.getAWSSecretKey());
-    return chain.proceed(signed);
-  }
+
+    @Override
+    public Response intercept(Interceptor.Chain chain) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

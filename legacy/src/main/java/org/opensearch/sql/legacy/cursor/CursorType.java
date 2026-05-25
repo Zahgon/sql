@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.cursor;
 
 import java.util.HashMap;
@@ -14,30 +13,28 @@ import java.util.Map;
  * in case of non-cursor query.
  */
 public enum CursorType {
-  NULL(null),
-  DEFAULT("d"),
-  AGGREGATION("a"),
-  JOIN("j");
 
-  public String id;
+    NULL(null), DEFAULT("d"), AGGREGATION("a"), JOIN("j");
 
-  CursorType(String id) {
-    this.id = id;
-  }
+    public String id;
 
-  public String getId() {
-    return this.id;
-  }
-
-  public static final Map<String, CursorType> LOOKUP = new HashMap<>();
-
-  static {
-    for (CursorType type : CursorType.values()) {
-      LOOKUP.put(type.getId(), type);
+    CursorType(String id) {
+        this.id = id;
     }
-  }
 
-  public static CursorType getById(String id) {
-    return LOOKUP.getOrDefault(id, NULL);
-  }
+    public String getId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static final Map<String, CursorType> LOOKUP = new HashMap<>();
+
+    static {
+        for (CursorType type : CursorType.values()) {
+            LOOKUP.put(type.getId(), type);
+        }
+    }
+
+    public static CursorType getById(String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

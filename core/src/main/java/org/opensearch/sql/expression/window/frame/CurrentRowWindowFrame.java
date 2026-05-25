@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.window.frame;
 
 import com.google.common.collect.PeekingIterator;
@@ -30,55 +29,48 @@ import org.opensearch.sql.expression.window.WindowDefinition;
 @ToString
 public class CurrentRowWindowFrame implements WindowFrame {
 
-  @Getter private final WindowDefinition windowDefinition;
+    @Getter
+    private final WindowDefinition windowDefinition;
 
-  private ExprValue previous;
-  private ExprValue current;
+    private ExprValue previous;
 
-  @Override
-  public boolean isNewPartition() {
-    Objects.requireNonNull(current);
+    private ExprValue current;
 
-    if (previous == null) {
-      return true;
+    @Override
+    public boolean isNewPartition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    List<ExprValue> preValues = resolve(windowDefinition.getPartitionByList(), previous);
-    List<ExprValue> curValues = resolve(windowDefinition.getPartitionByList(), current);
-    return !preValues.equals(curValues);
-  }
+    @Override
+    public void load(PeekingIterator<ExprValue> it) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void load(PeekingIterator<ExprValue> it) {
-    previous = current;
-    current = it.next();
-  }
+    @Override
+    public ExprValue current() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue current() {
-    return current;
-  }
+    public ExprValue previous() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ExprValue previous() {
-    return previous;
-  }
+    private List<ExprValue> resolve(List<Expression> expressions, ExprValue row) {
+        Environment<Expression, ExprValue> valueEnv = row.bindingTuples();
+        return expressions.stream().map(expr -> expr.valueOf(valueEnv)).collect(Collectors.toList());
+    }
 
-  private List<ExprValue> resolve(List<Expression> expressions, ExprValue row) {
-    Environment<Expression, ExprValue> valueEnv = row.bindingTuples();
-    return expressions.stream().map(expr -> expr.valueOf(valueEnv)).collect(Collectors.toList());
-  }
+    /**
+     * Current row window frame won't pre-fetch any row ahead. So always return false as nothing
+     * "cached" in frame.
+     */
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Current row window frame won't pre-fetch any row ahead. So always return false as nothing
-   * "cached" in frame.
-   */
-  @Override
-  public boolean hasNext() {
-    return false;
-  }
-
-  @Override
-  public List<ExprValue> next() {
-    return Collections.emptyList();
-  }
+    @Override
+    public List<ExprValue> next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

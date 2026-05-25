@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import com.google.common.collect.Ordering;
@@ -32,57 +31,63 @@ import org.opensearch.sql.expression.Expression;
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class TakeOrderedOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
 
-  @Getter private final List<Pair<SortOption, Expression>> sortList;
-  @Getter private final Integer limit;
-  @Getter private final Integer offset;
-  @EqualsAndHashCode.Exclude private final Ordering<ExprValue> ordering;
-  @EqualsAndHashCode.Exclude private Iterator<ExprValue> iterator;
+    @Getter
+    private final PhysicalPlan input;
 
-  /**
-   * TakeOrdered Operator Constructor.
-   *
-   * @param input input {@link PhysicalPlan}
-   * @param limit the limit value from LimitOperator
-   * @param offset the offset value from LimitOperator
-   * @param sortList list of sort field from SortOperator
-   */
-  public TakeOrderedOperator(
-      PhysicalPlan input,
-      Integer limit,
-      Integer offset,
-      List<Pair<SortOption, Expression>> sortList) {
-    this.input = input;
-    this.sortList = sortList;
-    this.limit = limit;
-    this.offset = offset;
-    this.ordering = SortHelper.constructExprOrdering(sortList);
-  }
+    @Getter
+    private final List<Pair<SortOption, Expression>> sortList;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitTakeOrdered(this, context);
-  }
+    @Getter
+    private final Integer limit;
 
-  @Override
-  public void open() {
-    super.open();
-    iterator = ordering.leastOf(input, offset + limit).stream().skip(offset).iterator();
-  }
+    @Getter
+    private final Integer offset;
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @EqualsAndHashCode.Exclude
+    private final Ordering<ExprValue> ordering;
 
-  @Override
-  public boolean hasNext() {
-    return iterator.hasNext();
-  }
+    @EqualsAndHashCode.Exclude
+    private Iterator<ExprValue> iterator;
 
-  @Override
-  public ExprValue next() {
-    return iterator.next();
-  }
+    /**
+     * TakeOrdered Operator Constructor.
+     *
+     * @param input input {@link PhysicalPlan}
+     * @param limit the limit value from LimitOperator
+     * @param offset the offset value from LimitOperator
+     * @param sortList list of sort field from SortOperator
+     */
+    public TakeOrderedOperator(PhysicalPlan input, Integer limit, Integer offset, List<Pair<SortOption, Expression>> sortList) {
+        this.input = input;
+        this.sortList = sortList;
+        this.limit = limit;
+        this.offset = offset;
+        this.ordering = SortHelper.constructExprOrdering(sortList);
+    }
+
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

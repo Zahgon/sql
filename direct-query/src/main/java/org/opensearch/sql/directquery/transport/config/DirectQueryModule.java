@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.transport.config;
 
 import java.util.ArrayList;
@@ -24,35 +23,32 @@ import org.opensearch.sql.prometheus.query.PrometheusQueryHandler;
  */
 public class DirectQueryModule extends AbstractModule {
 
-  @Override
-  protected void configure() {}
+    @Override
+    protected void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public DataSourceClientFactory dataSourceClientFactory(
-      DataSourceService dataSourceService, Settings settings) {
-    return new DataSourceClientFactory(dataSourceService, settings);
-  }
+    @Provides
+    @Singleton
+    public DataSourceClientFactory dataSourceClientFactory(DataSourceService dataSourceService, Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public List<QueryHandler<?>> queryHandlers() {
-    List<QueryHandler<?>> handlers = new ArrayList<>();
-    handlers.add(new PrometheusQueryHandler());
-    return handlers;
-  }
+    @Provides
+    @Singleton
+    public List<QueryHandler<?>> queryHandlers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public QueryHandlerRegistry queryHandlerRegistry(List<QueryHandler<?>> queryHandlers) {
-    return new QueryHandlerRegistry(queryHandlers);
-  }
+    @Provides
+    @Singleton
+    public QueryHandlerRegistry queryHandlerRegistry(List<QueryHandler<?>> queryHandlers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public DirectQueryExecutorService directQueryExecutorServiceImpl(
-      DataSourceClientFactory clientFactory, QueryHandlerRegistry queryHandlerRegistry) {
-    return (DirectQueryExecutorService)
-        new DirectQueryExecutorServiceImpl(clientFactory, queryHandlerRegistry);
-  }
+    @Provides
+    @Singleton
+    public DirectQueryExecutorService directQueryExecutorServiceImpl(DataSourceClientFactory clientFactory, QueryHandlerRegistry queryHandlerRegistry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

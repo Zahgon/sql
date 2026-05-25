@@ -2,14 +2,12 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.plugin;
 
 import static org.opensearch.sql.datasource.model.DataSourceMetadata.defaultOpenSearchDataSourceMetadata;
 import static org.opensearch.sql.opensearch.executor.OpenSearchQueryManager.SQL_BACKGROUND_THREAD_POOL_NAME;
 import static org.opensearch.sql.opensearch.executor.OpenSearchQueryManager.SQL_WORKER_THREAD_POOL_NAME;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.SPARK_REQUEST_BUFFER_INDEX_NAME;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import java.time.Clock;
@@ -142,375 +140,163 @@ import org.opensearch.transport.client.Client;
 import org.opensearch.transport.client.node.NodeClient;
 import org.opensearch.watcher.ResourceWatcherService;
 
-public class SQLPlugin extends Plugin
-    implements ActionPlugin,
-        ScriptPlugin,
-        SystemIndexPlugin,
-        JobSchedulerExtension,
-        ExtensiblePlugin {
+public class SQLPlugin extends Plugin implements ActionPlugin, ScriptPlugin, SystemIndexPlugin, JobSchedulerExtension, ExtensiblePlugin {
 
-  private static final Logger LOGGER = LogManager.getLogger(SQLPlugin.class);
+    private static final Logger LOGGER = LogManager.getLogger(SQLPlugin.class);
 
-  private List<ExecutionEngine> executionEngineExtensions = List.of();
-  private ClusterService clusterService;
+    private List<ExecutionEngine> executionEngineExtensions = List.of();
 
-  /** Settings should be inited when bootstrap the plugin. */
-  private org.opensearch.sql.common.setting.Settings pluginSettings;
+    private ClusterService clusterService;
 
-  private NodeClient client;
-  private DataSourceServiceImpl dataSourceService;
-  private OpenSearchAsyncQueryScheduler asyncQueryScheduler;
-  private Injector injector;
+    /**
+     * Settings should be inited when bootstrap the plugin.
+     */
+    private org.opensearch.sql.common.setting.Settings pluginSettings;
 
-  public String name() {
-    return "sql";
-  }
+    private NodeClient client;
 
-  public String description() {
-    return "Use sql to query OpenSearch.";
-  }
+    private DataSourceServiceImpl dataSourceService;
 
-  @Override
-  public void loadExtensions(ExtensionLoader loader) {
-    List<ExecutionEngine> loaded = loader.loadExtensions(ExecutionEngine.class);
-    this.executionEngineExtensions = loaded != null ? List.copyOf(loaded) : List.of();
-    if (!executionEngineExtensions.isEmpty()) {
-      LOGGER.info(
-          "Loaded {} execution engine extension(s): {}",
-          executionEngineExtensions.size(),
-          executionEngineExtensions.stream().map(e -> e.getClass().getSimpleName()).toList());
+    private OpenSearchAsyncQueryScheduler asyncQueryScheduler;
+
+    private Injector injector;
+
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public List<RestHandler> getRestHandlers(
-      Settings settings,
-      RestController restController,
-      ClusterSettings clusterSettings,
-      IndexScopedSettings indexScopedSettings,
-      SettingsFilter settingsFilter,
-      IndexNameExpressionResolver indexNameExpressionResolver,
-      Supplier<DiscoveryNodes> nodesInCluster) {
-    Objects.requireNonNull(clusterService, "Cluster service is required");
-    Objects.requireNonNull(pluginSettings, "Cluster settings is required");
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Metrics.getInstance().registerDefaultMetrics();
+    @Override
+    public void loadExtensions(ExtensionLoader loader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return Arrays.asList(
-        new RestPPLQueryAction(),
-        new RestPPLGrammarAction(),
-        new RestSqlAction(settings, injector, createSqlAnalyticsRouter()),
-        new RestSqlStatsAction(settings, restController),
-        new RestPPLStatsAction(settings, restController),
-        new RestQuerySettingsAction(settings, restController),
-        new RestDataSourceQueryAction((OpenSearchSettings) pluginSettings),
-        new RestAsyncQueryManagementAction((OpenSearchSettings) pluginSettings),
-        new RestDirectQueryManagementAction((OpenSearchSettings) pluginSettings),
-        new RestDirectQueryResourcesManagementAction((OpenSearchSettings) pluginSettings));
-  }
+    @Override
+    public List<RestHandler> getRestHandlers(Settings settings, RestController restController, ClusterSettings clusterSettings, IndexScopedSettings indexScopedSettings, SettingsFilter settingsFilter, IndexNameExpressionResolver indexNameExpressionResolver, Supplier<DiscoveryNodes> nodesInCluster) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Creates a routing function for SQL queries targeting analytics engine indices. Returns {@code
-   * true} if the query was handled (analytics index), {@code false} to fall through to normal SQL.
-   *
-   * <p>The {@link RestUnifiedQueryAction} is built lazily on the first request because the
-   * analytics-engine {@code QueryPlanExecutor} is published into {@link AnalyticsExecutorHolder} by
-   * {@code TransportPPLQueryAction}'s {@code @Inject} constructor — which fires after the Node
-   * Guice injector is built, i.e. after {@code getRestHandlers}. If the executor is still
-   * unavailable when a SQL request arrives, the router falls through to the legacy SQL path.
-   */
-  private BiFunction<SQLQueryRequest, RestChannel, Boolean> createSqlAnalyticsRouter() {
-    final RestUnifiedQueryAction[] cached = new RestUnifiedQueryAction[1];
-    java.util.function.Supplier<RestUnifiedQueryAction> handlerSupplier =
-        () -> {
-          if (cached[0] == null) {
-            var executor = AnalyticsExecutorHolder.get();
-            if (executor == null) {
-              return null;
+    /**
+     * Creates a routing function for SQL queries targeting analytics engine indices. Returns {@code
+     * true} if the query was handled (analytics index), {@code false} to fall through to normal SQL.
+     *
+     * <p>The {@link RestUnifiedQueryAction} is built lazily on the first request because the
+     * analytics-engine {@code QueryPlanExecutor} is published into {@link AnalyticsExecutorHolder} by
+     * {@code TransportPPLQueryAction}'s {@code @Inject} constructor — which fires after the Node
+     * Guice injector is built, i.e. after {@code getRestHandlers}. If the executor is still
+     * unavailable when a SQL request arrives, the router falls through to the legacy SQL path.
+     */
+    private BiFunction<SQLQueryRequest, RestChannel, Boolean> createSqlAnalyticsRouter() {
+        final RestUnifiedQueryAction[] cached = new RestUnifiedQueryAction[1];
+        java.util.function.Supplier<RestUnifiedQueryAction> handlerSupplier = () -> {
+            if (cached[0] == null) {
+                var executor = AnalyticsExecutorHolder.get();
+                if (executor == null) {
+                    return null;
+                }
+                cached[0] = new RestUnifiedQueryAction(client, clusterService, executor, pluginSettings);
             }
-            cached[0] =
-                new RestUnifiedQueryAction(client, clusterService, executor, pluginSettings);
-          }
-          return cached[0];
+            return cached[0];
         };
-    return (sqlRequest, channel) -> {
-      RestUnifiedQueryAction unifiedQueryHandler = handlerSupplier.get();
-      if (unifiedQueryHandler == null
-          || !unifiedQueryHandler.isAnalyticsIndex(sqlRequest.getQuery(), QueryType.SQL)) {
-        return false;
-      }
-      if (sqlRequest.isExplainRequest()) {
-        unifiedQueryHandler.explain(
-            sqlRequest.getQuery(),
-            QueryType.SQL,
-            ExplainMode.STANDARD,
-            new ResponseListener<>() {
-              @Override
-              public void onResponse(ExplainResponse response) {
-                JsonResponseFormatter<ExplainResponse> formatter =
-                    new JsonResponseFormatter<>(Style.PRETTY) {
-                      @Override
-                      protected Object buildJsonObject(ExplainResponse resp) {
-                        return resp;
-                      }
-                    };
-                channel.sendResponse(
-                    new BytesRestResponse(
-                        RestStatus.OK,
-                        "application/json; charset=UTF-8",
-                        formatter.format(response)));
-              }
+        return (sqlRequest, channel) -> {
+            RestUnifiedQueryAction unifiedQueryHandler = handlerSupplier.get();
+            if (unifiedQueryHandler == null || !unifiedQueryHandler.isAnalyticsIndex(sqlRequest.getQuery(), QueryType.SQL)) {
+                return false;
+            }
+            if (sqlRequest.isExplainRequest()) {
+                unifiedQueryHandler.explain(sqlRequest.getQuery(), QueryType.SQL, ExplainMode.STANDARD, new ResponseListener<>() {
 
-              @Override
-              public void onFailure(Exception e) {
-                channel.sendResponse(
-                    new BytesRestResponse(RestStatus.INTERNAL_SERVER_ERROR, e.getMessage()));
-              }
-            });
-      } else {
-        unifiedQueryHandler.execute(
-            sqlRequest.getQuery(),
-            QueryType.SQL,
-            false,
-            new ActionListener<>() {
-              @Override
-              public void onResponse(TransportPPLQueryResponse response) {
-                channel.sendResponse(
-                    new BytesRestResponse(
-                        RestStatus.OK, "application/json; charset=UTF-8", response.getResult()));
-              }
+                    @Override
+                    public void onResponse(ExplainResponse response) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
 
-              @Override
-              public void onFailure(Exception e) {
-                channel.sendResponse(
-                    new BytesRestResponse(RestStatus.INTERNAL_SERVER_ERROR, e.getMessage()));
-              }
-            });
-      }
-      return true;
-    };
-  }
+                    @Override
+                    public void onFailure(Exception e) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+                });
+            } else {
+                unifiedQueryHandler.execute(sqlRequest.getQuery(), QueryType.SQL, false, new ActionListener<>() {
 
-  /** Register action and handler so that transportClient can find proxy for action. */
-  @Override
-  public List<ActionHandler<? extends ActionRequest, ? extends ActionResponse>> getActions() {
-    return Arrays.asList(
-        new ActionHandler<>(
-            new ActionType<>(PPLQueryAction.NAME, TransportPPLQueryResponse::new),
-            TransportPPLQueryAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportCreateDataSourceAction.NAME, CreateDataSourceActionResponse::new),
-            TransportCreateDataSourceAction.class),
-        new ActionHandler<>(
-            new ActionType<>(TransportGetDataSourceAction.NAME, GetDataSourceActionResponse::new),
-            TransportGetDataSourceAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportUpdateDataSourceAction.NAME, UpdateDataSourceActionResponse::new),
-            TransportUpdateDataSourceAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportPatchDataSourceAction.NAME, PatchDataSourceActionResponse::new),
-            TransportPatchDataSourceAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportDeleteDataSourceAction.NAME, DeleteDataSourceActionResponse::new),
-            TransportDeleteDataSourceAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportCreateAsyncQueryRequestAction.NAME, CreateAsyncQueryActionResponse::new),
-            TransportCreateAsyncQueryRequestAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportGetAsyncQueryResultAction.NAME, GetAsyncQueryResultActionResponse::new),
-            TransportGetAsyncQueryResultAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportCancelAsyncQueryRequestAction.NAME, CancelAsyncQueryActionResponse::new),
-            TransportCancelAsyncQueryRequestAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportExecuteDirectQueryRequestAction.NAME,
-                ExecuteDirectQueryActionResponse::new),
-            TransportExecuteDirectQueryRequestAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportGetDirectQueryResourcesRequestAction.NAME,
-                ReadDirectQueryResourcesActionResponse::new),
-            TransportGetDirectQueryResourcesRequestAction.class),
-        new ActionHandler<>(
-            new ActionType<>(
-                TransportWriteDirectQueryResourcesRequestAction.NAME,
-                WriteDirectQueryResourcesActionResponse::new),
-            TransportWriteDirectQueryResourcesRequestAction.class));
-  }
+                    @Override
+                    public void onResponse(TransportPPLQueryResponse response) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
 
-  @Override
-  public Collection<Object> createComponents(
-      Client client,
-      ClusterService clusterService,
-      ThreadPool threadPool,
-      ResourceWatcherService resourceWatcherService,
-      ScriptService scriptService,
-      NamedXContentRegistry contentRegistry,
-      Environment environment,
-      NodeEnvironment nodeEnvironment,
-      NamedWriteableRegistry namedWriteableRegistry,
-      IndexNameExpressionResolver indexNameResolver,
-      Supplier<RepositoriesService> repositoriesServiceSupplier) {
-    this.clusterService = clusterService;
-    this.pluginSettings = new OpenSearchSettings(clusterService.getClusterSettings());
-    this.client = (NodeClient) client;
-    this.dataSourceService = createDataSourceService();
-    dataSourceService.createDataSource(defaultOpenSearchDataSourceMetadata());
-    LocalClusterState.state().setClusterService(clusterService);
-    LocalClusterState.state().setPluginSettings((OpenSearchSettings) pluginSettings);
-    LocalClusterState.state().setClient(client);
-    ModulesBuilder modules = new ModulesBuilder();
-    modules.add(new OpenSearchPluginModule(executionEngineExtensions));
-    modules.add(
-        b -> {
-          b.bind(NodeClient.class).toInstance((NodeClient) client);
-          b.bind(org.opensearch.sql.common.setting.Settings.class).toInstance(pluginSettings);
-          b.bind(DataSourceService.class).toInstance(dataSourceService);
-          b.bind(ClusterService.class).toInstance(clusterService);
-        });
-    modules.add(new AsyncExecutorServiceModule());
-    modules.add(new DirectQueryModule());
-    injector = Guice.createInjector(modules);
-    ClusterManagerEventListener clusterManagerEventListener =
-        new ClusterManagerEventListener(
-            clusterService,
-            threadPool,
-            client,
-            Clock.systemUTC(),
-            OpenSearchSettings.SESSION_INDEX_TTL_SETTING,
-            OpenSearchSettings.RESULT_INDEX_TTL_SETTING,
-            OpenSearchSettings.STREAMING_JOB_HOUSEKEEPER_INTERVAL_SETTING,
-            OpenSearchSettings.AUTO_INDEX_MANAGEMENT_ENABLED_SETTING,
-            environment.settings(),
-            dataSourceService,
-            injector.getInstance(FlintIndexMetadataServiceImpl.class),
-            injector.getInstance(FlintIndexOpFactory.class));
-
-    // Passing the service to Transport actions
-    AsyncQueryExecutorService asyncQueryExecutorService =
-        injector.getInstance(AsyncQueryExecutorService.class);
-    DirectQueryExecutorService directQueryExecutorService =
-        injector.getInstance(DirectQueryExecutorService.class);
-
-    ScheduledAsyncQueryJobRunner.getJobRunnerInstance()
-        .loadJobResource(client, clusterService, threadPool, asyncQueryExecutorService);
-
-    EngineExtensionsHolder extensionsHolder = new EngineExtensionsHolder(executionEngineExtensions);
-
-    return ImmutableList.of(
-        dataSourceService,
-        asyncQueryExecutorService,
-        clusterManagerEventListener,
-        pluginSettings,
-        directQueryExecutorService,
-        extensionsHolder);
-  }
-
-  @Override
-  public String getJobType() {
-    return OpenSearchAsyncQueryScheduler.SCHEDULER_PLUGIN_JOB_TYPE;
-  }
-
-  @Override
-  public String getJobIndex() {
-    return OpenSearchAsyncQueryScheduler.SCHEDULER_INDEX_NAME;
-  }
-
-  @Override
-  public ScheduledJobRunner getJobRunner() {
-    return ScheduledAsyncQueryJobRunner.getJobRunnerInstance();
-  }
-
-  @Override
-  public ScheduledJobParser getJobParser() {
-    return OpenSearchScheduleQueryJobRequestParser.getJobParser();
-  }
-
-  @Override
-  public List<ExecutorBuilder<?>> getExecutorBuilders(Settings settings) {
-    // The worker pool is the primary pool where most of the work is done. The background thread
-    // pool is a separate queue for asynchronous requests to other nodes. We keep them separate to
-    // prevent deadlocks during async fetches on small node counts. Tasks in the background pool
-    // should do no work except I/O to other services.
-    return List.of(
-        new FixedExecutorBuilder(
-            settings,
-            SQL_WORKER_THREAD_POOL_NAME,
-            OpenSearchExecutors.allocatedProcessors(settings),
-            1000,
-            "thread_pool." + SQL_WORKER_THREAD_POOL_NAME),
-        new FixedExecutorBuilder(
-            settings,
-            SQL_BACKGROUND_THREAD_POOL_NAME,
-            settings.getAsInt(
-                "thread_pool.search.size", OpenSearchExecutors.allocatedProcessors(settings)),
-            1000,
-            "thread_pool." + SQL_BACKGROUND_THREAD_POOL_NAME));
-  }
-
-  @Override
-  public List<Setting<?>> getSettings() {
-    return new ImmutableList.Builder<Setting<?>>()
-        .addAll(OpenSearchSettings.pluginSettings())
-        .addAll(OpenSearchSettings.pluginNonDynamicSettings())
-        .build();
-  }
-
-  @Override
-  public ScriptEngine getScriptEngine(Settings settings, Collection<ScriptContext<?>> contexts) {
-    return new CompoundedScriptEngine();
-  }
-
-  private DataSourceServiceImpl createDataSourceService() {
-    String masterKey =
-        OpenSearchSettings.DATASOURCE_MASTER_SECRET_KEY.get(clusterService.getSettings());
-    if (StringUtils.isEmpty(masterKey)) {
-      LOGGER.warn(
-          "Master key is a required config for using create and update datasource APIs. "
-              + "Please set plugins.query.datasources.encryption.masterkey config "
-              + "in opensearch.yml in all the cluster nodes. "
-              + "More details can be found here: "
-              + "https://github.com/opensearch-project/sql/blob/main/docs/user/ppl/"
-              + "admin/datasources.rst#master-key-config-for-encrypting-credential-information");
+                    @Override
+                    public void onFailure(Exception e) {
+                        throw new UnsupportedOperationException("STUB: not implemented");
+                    }
+                });
+            }
+            return true;
+        };
     }
-    DataSourceMetadataStorage dataSourceMetadataStorage =
-        new OpenSearchDataSourceMetadataStorage(
-            client,
-            clusterService,
-            new EncryptorImpl(masterKey),
-            (OpenSearchSettings) pluginSettings);
-    DataSourceUserAuthorizationHelper dataSourceUserAuthorizationHelper =
-        new DataSourceUserAuthorizationHelperImpl(client);
-    return new DataSourceServiceImpl(
-        new ImmutableSet.Builder<DataSourceFactory>()
-            .add(
-                new OpenSearchDataSourceFactory(
-                    new OpenSearchNodeClient(this.client), pluginSettings))
-            .add(new PrometheusStorageFactory(pluginSettings))
-            .add(new GlueDataSourceFactory(pluginSettings))
-            .add(new SecurityLakeDataSourceFactory(pluginSettings))
-            .build(),
-        dataSourceMetadataStorage,
-        dataSourceUserAuthorizationHelper);
-  }
 
-  @Override
-  public Collection<SystemIndexDescriptor> getSystemIndexDescriptors(Settings settings) {
-    List<SystemIndexDescriptor> systemIndexDescriptors = new ArrayList<>();
-    systemIndexDescriptors.add(
-        new SystemIndexDescriptor(
-            OpenSearchDataSourceMetadataStorage.DATASOURCE_INDEX_NAME, "SQL DataSources index"));
-    systemIndexDescriptors.add(
-        new SystemIndexDescriptor(
-            SPARK_REQUEST_BUFFER_INDEX_NAME + "*", "SQL Spark Request Buffer index pattern"));
-    return systemIndexDescriptors;
-  }
+    /**
+     * Register action and handler so that transportClient can find proxy for action.
+     */
+    @Override
+    public List<ActionHandler<? extends ActionRequest, ? extends ActionResponse>> getActions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Collection<Object> createComponents(Client client, ClusterService clusterService, ThreadPool threadPool, ResourceWatcherService resourceWatcherService, ScriptService scriptService, NamedXContentRegistry contentRegistry, Environment environment, NodeEnvironment nodeEnvironment, NamedWriteableRegistry namedWriteableRegistry, IndexNameExpressionResolver indexNameResolver, Supplier<RepositoriesService> repositoriesServiceSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getJobType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String getJobIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ScheduledJobRunner getJobRunner() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ScheduledJobParser getJobParser() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<ExecutorBuilder<?>> getExecutorBuilders(Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<Setting<?>> getSettings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ScriptEngine getScriptEngine(Settings settings, Collection<ScriptContext<?>> contexts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private DataSourceServiceImpl createDataSourceService() {
+        String masterKey = OpenSearchSettings.DATASOURCE_MASTER_SECRET_KEY.get(clusterService.getSettings());
+        if (StringUtils.isEmpty(masterKey)) {
+            LOGGER.warn("Master key is a required config for using create and update datasource APIs. " + "Please set plugins.query.datasources.encryption.masterkey config " + "in opensearch.yml in all the cluster nodes. " + "More details can be found here: " + "https://github.com/opensearch-project/sql/blob/main/docs/user/ppl/" + "admin/datasources.rst#master-key-config-for-encrypting-credential-information");
+        }
+        DataSourceMetadataStorage dataSourceMetadataStorage = new OpenSearchDataSourceMetadataStorage(client, clusterService, new EncryptorImpl(masterKey), (OpenSearchSettings) pluginSettings);
+        DataSourceUserAuthorizationHelper dataSourceUserAuthorizationHelper = new DataSourceUserAuthorizationHelperImpl(client);
+        return new DataSourceServiceImpl(new ImmutableSet.Builder<DataSourceFactory>().add(new OpenSearchDataSourceFactory(new OpenSearchNodeClient(this.client), pluginSettings)).add(new PrometheusStorageFactory(pluginSettings)).add(new GlueDataSourceFactory(pluginSettings)).add(new SecurityLakeDataSourceFactory(pluginSettings)).build(), dataSourceMetadataStorage, dataSourceUserAuthorizationHelper);
+    }
+
+    @Override
+    public Collection<SystemIndexDescriptor> getSystemIndexDescriptors(Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

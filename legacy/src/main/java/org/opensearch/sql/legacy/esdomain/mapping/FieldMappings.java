@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.esdomain.mapping;
 
 import java.util.HashMap;
@@ -14,8 +13,6 @@ import org.json.JSONObject;
 import org.opensearch.cluster.metadata.MappingMetadata;
 
 /**
- *
- *
  * <pre>
  * Field mappings in a specific type.
  * <p>
@@ -43,98 +40,72 @@ import org.opensearch.cluster.metadata.MappingMetadata;
 @SuppressWarnings("unchecked")
 public class FieldMappings implements Mappings<Map<String, Object>> {
 
-  private static final String PROPERTIES = "properties";
+    private static final String PROPERTIES = "properties";
 
-  /** Mapping from field name to its type */
-  private final Map<String, Object> fieldMappings;
+    /**
+     * Mapping from field name to its type
+     */
+    private final Map<String, Object> fieldMappings;
 
-  public FieldMappings(MappingMetadata mappings) {
-    fieldMappings = mappings.sourceAsMap();
-  }
-
-  public FieldMappings(Map<String, Map<String, Object>> mapping) {
-    Map<String, Object> finalMapping = new HashMap<>();
-    finalMapping.put(PROPERTIES, mapping);
-    fieldMappings = finalMapping;
-  }
-
-  @Override
-  public boolean has(String path) {
-    return mapping(path) != null;
-  }
-
-  /** Different from default implementation that search mapping for path is required */
-  @Override
-  public Map<String, Object> mapping(String path) {
-    Map<String, Object> mapping = fieldMappings;
-    for (String name : path.split("\\.")) {
-      if (mapping == null || !mapping.containsKey(PROPERTIES)) {
-        return null;
-      }
-
-      mapping = (Map<String, Object>) ((Map<String, Object>) mapping.get(PROPERTIES)).get(name);
+    public FieldMappings(MappingMetadata mappings) {
+        fieldMappings = mappings.sourceAsMap();
     }
-    return mapping;
-  }
 
-  @Override
-  public Map<String, Map<String, Object>> data() {
-    // Is this assumption true? Is it possible mapping of field is NOT a Map<String,Object>?
-    return (Map<String, Map<String, Object>>) fieldMappings.get(PROPERTIES);
-  }
+    public FieldMappings(Map<String, Map<String, Object>> mapping) {
+        Map<String, Object> finalMapping = new HashMap<>();
+        finalMapping.put(PROPERTIES, mapping);
+        fieldMappings = finalMapping;
+    }
 
-  public void flat(BiConsumer<String, String> func) {
-    flatMappings(data(), Optional.empty(), func);
-  }
+    @Override
+    public boolean has(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  private void flatMappings(
-      Map<String, Map<String, Object>> mappings,
-      Optional<String> path,
-      BiConsumer<String, String> func) {
-    mappings.forEach(
-        (fieldName, mapping) -> {
-          String fullFieldName = path.map(s -> s + "." + fieldName).orElse(fieldName);
-          String type = (String) mapping.getOrDefault("type", "object");
-          func.accept(fullFieldName, type);
+    /**
+     * Different from default implementation that search mapping for path is required
+     */
+    @Override
+    public Map<String, Object> mapping(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          if (mapping.containsKey("fields")) {
-            ((Map<String, Map<String, Object>>) mapping.get("fields"))
-                .forEach(
-                    (innerFieldName, innerMapping) ->
-                        func.accept(
-                            fullFieldName + "." + innerFieldName,
-                            (String) innerMapping.getOrDefault("type", "object")));
-          }
+    @Override
+    public Map<String, Map<String, Object>> data() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          if (mapping.containsKey("properties")) {
-            flatMappings(
-                (Map<String, Map<String, Object>>) mapping.get("properties"),
-                Optional.of(fullFieldName),
-                func);
-          }
+    public void flat(BiConsumer<String, String> func) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    private void flatMappings(Map<String, Map<String, Object>> mappings, Optional<String> path, BiConsumer<String, String> func) {
+        mappings.forEach((fieldName, mapping) -> {
+            String fullFieldName = path.map(s -> s + "." + fieldName).orElse(fieldName);
+            String type = (String) mapping.getOrDefault("type", "object");
+            func.accept(fullFieldName, type);
+            if (mapping.containsKey("fields")) {
+                ((Map<String, Map<String, Object>>) mapping.get("fields")).forEach((innerFieldName, innerMapping) -> func.accept(fullFieldName + "." + innerFieldName, (String) innerMapping.getOrDefault("type", "object")));
+            }
+            if (mapping.containsKey("properties")) {
+                flatMappings((Map<String, Map<String, Object>>) mapping.get("properties"), Optional.of(fullFieldName), func);
+            }
         });
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    FieldMappings that = (FieldMappings) o;
-    return Objects.equals(fieldMappings, that.fieldMappings);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(fieldMappings);
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return "FieldMappings" + new JSONObject(fieldMappings).toString(2);
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

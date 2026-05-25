@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.request;
 
 import java.io.IOException;
@@ -37,155 +36,127 @@ import org.opensearch.sql.opensearch.storage.OpenSearchStorageEngine;
 @ToString
 public class OpenSearchScrollRequest implements OpenSearchRequest {
 
-  /**
-   * Search request used to initiate paged (scrolled) search. Not needed to get subsequent pages.
-   */
-  @EqualsAndHashCode.Exclude private final transient SearchRequest initialSearchRequest;
+    /**
+     * Search request used to initiate paged (scrolled) search. Not needed to get subsequent pages.
+     */
+    @EqualsAndHashCode.Exclude
+    private final transient SearchRequest initialSearchRequest;
 
-  /** Scroll context timeout. */
-  private final TimeValue scrollTimeout;
+    /**
+     * Scroll context timeout.
+     */
+    private final TimeValue scrollTimeout;
 
-  /** {@link OpenSearchRequest.IndexName}. */
-  private final IndexName indexName;
+    /**
+     * {@link OpenSearchRequest.IndexName}.
+     */
+    private final IndexName indexName;
 
-  /** Index name. */
-  @EqualsAndHashCode.Exclude @ToString.Exclude
-  private final OpenSearchExprValueFactory exprValueFactory;
+    /**
+     * Index name.
+     */
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private final OpenSearchExprValueFactory exprValueFactory;
 
-  /**
-   * Scroll id which is set after first request issued. Because OpenSearchClient is shared by
-   * multiple threads so this state has to be maintained here.
-   */
-  @Setter @Getter private String scrollId = NO_SCROLL_ID;
+    /**
+     * Scroll id which is set after first request issued. Because OpenSearchClient is shared by
+     * multiple threads so this state has to be maintained here.
+     */
+    @Setter
+    @Getter
+    private String scrollId = NO_SCROLL_ID;
 
-  public static final String NO_SCROLL_ID = "";
+    public static final String NO_SCROLL_ID = "";
 
-  @EqualsAndHashCode.Exclude @ToString.Exclude private boolean needClean = true;
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private boolean needClean = true;
 
-  @Getter @EqualsAndHashCode.Exclude @ToString.Exclude private final List<String> includes;
+    @Getter
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private final List<String> includes;
 
-  /** Constructor. */
-  public OpenSearchScrollRequest(
-      IndexName indexName,
-      TimeValue scrollTimeout,
-      SearchSourceBuilder sourceBuilder,
-      OpenSearchExprValueFactory exprValueFactory,
-      List<String> includes) {
-    this.indexName = indexName;
-    this.scrollTimeout = scrollTimeout;
-    this.exprValueFactory = exprValueFactory;
-    this.initialSearchRequest =
-        new SearchRequest()
-            .indices(indexName.getIndexNames())
-            .scroll(scrollTimeout)
-            .source(sourceBuilder);
-
-    this.includes = includes;
-  }
-
-  /**
-   * Executes request using either {@param searchAction} or {@param scrollAction} as appropriate.
-   */
-  @Override
-  public OpenSearchResponse search(
-      Function<SearchRequest, SearchResponse> searchAction,
-      Function<SearchScrollRequest, SearchResponse> scrollAction) {
-    SearchResponse openSearchResponse;
-    if (isScroll()) {
-      openSearchResponse = scrollAction.apply(scrollRequest());
-    } else {
-      if (initialSearchRequest == null) {
-        // Probably a first page search (since there is no scroll set) called on a deserialized
-        // `OpenSearchScrollRequest`, which has no `initialSearchRequest`.
-        throw new UnsupportedOperationException("Misuse of OpenSearchScrollRequest");
-      }
-      openSearchResponse = searchAction.apply(initialSearchRequest);
+    /**
+     * Constructor.
+     */
+    public OpenSearchScrollRequest(IndexName indexName, TimeValue scrollTimeout, SearchSourceBuilder sourceBuilder, OpenSearchExprValueFactory exprValueFactory, List<String> includes) {
+        this.indexName = indexName;
+        this.scrollTimeout = scrollTimeout;
+        this.exprValueFactory = exprValueFactory;
+        this.initialSearchRequest = new SearchRequest().indices(indexName.getIndexNames()).scroll(scrollTimeout).source(sourceBuilder);
+        this.includes = includes;
     }
 
-    var response = new OpenSearchResponse(openSearchResponse, exprValueFactory, includes, false);
-    needClean = response.isEmpty();
-    if (!needClean) {
-      setScrollId(openSearchResponse.getScrollId());
+    /**
+     * Executes request using either {@param searchAction} or {@param scrollAction} as appropriate.
+     */
+    @Override
+    public OpenSearchResponse search(Function<SearchRequest, SearchResponse> searchAction, Function<SearchScrollRequest, SearchResponse> scrollAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return response;
-  }
 
-  @Override
-  public void clean(Consumer<String> cleanAction) {
-    try {
-      // clean on the last page only, to prevent closing the scroll/cursor in the middle of paging.
-      if (needClean && isScroll()) {
-        cleanAction.accept(getScrollId());
-        setScrollId(NO_SCROLL_ID);
-      }
-    } finally {
-      reset();
+    @Override
+    public void clean(Consumer<String> cleanAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void forceClean(Consumer<String> cleanAction) {
-    throw new UnsupportedOperationException(
-        "Force clean is unsupported in OpenSearchScrollRequest");
-  }
+    @Override
+    public void forceClean(Consumer<String> cleanAction) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Is scroll started which means pages after first is being requested.
-   *
-   * @return true if scroll started
-   */
-  public boolean isScroll() {
-    return !scrollId.equals(NO_SCROLL_ID);
-  }
+    /**
+     * Is scroll started which means pages after first is being requested.
+     *
+     * @return true if scroll started
+     */
+    public boolean isScroll() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Generate OpenSearch scroll request by scroll id maintained.
-   *
-   * @return scroll request
-   */
-  public SearchScrollRequest scrollRequest() {
-    Objects.requireNonNull(scrollId, "Scroll id cannot be null");
-    return new SearchScrollRequest().scroll(scrollTimeout).scrollId(scrollId);
-  }
+    /**
+     * Generate OpenSearch scroll request by scroll id maintained.
+     *
+     * @return scroll request
+     */
+    public SearchScrollRequest scrollRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Reset internal state in case any stale data. However, ideally the same instance is not supposed
-   * to be reused across different physical plan.
-   */
-  public void reset() {
-    scrollId = NO_SCROLL_ID;
-  }
+    /**
+     * Reset internal state in case any stale data. However, ideally the same instance is not supposed
+     * to be reused across different physical plan.
+     */
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean hasAnotherBatch() {
-    return !needClean && !scrollId.equals(NO_SCROLL_ID);
-  }
+    @Override
+    public boolean hasAnotherBatch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void writeTo(StreamOutput out) throws IOException {
-    out.writeTimeValue(scrollTimeout);
-    out.writeString(scrollId);
-    out.writeStringCollection(includes);
-    indexName.writeTo(out);
-  }
+    @Override
+    public void writeTo(StreamOutput out) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Constructs OpenSearchScrollRequest from serialized representation.
-   *
-   * @param in stream to read data from.
-   * @param engine OpenSearchSqlEngine to get node-specific context.
-   * @throws IOException thrown if reading from input {@code in} fails.
-   */
-  public OpenSearchScrollRequest(StreamInput in, OpenSearchStorageEngine engine)
-      throws IOException {
-    initialSearchRequest = null;
-    scrollTimeout = in.readTimeValue();
-    scrollId = in.readString();
-    includes = in.readStringList();
-    indexName = new IndexName(in);
-    OpenSearchIndex index = (OpenSearchIndex) engine.getTable(null, indexName.toString());
-    exprValueFactory =
-        new OpenSearchExprValueFactory(
-            index.getFieldOpenSearchTypes(), index.isFieldTypeTolerance());
-  }
+    /**
+     * Constructs OpenSearchScrollRequest from serialized representation.
+     *
+     * @param in stream to read data from.
+     * @param engine OpenSearchSqlEngine to get node-specific context.
+     * @throws IOException thrown if reading from input {@code in} fails.
+     */
+    public OpenSearchScrollRequest(StreamInput in, OpenSearchStorageEngine engine) throws IOException {
+        initialSearchRequest = null;
+        scrollTimeout = in.readTimeValue();
+        scrollId = in.readString();
+        includes = in.readStringList();
+        indexName = new IndexName(in);
+        OpenSearchIndex index = (OpenSearchIndex) engine.getTable(null, indexName.toString());
+        exprValueFactory = new OpenSearchExprValueFactory(index.getFieldOpenSearchTypes(), index.isFieldTypeTolerance());
+    }
 }

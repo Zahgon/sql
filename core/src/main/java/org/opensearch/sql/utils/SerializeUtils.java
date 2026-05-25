@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.utils;
 
 import com.google.gson.Gson;
@@ -20,32 +19,28 @@ import org.opensearch.sql.datasource.model.DataSourceType;
 
 @UtilityClass
 public class SerializeUtils {
-  private static class DataSourceTypeSerializer implements JsonSerializer<DataSourceType> {
-    @Override
-    public JsonElement serialize(
-        DataSourceType dataSourceType,
-        Type type,
-        JsonSerializationContext jsonSerializationContext) {
-      return new JsonPrimitive(dataSourceType.name());
+
+    private static class DataSourceTypeSerializer implements JsonSerializer<DataSourceType> {
+
+        @Override
+        public JsonElement serialize(DataSourceType dataSourceType, Type type, JsonSerializationContext jsonSerializationContext) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  private static class DataSourceTypeDeserializer implements JsonDeserializer<DataSourceType> {
-    @Override
-    public DataSourceType deserialize(
-        JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext)
-        throws JsonParseException {
-      return DataSourceType.fromString(jsonElement.getAsString());
+    private static class DataSourceTypeDeserializer implements JsonDeserializer<DataSourceType> {
+
+        @Override
+        public DataSourceType deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static GsonBuilder getGsonBuilder() {
-    return new GsonBuilder()
-        .registerTypeAdapter(DataSourceType.class, new DataSourceTypeSerializer())
-        .registerTypeAdapter(DataSourceType.class, new DataSourceTypeDeserializer());
-  }
+    public static GsonBuilder getGsonBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Gson buildGson() {
-    return getGsonBuilder().create();
-  }
+    public static Gson buildGson() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

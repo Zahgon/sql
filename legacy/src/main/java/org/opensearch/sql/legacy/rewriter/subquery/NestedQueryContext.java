@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.rewriter.subquery;
 
 import com.alibaba.druid.sql.ast.statement.SQLExprTableSource;
@@ -19,57 +18,52 @@ import java.util.Map;
  * semantics is built.
  */
 public class NestedQueryContext {
-  private static final String SEPARATOR = ".";
-  private static final String EMPTY = "";
-  // <tableAlias, parentTableAlias>, if parentTable not exist, parentTableAlias = "";
-  private final Map<String, String> aliasParents = new HashMap<>();
 
-  /** Is the table refer to the nested field of the parent table. */
-  public boolean isNested(SQLExprTableSource table) {
-    String parent = parent(table);
-    if (Strings.isNullOrEmpty(parent)) {
-      return !Strings.isNullOrEmpty(aliasParents.get(alias(table)));
-    } else {
-      return aliasParents.containsKey(parent);
+    private static final String SEPARATOR = ".";
+
+    private static final String EMPTY = "";
+
+    // <tableAlias, parentTableAlias>, if parentTable not exist, parentTableAlias = "";
+    private final Map<String, String> aliasParents = new HashMap<>();
+
+    /**
+     * Is the table refer to the nested field of the parent table.
+     */
+    public boolean isNested(SQLExprTableSource table) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** add table to the context. */
-  public void add(SQLTableSource table) {
-    if (table instanceof SQLExprTableSource) {
-      process((SQLExprTableSource) table);
-    } else if (table instanceof SQLJoinTableSource) {
-      add(((SQLJoinTableSource) table).getLeft());
-      add(((SQLJoinTableSource) table).getRight());
-    } else {
-      throw new IllegalStateException("unsupported table source");
+    /**
+     * add table to the context.
+     */
+    public void add(SQLTableSource table) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void process(SQLExprTableSource table) {
-    String alias = alias(table);
-    String parent = parent(table);
-    if (!Strings.isNullOrEmpty(alias)) {
-      aliasParents.putIfAbsent(alias, parent);
+    private void process(SQLExprTableSource table) {
+        String alias = alias(table);
+        String parent = parent(table);
+        if (!Strings.isNullOrEmpty(alias)) {
+            aliasParents.putIfAbsent(alias, parent);
+        }
     }
-  }
 
-  /**
-   * Extract the parent alias from the tableName. For example<br>
-   * SELECT * FROM employee e, e.project as p,<br>
-   * For expr: employee, the parent alias is "".<br>
-   * For expr: e.project, the parent alias is e.
-   */
-  private String parent(SQLExprTableSource table) {
-    String tableName = table.getExpr().toString();
-    int index = tableName.indexOf(SEPARATOR);
-    return index == -1 ? EMPTY : tableName.substring(0, index);
-  }
-
-  private String alias(SQLExprTableSource table) {
-    if (Strings.isNullOrEmpty(table.getAlias())) {
-      return table.getExpr().toString();
+    /**
+     * Extract the parent alias from the tableName. For example<br>
+     * SELECT * FROM employee e, e.project as p,<br>
+     * For expr: employee, the parent alias is "".<br>
+     * For expr: e.project, the parent alias is e.
+     */
+    private String parent(SQLExprTableSource table) {
+        String tableName = table.getExpr().toString();
+        int index = tableName.indexOf(SEPARATOR);
+        return index == -1 ? EMPTY : tableName.substring(0, index);
     }
-    return table.getAlias();
-  }
+
+    private String alias(SQLExprTableSource table) {
+        if (Strings.isNullOrEmpty(table.getAlias())) {
+            return table.getExpr().toString();
+        }
+        return table.getAlias();
+    }
 }

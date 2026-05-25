@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.transport.model;
 
 import java.io.IOException;
@@ -16,15 +15,17 @@ import org.opensearch.core.common.io.stream.StreamInput;
 @Getter
 public class CancelAsyncQueryActionRequest extends ActionRequest {
 
-  private String queryId;
+    private String queryId;
 
-  /** Constructor of SubmitJobActionRequest from StreamInput. */
-  public CancelAsyncQueryActionRequest(StreamInput in) throws IOException {
-    super(in);
-  }
+    /**
+     * Constructor of SubmitJobActionRequest from StreamInput.
+     */
+    public CancelAsyncQueryActionRequest(StreamInput in) throws IOException {
+        super(in);
+    }
 
-  @Override
-  public ActionRequestValidationException validate() {
-    return null;
-  }
+    @Override
+    public ActionRequestValidationException validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

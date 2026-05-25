@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner;
 
 import java.io.Externalizable;
@@ -23,27 +22,27 @@ import java.io.Externalizable;
  */
 public interface SerializablePlan extends Externalizable {
 
-  /**
-   * Override to return child or delegated plan, so parent plan should skip this one for
-   * serialization, but it should try to serialize grandchild plan. Imagine plan structure like this
-   *
-   * <pre>
-   *    A         -> this
-   *    `- B      -> child
-   *      `- C    -> this
-   * </pre>
-   *
-   * In that case only plans A and C should be attempted to serialize. It is needed to skip a
-   * `ResourceMonitorPlan` instance only, actually.
-   *
-   * <pre>{@code
-   * * A.writeObject(B.getPlanForSerialization());
-   *
-   * }</pre>
-   *
-   * @return Next plan for serialization.
-   */
-  default SerializablePlan getPlanForSerialization() {
-    return this;
-  }
+    /**
+     * Override to return child or delegated plan, so parent plan should skip this one for
+     * serialization, but it should try to serialize grandchild plan. Imagine plan structure like this
+     *
+     * <pre>
+     *    A         -> this
+     *    `- B      -> child
+     *      `- C    -> this
+     * </pre>
+     *
+     * In that case only plans A and C should be attempted to serialize. It is needed to skip a
+     * `ResourceMonitorPlan` instance only, actually.
+     *
+     * <pre>{@code
+     * * A.writeObject(B.getPlanForSerialization());
+     *
+     * }</pre>
+     *
+     * @return Next plan for serialization.
+     */
+    default SerializablePlan getPlanForSerialization() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

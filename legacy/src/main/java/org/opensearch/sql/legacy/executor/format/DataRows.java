@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.executor.format;
 
 import java.util.Iterator;
@@ -11,76 +10,61 @@ import java.util.Map;
 
 public class DataRows implements Iterable<DataRows.Row> {
 
-  private final long size;
-  private final long totalHits;
-  private final List<Row> rows;
+    private final long size;
 
-  public DataRows(long size, long totalHits, List<Row> rows) {
-    this.size = size;
-    this.totalHits = totalHits;
-    this.rows = rows;
-  }
+    private final long totalHits;
 
-  public DataRows(List<Row> rows) {
-    this.size = rows.size();
-    this.totalHits = rows.size();
-    this.rows = rows;
-  }
+    private final List<Row> rows;
 
-  public long getSize() {
-    return size;
-  }
-
-  public long getTotalHits() {
-    return totalHits;
-  }
-
-  // Iterator method for DataRows
-  @Override
-  public Iterator<Row> iterator() {
-    return new Iterator<Row>() {
-      private final Iterator<Row> iter = rows.iterator();
-
-      @Override
-      public boolean hasNext() {
-        return iter.hasNext();
-      }
-
-      @Override
-      public Row next() {
-        return iter.next();
-      }
-
-      @Override
-      public void remove() {
-        throw new UnsupportedOperationException("No changes allowed to DataRows rows");
-      }
-    };
-  }
-
-  // Inner class for Row object
-  public static class Row {
-
-    private final Map<String, Object> data;
-
-    public Row(Map<String, Object> data) {
-      this.data = data;
+    public DataRows(long size, long totalHits, List<Row> rows) {
+        this.size = size;
+        this.totalHits = totalHits;
+        this.rows = rows;
     }
 
-    public Map<String, Object> getContents() {
-      return data;
+    public DataRows(List<Row> rows) {
+        this.size = rows.size();
+        this.totalHits = rows.size();
+        this.rows = rows;
     }
 
-    public boolean hasField(String field) {
-      return data.containsKey(field);
+    public long getSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Object getData(String field) {
-      return data.get(field);
+    public long getTotalHits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Object getDataOrDefault(String field, Object defaultValue) {
-      return data.getOrDefault(field, defaultValue);
+    // Iterator method for DataRows
+    @Override
+    public Iterator<Row> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    // Inner class for Row object
+    public static class Row {
+
+        private final Map<String, Object> data;
+
+        public Row(Map<String, Object> data) {
+            this.data = data;
+        }
+
+        public Map<String, Object> getContents() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public boolean hasField(String field) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Object getData(String field) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Object getDataOrDefault(String field, Object defaultValue) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

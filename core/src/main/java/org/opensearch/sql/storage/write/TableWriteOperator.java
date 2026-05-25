@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.storage.write;
 
 import java.util.Collections;
@@ -19,23 +18,25 @@ import org.opensearch.sql.planner.physical.PhysicalPlanNodeVisitor;
 @RequiredArgsConstructor
 public abstract class TableWriteOperator extends PhysicalPlan {
 
-  /** Input physical node. */
-  protected final PhysicalPlan input;
+    /**
+     * Input physical node.
+     */
+    protected final PhysicalPlan input;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitTableWrite(this, context);
-  }
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Explain the execution plan.
-   *
-   * @return explain output
-   */
-  public abstract String explain();
+    /**
+     * Explain the execution plan.
+     *
+     * @return explain output
+     */
+    public abstract String explain();
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.execution.statestore;
 
 import java.util.Optional;
@@ -17,39 +16,25 @@ import org.opensearch.sql.spark.execution.xcontent.SessionModelXContentSerialize
 
 @RequiredArgsConstructor
 public class OpenSearchSessionStorageService implements SessionStorageService {
-  private static final Logger LOG = LogManager.getLogger();
 
-  private final StateStore stateStore;
-  private final SessionModelXContentSerializer serializer;
+    private static final Logger LOG = LogManager.getLogger();
 
-  @Override
-  public SessionModel createSession(
-      SessionModel sessionModel, AsyncQueryRequestContext asyncQueryRequestContext) {
-    try {
-      return stateStore.create(
-          sessionModel.getId(),
-          sessionModel,
-          SessionModel::of,
-          OpenSearchStateStoreUtil.getIndexName(sessionModel.getDatasourceName()));
-    } catch (VersionConflictEngineException e) {
-      String errorMsg = "session already exist. " + sessionModel.getSessionId();
-      LOG.error(errorMsg);
-      throw new IllegalStateException(errorMsg);
+    private final StateStore stateStore;
+
+    private final SessionModelXContentSerializer serializer;
+
+    @Override
+    public SessionModel createSession(SessionModel sessionModel, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public Optional<SessionModel> getSession(String id, String datasourceName) {
-    return stateStore.get(
-        id, serializer::fromXContent, OpenSearchStateStoreUtil.getIndexName(datasourceName));
-  }
+    @Override
+    public Optional<SessionModel> getSession(String id, String datasourceName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public SessionModel updateSessionState(SessionModel sessionModel, SessionState sessionState) {
-    return stateStore.updateState(
-        sessionModel,
-        sessionState,
-        SessionModel::copyWithState,
-        OpenSearchStateStoreUtil.getIndexName(sessionModel.getDatasourceName()));
-  }
+    @Override
+    public SessionModel updateSessionState(SessionModel sessionModel, SessionState sessionState) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

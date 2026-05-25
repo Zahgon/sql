@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprTimestampAdd;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprTimestampAddForTimeType;
-
 import java.util.List;
 import org.apache.calcite.DataContext;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
@@ -45,68 +43,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class TimestampAddFunction extends ImplementorUDF {
-  public TimestampAddFunction() {
-    super(new TimestampAddImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.TIMESTAMP_FORCE_NULLABLE;
-  }
+    public TimestampAddFunction() {
+        super(new TimestampAddImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_INTEGER_DATETIME_OR_STRING;
-  }
-
-  public static class TimestampAddImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ExprType timestampBaseType =
-          OpenSearchTypeFactory.convertRelDataTypeToExprType(call.getOperands().get(2).getType());
-      Expression timestampBase =
-          Expressions.call(
-              ExprValueUtils.class,
-              "fromObjectValue",
-              translatedOperands.get(2),
-              Expressions.constant(timestampBaseType));
-      if (ExprCoreType.TIME.equals(timestampBaseType)) {
-        return Expressions.call(
-            TimestampAddImplementor.class,
-            "timestampAddForTimeType",
-            translatedOperands.get(0),
-            translatedOperands.get(1),
-            timestampBase,
-            translator.getRoot());
-      } else {
-        return Expressions.call(
-            TimestampAddImplementor.class,
-            "timestampAdd",
-            translatedOperands.get(0),
-            translatedOperands.get(1),
-            timestampBase);
-      }
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String timestampAddForTimeType(
-        String addUnit, long amount, ExprValue timestampBase, DataContext propertyContext) {
-      FunctionProperties restored =
-          UserDefinedFunctionUtils.restoreFunctionProperties(propertyContext);
-
-      return (String)
-          exprTimestampAddForTimeType(
-                  restored.getQueryStartClock(),
-                  new ExprStringValue(addUnit),
-                  new ExprLongValue(amount),
-                  timestampBase)
-              .valueForCalcite();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String timestampAdd(String addUnit, long amount, ExprValue timestampBase) {
-      ExprValue returnValue =
-          exprTimestampAdd(new ExprStringValue(addUnit), new ExprLongValue(amount), timestampBase);
-      return (String) returnValue.valueForCalcite();
+    public static class TimestampAddImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String timestampAddForTimeType(String addUnit, long amount, ExprValue timestampBase, DataContext propertyContext) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String timestampAdd(String addUnit, long amount, ExprValue timestampBase) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

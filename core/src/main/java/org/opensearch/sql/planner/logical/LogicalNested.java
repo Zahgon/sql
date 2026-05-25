@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import java.util.Collections;
@@ -14,30 +13,33 @@ import lombok.ToString;
 import org.opensearch.sql.expression.NamedExpression;
 import org.opensearch.sql.expression.ReferenceExpression;
 
-/** Logical Nested plan. */
+/**
+ * Logical Nested plan.
+ */
 @EqualsAndHashCode(callSuper = true)
 @Getter
 @ToString
 public class LogicalNested extends LogicalPlan {
-  private final List<Map<String, ReferenceExpression>> fields;
-  private final List<NamedExpression> projectList;
 
-  /** Constructor of LogicalNested. */
-  public LogicalNested(
-      LogicalPlan childPlan,
-      List<Map<String, ReferenceExpression>> fields,
-      List<NamedExpression> projectList) {
-    super(Collections.singletonList(childPlan));
-    this.fields = fields;
-    this.projectList = projectList;
-  }
+    private final List<Map<String, ReferenceExpression>> fields;
 
-  public void addFields(Map<String, ReferenceExpression> fields) {
-    this.fields.add(fields);
-  }
+    private final List<NamedExpression> projectList;
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitNested(this, context);
-  }
+    /**
+     * Constructor of LogicalNested.
+     */
+    public LogicalNested(LogicalPlan childPlan, List<Map<String, ReferenceExpression>> fields, List<NamedExpression> projectList) {
+        super(Collections.singletonList(childPlan));
+        this.fields = fields;
+        this.projectList = projectList;
+    }
+
+    public void addFields(Map<String, ReferenceExpression> fields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

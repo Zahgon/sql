@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ppl.parser;
 
 import static java.util.Collections.emptyList;
@@ -28,7 +27,6 @@ import static org.opensearch.sql.ppl.antlr.parser.OpenSearchPPLParser.TableSourc
 import static org.opensearch.sql.ppl.antlr.parser.OpenSearchPPLParser.WhereCommandContext;
 import static org.opensearch.sql.utils.SystemIndexUtils.DATASOURCES_TABLE_NAME;
 import static org.opensearch.sql.utils.SystemIndexUtils.mappingTable;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.ArrayList;
@@ -141,1557 +139,703 @@ import org.opensearch.sql.ppl.antlr.parser.OpenSearchPPLParserBaseVisitor;
 import org.opensearch.sql.ppl.utils.ArgumentFactory;
 import org.opensearch.sql.ppl.utils.UnresolvedPlanHelper;
 
-/** Class of building the AST. Refines the visit path and build the AST nodes */
+/**
+ * Class of building the AST. Refines the visit path and build the AST nodes
+ */
 public class AstBuilder extends OpenSearchPPLParserBaseVisitor<UnresolvedPlan> {
 
-  private final AstExpressionBuilder expressionBuilder;
+    private final AstExpressionBuilder expressionBuilder;
 
-  private final Settings settings;
+    private final Settings settings;
 
-  /**
-   * PPL query to get original token text. This is necessary because token.getText() returns text
-   * without whitespaces or other characters discarded by lexer.
-   */
-  private final String query;
+    /**
+     * PPL query to get original token text. This is necessary because token.getText() returns text
+     * without whitespaces or other characters discarded by lexer.
+     */
+    private final String query;
 
-  public AstBuilder(String query) {
-    this(query, null);
-  }
-
-  public AstBuilder(String query, Settings settings) {
-    this.expressionBuilder = new AstExpressionBuilder(this);
-    this.query = query;
-    this.settings = settings;
-  }
-
-  public Settings getSettings() {
-    return settings;
-  }
-
-  @Override
-  public UnresolvedPlan visitQueryStatement(OpenSearchPPLParser.QueryStatementContext ctx) {
-    UnresolvedPlan pplCommand = visit(ctx.pplCommands());
-    return ctx.commands().stream()
-        .map(this::visit)
-        .reduce(pplCommand, (r, e) -> e.attach(e instanceof Join ? projectExceptMeta(r) : r));
-  }
-
-  @Override
-  public UnresolvedPlan visitSubPipeline(OpenSearchPPLParser.SubPipelineContext ctx) {
-    List<OpenSearchPPLParser.CommandsContext> cmds = ctx.commands();
-    if (cmds.isEmpty()) {
-      throw new IllegalArgumentException("appendpipe [] is empty");
-    }
-    UnresolvedPlan seed = visit(cmds.getFirst());
-    return cmds.stream().skip(1).map(this::visit).reduce(seed, (left, op) -> op.attach(left));
-  }
-
-  @Override
-  public UnresolvedPlan visitSubSearch(OpenSearchPPLParser.SubSearchContext ctx) {
-    UnresolvedPlan searchCommand = visit(ctx.searchCommand());
-    // Exclude metadata fields for subquery
-    return projectExceptMeta(
-        ctx.commands().stream().map(this::visit).reduce(searchCommand, (r, e) -> e.attach(r)));
-  }
-
-  /** Search command. */
-  @Override
-  public UnresolvedPlan visitSearchFrom(SearchFromContext ctx) {
-    if (ctx.searchExpression().isEmpty()) {
-      return visitFromClause(ctx.fromClause());
-    } else {
-      // Build search expressions using visitor pattern
-      List<SearchExpression> searchExprs =
-          ctx.searchExpression().stream()
-              .map(expr -> (SearchExpression) expressionBuilder.visit(expr))
-              .toList();
-      // Combine multiple expressions with AND
-      SearchExpression combined;
-      if (searchExprs.size() == 1) {
-        combined = searchExprs.getFirst();
-      } else {
-        // before being combined with AND (e.g., "a=1 b=-1" becomes "(a:1) AND (b:-1)")
-        combined =
-            searchExprs.stream()
-                .map(SearchGroup::new)
-                .map(SearchExpression.class::cast)
-                .reduce(SearchAnd::new)
-                .get(); // Safe because we know size > 1 from the if condition
-      }
-
-      // Convert to query string
-      String queryString = combined.toQueryString();
-
-      // Create Search node with relation and query string
-      Relation relation = (Relation) visitFromClause(ctx.fromClause());
-      return new Search(relation, queryString, combined);
-    }
-  }
-
-  /**
-   * <b>Describe command.</b><br>
-   * Current logic separates table and metadata info about table by adding MAPPING_ODFE_SYS_TABLE as
-   * suffix. Even with the introduction of datasource and schema name in fully qualified table name,
-   * we do the same thing by appending MAPPING_ODFE_SYS_TABLE as syffix to the last part of
-   * qualified name.
-   */
-  @Override
-  public UnresolvedPlan visitDescribeCommand(DescribeCommandContext ctx) {
-    final Relation table = (Relation) visitTableSourceClause(ctx.tableSourceClause());
-    QualifiedName tableQualifiedName = table.getTableQualifiedName();
-    ArrayList<String> parts = new ArrayList<>(tableQualifiedName.getParts());
-    parts.set(parts.size() - 1, mappingTable(parts.get(parts.size() - 1), PPL_SPEC));
-    return new DescribeRelation(new QualifiedName(parts));
-  }
-
-  /** Show command. */
-  @Override
-  public UnresolvedPlan visitShowDataSourcesCommand(
-      OpenSearchPPLParser.ShowDataSourcesCommandContext ctx) {
-    return new DescribeRelation(qualifiedName(DATASOURCES_TABLE_NAME));
-  }
-
-  /** Where command. */
-  @Override
-  public UnresolvedPlan visitWhereCommand(WhereCommandContext ctx) {
-    return new Filter(internalVisitExpression(ctx.logicalExpression()));
-  }
-
-  @Override
-  public UnresolvedPlan visitAppendPipeCommand(OpenSearchPPLParser.AppendPipeCommandContext ctx) {
-    UnresolvedPlan plan = visit(ctx.subPipeline());
-    return new AppendPipe(plan);
-  }
-
-  @Override
-  public UnresolvedPlan visitJoinCommand(OpenSearchPPLParser.JoinCommandContext ctx) {
-    // a sql-like syntax if join criteria existed
-    boolean sqlLike = ctx.joinCriteria() != null;
-    Join.JoinType joinType = null;
-    if (sqlLike) {
-      joinType = ArgumentFactory.getJoinType(ctx.sqlLikeJoinType());
-    }
-    List<Argument> arguments =
-        ctx.joinOption().stream().map(o -> (Argument) expressionBuilder.visit(o)).toList();
-    if (arguments.stream().noneMatch(arg -> arg.getArgName().equals("max"))
-        && !UnresolvedPlanHelper.legacyPreferred(settings)) {
-      arguments = new ArrayList<>(arguments);
-      arguments.add(new Argument("max", Literal.ONE));
-    }
-    Argument.ArgumentMap argumentMap = Argument.ArgumentMap.of(arguments);
-    if (argumentMap.get("type") != null) {
-      Join.JoinType joinTypeFromArgument = ArgumentFactory.getJoinType(argumentMap);
-      if (sqlLike && joinType != joinTypeFromArgument && ctx.sqlLikeJoinType() != null) {
-        throw new SemanticCheckException(
-            "Join type is ambiguous, remove either the join type before JOIN keyword or 'type='"
-                + " option.");
-      }
-      joinType = joinTypeFromArgument;
-    }
-    if (!sqlLike && argumentMap.get("type") == null) {
-      joinType = Join.JoinType.INNER;
-    }
-    validateJoinType(joinType);
-
-    Join.JoinHint joinHint = getJoinHint(ctx.joinHintList());
-    Optional<String> leftAlias = Optional.empty();
-    Optional<String> rightAlias = Optional.empty();
-    if (ctx.sideAlias() != null && ctx.sideAlias().leftAlias != null) {
-      leftAlias = Optional.of(internalVisitExpression(ctx.sideAlias().leftAlias).toString());
-    }
-    if (ctx.tableOrSubqueryClause().alias != null) {
-      rightAlias =
-          Optional.of(internalVisitExpression(ctx.tableOrSubqueryClause().alias).toString());
-    }
-    if (ctx.sideAlias() != null && ctx.sideAlias().rightAlias != null) {
-      rightAlias = Optional.of(internalVisitExpression(ctx.sideAlias().rightAlias).toString());
+    public AstBuilder(String query) {
+        this(query, null);
     }
 
-    UnresolvedPlan rightRelation = visit(ctx.tableOrSubqueryClause());
-    // Add a SubqueryAlias to the right plan when the right alias is present and no duplicated alias
-    // existing in right.
-    UnresolvedPlan right;
-    if (rightAlias.isEmpty()
-        || (rightRelation instanceof SubqueryAlias
-            && rightAlias.get().equals(((SubqueryAlias) rightRelation).getAlias()))) {
-      right = rightRelation;
-    } else {
-      right = new SubqueryAlias(rightAlias.get(), rightRelation);
-    }
-    Optional<UnresolvedExpression> joinCondition =
-        ctx.joinCriteria() == null
-            ? Optional.empty()
-            : Optional.of(expressionBuilder.visitJoinCriteria(ctx.joinCriteria()));
-    Optional<List<Field>> joinFields = Optional.empty();
-    if (ctx.fieldList() != null) {
-      joinFields = Optional.of(getFieldList(ctx.fieldList()));
-    }
-    return new Join(
-        projectExceptMeta(right),
-        leftAlias,
-        rightAlias,
-        joinType,
-        joinCondition,
-        joinHint,
-        joinFields,
-        argumentMap);
-  }
-
-  private Join.JoinHint getJoinHint(OpenSearchPPLParser.JoinHintListContext ctx) {
-    Join.JoinHint joinHint;
-    if (ctx == null) {
-      joinHint = new Join.JoinHint();
-    } else {
-      joinHint =
-          new Join.JoinHint(
-              ctx.hintPair().stream()
-                  .map(expressionBuilder::visit)
-                  .filter(e -> e instanceof EqualTo)
-                  .map(e -> (EqualTo) e)
-                  .collect(
-                      Collectors.toMap(
-                          k -> k.getLeft().toString(), // always literal
-                          v -> v.getRight().toString(), // always literal
-                          (v1, v2) -> v2,
-                          LinkedHashMap::new)));
-    }
-    return joinHint;
-  }
-
-  private void validateJoinType(Join.JoinType joinType) {
-    Object config = settings.getSettingValue(Key.CALCITE_SUPPORT_ALL_JOIN_TYPES);
-    if (config != null && !((Boolean) config)) {
-      if (Join.highCostJoinTypes().contains(joinType)) {
-        throw new SemanticCheckException(
-            String.format(
-                "Join type %s is performance sensitive. Set %s to true to enable it.",
-                joinType.name(), Key.CALCITE_SUPPORT_ALL_JOIN_TYPES.getKeyValue()));
-      }
-    }
-  }
-
-  @Override
-  public UnresolvedPlan visitFieldsCommand(FieldsCommandContext ctx) {
-    return buildProjectCommand(ctx.fieldsCommandBody(), ArgumentFactory.getArgumentList(ctx));
-  }
-
-  /** Table command as an alias for fields command. */
-  @Override
-  public UnresolvedPlan visitTableCommand(TableCommandContext ctx) {
-    if (settings != null
-        && Boolean.TRUE.equals(settings.getSettingValue(Key.CALCITE_ENGINE_ENABLED))) {
-      // Table command uses the same structure as fields command
-      List<Argument> arguments =
-          Collections.singletonList(
-              ctx.fieldsCommandBody().MINUS() != null
-                  ? new Argument("exclude", new Literal(true, DataType.BOOLEAN))
-                  : new Argument("exclude", new Literal(false, DataType.BOOLEAN)));
-      return buildProjectCommand(ctx.fieldsCommandBody(), arguments);
-    }
-    throw getOnlyForCalciteException("Table command");
-  }
-
-  private UnresolvedPlan buildProjectCommand(
-      OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx, List<Argument> arguments) {
-    List<UnresolvedExpression> fields = extractFieldExpressions(bodyCtx);
-
-    // Check for enhanced field features when Calcite is explicitly disabled
-    if (settings != null
-        && Boolean.FALSE.equals(settings.getSettingValue(Key.CALCITE_ENGINE_ENABLED))) {
-      if (hasEnhancedFieldFeatures(bodyCtx, fields)) {
-        throw getOnlyForCalciteException("Enhanced fields feature");
-      }
+    public AstBuilder(String query, Settings settings) {
+        this.expressionBuilder = new AstExpressionBuilder(this);
+        this.query = query;
+        this.settings = settings;
     }
 
-    return new Project(fields, arguments);
-  }
-
-  private List<UnresolvedExpression> extractFieldExpressions(
-      OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
-    if (bodyCtx.wcFieldList() != null) {
-      return processFieldExpressions(bodyCtx.wcFieldList().selectFieldExpression());
-    }
-    return Collections.emptyList();
-  }
-
-  private List<UnresolvedExpression> processFieldExpressions(
-      List<OpenSearchPPLParser.SelectFieldExpressionContext> fieldExpressions) {
-    var stream = fieldExpressions.stream().map(this::internalVisitExpression);
-
-    if (settings != null
-        && Boolean.TRUE.equals(settings.getSettingValue(Key.CALCITE_ENGINE_ENABLED))) {
-      stream = stream.distinct();
+    public Settings getSettings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return stream.collect(Collectors.toList());
-  }
-
-  /** Rename command. */
-  @Override
-  public UnresolvedPlan visitRenameCommand(RenameCommandContext ctx) {
-    return new Rename(
-        ctx.renameClause().stream()
-            .map(
-                ct ->
-                    new Map(
-                        internalVisitExpression(ct.orignalField),
-                        internalVisitExpression(ct.renamedField)))
-            .collect(Collectors.toList()));
-  }
-
-  /** Replace command. */
-  @Override
-  public UnresolvedPlan visitReplaceCommand(OpenSearchPPLParser.ReplaceCommandContext ctx) {
-    // Parse all replacement pairs
-    List<ReplacePair> replacePairs =
-        ctx.replacePair().stream().map(this::buildReplacePair).collect(Collectors.toList());
-
-    Set<Field> fieldList = getUniqueFieldSet(ctx.fieldList());
-
-    return new Replace(replacePairs, fieldList);
-  }
-
-  /** Build a ReplacePair from parse context. */
-  private ReplacePair buildReplacePair(OpenSearchPPLParser.ReplacePairContext ctx) {
-    Literal pattern = (Literal) internalVisitExpression(ctx.pattern);
-    Literal replacement = (Literal) internalVisitExpression(ctx.replacement);
-    return new ReplacePair(pattern, replacement);
-  }
-
-  /** Stats command. */
-  @Override
-  public UnresolvedPlan visitStatsCommand(StatsCommandContext ctx) {
-    List<UnresolvedExpression> aggregations = parseAggTerms(ctx.statsAggTerm());
-
-    List<UnresolvedExpression> groupList =
-        Optional.ofNullable(ctx.statsByClause())
-            .map(OpenSearchPPLParser.StatsByClauseContext::fieldList)
-            .map(
-                expr ->
-                    expr.fieldExpression().stream()
-                        .map(
-                            groupCtx ->
-                                (UnresolvedExpression)
-                                    new Alias(
-                                        StringUtils.unquoteIdentifier(getTextInQuery(groupCtx)),
-                                        internalVisitExpression(groupCtx)))
-                        .collect(Collectors.toList()))
-            .orElse(emptyList());
-
-    UnresolvedExpression span =
-        Optional.ofNullable(ctx.statsByClause())
-            .map(OpenSearchPPLParser.StatsByClauseContext::bySpanClause)
-            .map(this::internalVisitExpression)
-            .orElse(null);
-
-    Aggregation aggregation =
-        new Aggregation(
-            aggregations,
-            Collections.emptyList(),
-            groupList,
-            span,
-            ArgumentFactory.getArgumentList(ctx, settings));
-    return aggregation;
-  }
-
-  /** Eventstats command. */
-  public UnresolvedPlan visitEventstatsCommand(OpenSearchPPLParser.EventstatsCommandContext ctx) {
-    // 1. Parse arguments from the eventstats command
-    List<Argument> argExprList = ArgumentFactory.getArgumentList(ctx, settings);
-    ArgumentMap arguments = ArgumentMap.of(argExprList);
-
-    // bucket_nullable
-    boolean bucketNullable = (Boolean) arguments.get(Argument.BUCKET_NULLABLE).getValue();
-
-    // 2. Build groupList
-    List<UnresolvedExpression> groupList = getPartitionExprList(ctx.statsByClause());
-
-    ImmutableList.Builder<UnresolvedExpression> windownFunctionListBuilder =
-        new ImmutableList.Builder<>();
-    for (OpenSearchPPLParser.EventstatsAggTermContext aggCtx : ctx.eventstatsAggTerm()) {
-      UnresolvedExpression windowFunction = internalVisitExpression(aggCtx.windowFunction());
-      // set partition by list for window function
-      if (windowFunction instanceof WindowFunction) {
-        ((WindowFunction) windowFunction).setPartitionByList(groupList);
-      }
-      String name =
-          aggCtx.alias == null
-              ? getTextInQuery(aggCtx)
-              : StringUtils.unquoteIdentifier(aggCtx.alias.getText());
-      Alias alias = new Alias(name, windowFunction);
-      windownFunctionListBuilder.add(alias);
+    @Override
+    public UnresolvedPlan visitQueryStatement(OpenSearchPPLParser.QueryStatementContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new Window(windownFunctionListBuilder.build(), groupList, bucketNullable);
-  }
-
-  /** Streamstats command. */
-  public UnresolvedPlan visitStreamstatsCommand(OpenSearchPPLParser.StreamstatsCommandContext ctx) {
-    // 1. Parse arguments from the streamstats command
-    List<Argument> argExprList = ArgumentFactory.getArgumentList(ctx, settings);
-    ArgumentMap arguments = ArgumentMap.of(argExprList);
-
-    // current, window, global and bucket_nullable from ArgumentFactory
-    boolean current = (Boolean) arguments.get("current").getValue();
-    int window = (Integer) arguments.get("window").getValue();
-    boolean global = (Boolean) arguments.get("global").getValue();
-    boolean bucketNullable = (Boolean) arguments.get(Argument.BUCKET_NULLABLE).getValue();
-
-    if (window < 0) {
-      throw new IllegalArgumentException("Window size must be >= 0, but got: " + window);
+    @Override
+    public UnresolvedPlan visitSubPipeline(OpenSearchPPLParser.SubPipelineContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // reset_before, reset_after
-    UnresolvedExpression resetBeforeExpr =
-        Optional.ofNullable(ctx.streamstatsArgs())
-            .filter(args -> args.resetBeforeArg() != null && !args.resetBeforeArg().isEmpty())
-            .map(args -> expressionBuilder.visit(args.resetBeforeArg(0).logicalExpression()))
-            .orElse(null);
-
-    UnresolvedExpression resetAfterExpr =
-        Optional.ofNullable(ctx.streamstatsArgs())
-            .filter(args -> args.resetAfterArg() != null && !args.resetAfterArg().isEmpty())
-            .map(args -> expressionBuilder.visit(args.resetAfterArg(0).logicalExpression()))
-            .orElse(null);
-
-    // 2.1 Build a WindowFrame from the provided arguments
-    WindowFrame frame = buildFrameFromArgs(current, window);
-    // 2.2 Build groupList
-    List<UnresolvedExpression> groupList = getPartitionExprList(ctx.statsByClause());
-
-    // 3. Build each window function in the command
-    ImmutableList.Builder<UnresolvedExpression> windowFunctionListBuilder =
-        new ImmutableList.Builder<>();
-
-    for (OpenSearchPPLParser.StreamstatsAggTermContext aggCtx : ctx.streamstatsAggTerm()) {
-      UnresolvedExpression windowFunction = internalVisitExpression(aggCtx.windowFunction());
-      if (windowFunction instanceof WindowFunction wf) {
-        // Attach PARTITION BY clause expressions
-        wf.setPartitionByList(groupList);
-        // Inject the frame
-        wf.setWindowFrame(frame);
-      }
-      String name =
-          aggCtx.alias == null
-              ? getTextInQuery(aggCtx)
-              : StringUtils.unquoteIdentifier(aggCtx.alias.getText());
-      Alias alias = new Alias(name, windowFunction);
-      windowFunctionListBuilder.add(alias);
+    @Override
+    public UnresolvedPlan visitSubSearch(OpenSearchPPLParser.SubSearchContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // 4. Build StreamWindow AST node
-    return new StreamWindow(
-        windowFunctionListBuilder.build(),
-        groupList,
-        current,
-        window,
-        global,
-        bucketNullable,
-        resetBeforeExpr,
-        resetAfterExpr);
-  }
-
-  private WindowFrame buildFrameFromArgs(boolean current, int window) {
-    // Build the frame
-    if (window > 0) {
-      if (current) {
-        // N-1 PRECEDING to CURRENT ROW
-        return WindowFrame.of(
-            WindowFrame.FrameType.ROWS, (window - 1) + " PRECEDING", "CURRENT ROW");
-      } else {
-        // N PRECEDING to 1 PRECEDING
-        return WindowFrame.of(WindowFrame.FrameType.ROWS, window + " PRECEDING", "1 PRECEDING");
-      }
-    } else {
-      // Default: running total
-      if (current) {
-        return WindowFrame.toCurrentRow();
-      } else {
-        // Default: running total excluding current row
-        return WindowFrame.of(WindowFrame.FrameType.ROWS, "UNBOUNDED PRECEDING", "1 PRECEDING");
-      }
-    }
-  }
-
-  /** Dedup command. */
-  @Override
-  public UnresolvedPlan visitDedupCommand(DedupCommandContext ctx) {
-    return new Dedupe(ArgumentFactory.getArgumentList(ctx), getFieldList(ctx.fieldList()));
-  }
-
-  /** Head command visitor. */
-  @Override
-  public UnresolvedPlan visitHeadCommand(HeadCommandContext ctx) {
-    Integer size = ctx.number != null ? Integer.parseInt(ctx.number.getText()) : 10;
-    Integer from = ctx.from != null ? Integer.parseInt(ctx.from.getText()) : 0;
-    return new Head(size, from);
-  }
-
-  /** Bin command visitor. */
-  @Override
-  public UnresolvedPlan visitBinCommand(BinCommandContext ctx) {
-    UnresolvedExpression field = internalVisitExpression(ctx.fieldExpression());
-
-    // Handle alias from binCommand context
-    String alias = ctx.alias != null ? StringUtils.unquoteIdentifier(ctx.alias.getText()) : null;
-
-    // Track seen parameters for duplicate detection
-    Set<String> seenParams = new HashSet<>();
-
-    // Initialize all optional parameters
-    UnresolvedExpression span = null;
-    Integer bins = null;
-    UnresolvedExpression minspan = null;
-    UnresolvedExpression aligntime = null;
-    UnresolvedExpression start = null;
-    UnresolvedExpression end = null;
-    String errorFormat = "Duplicate %s parameter in bin command";
-    // Process each bin option: detect duplicates and assign values in one shot
-    for (OpenSearchPPLParser.BinOptionContext option : ctx.binOption()) {
-      UnresolvedExpression resolvedOption = internalVisitExpression(option);
-      // SPAN parameter
-      if (option.span != null) {
-        checkParamDuplication(seenParams, option.SPAN(), errorFormat);
-        span = resolvedOption;
-      }
-      // BINS parameter
-      if (option.bins != null) {
-        checkParamDuplication(seenParams, option.BINS(), errorFormat);
-        bins = (Integer) ((Literal) resolvedOption).getValue();
-      }
-      // MINSPAN parameter
-      if (option.minspan != null) {
-        checkParamDuplication(seenParams, option.MINSPAN(), errorFormat);
-        minspan = resolvedOption;
-      }
-      // ALIGNTIME parameter
-      if (option.aligntime != null) {
-        checkParamDuplication(seenParams, option.ALIGNTIME(), errorFormat);
-        aligntime = resolvedOption;
-      }
-      // START parameter
-      if (option.start != null) {
-        checkParamDuplication(seenParams, option.START(), errorFormat);
-        start = resolvedOption;
-      }
-      // END parameter
-      if (option.end != null) {
-        checkParamDuplication(seenParams, option.END(), errorFormat);
-        end = resolvedOption;
-      }
+    /**
+     * Search command.
+     */
+    @Override
+    public UnresolvedPlan visitSearchFrom(SearchFromContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Create appropriate Bin subclass based on priority order (matches AstDSL.bin() logic)
-    if (span != null) {
-      // 1. SPAN (highest priority) -> SpanBin
-      return SpanBin.builder().field(field).span(span).aligntime(aligntime).alias(alias).build();
-    } else if (minspan != null) {
-      // 2. MINSPAN (second priority) -> MinSpanBin
-      return MinSpanBin.builder()
-          .field(field)
-          .minspan(minspan)
-          .start(start)
-          .end(end)
-          .alias(alias)
-          .build();
-    } else if (bins != null) {
-      // 3. BINS (third priority) -> CountBin
-      return CountBin.builder().field(field).bins(bins).start(start).end(end).alias(alias).build();
-    } else if (start != null || end != null) {
-      // 4. START/END only (fourth priority) -> RangeBin
-      return RangeBin.builder().field(field).start(start).end(end).alias(alias).build();
-    } else {
-      // 5. No parameters (default) -> DefaultBin
-      return DefaultBin.builder().field(field).alias(alias).build();
-    }
-  }
-
-  private void checkParamDuplication(
-      Set<String> seenParams, TerminalNode terminalNode, String errorFormat) {
-    String paramName = terminalNode.getText();
-    if (!seenParams.add(paramName)) {
-      throw new IllegalArgumentException(StringUtils.format(errorFormat, paramName));
-    }
-  }
-
-  /** Sort command. */
-  @Override
-  public UnresolvedPlan visitSortCommand(SortCommandContext ctx) {
-    Integer count = ctx.count != null ? Math.max(0, Integer.parseInt(ctx.count.getText())) : 0;
-
-    List<OpenSearchPPLParser.SortFieldContext> sortFieldContexts = ctx.sortbyClause().sortField();
-    validateSortDirectionSyntax(sortFieldContexts);
-
-    List<Field> sortFields =
-        sortFieldContexts.stream()
-            .map(sort -> (Field) internalVisitExpression(sort))
-            .collect(Collectors.toList());
-
-    return new Sort(count, sortFields);
-  }
-
-  private void validateSortDirectionSyntax(List<OpenSearchPPLParser.SortFieldContext> sortFields) {
-    boolean hasPrefix =
-        sortFields.stream()
-            .anyMatch(sortField -> sortField instanceof OpenSearchPPLParser.PrefixSortFieldContext);
-    boolean hasSuffix =
-        sortFields.stream()
-            .anyMatch(sortField -> sortField instanceof OpenSearchPPLParser.SuffixSortFieldContext);
-
-    if (hasPrefix && hasSuffix) {
-      throw new SemanticCheckException(
-          "Cannot mix prefix (+/-) and suffix (asc/desc) sort direction syntax in the same"
-              + " command.");
-    }
-  }
-
-  /** Reverse command. */
-  @Override
-  public UnresolvedPlan visitReverseCommand(OpenSearchPPLParser.ReverseCommandContext ctx) {
-    return new Reverse();
-  }
-
-  /** Transpose command. */
-  @Override
-  public UnresolvedPlan visitTransposeCommand(OpenSearchPPLParser.TransposeCommandContext ctx) {
-    java.util.Map<String, Argument> arguments = ArgumentFactory.getArgumentList(ctx);
-    return new Transpose(arguments);
-  }
-
-  /** Chart command. */
-  @Override
-  public UnresolvedPlan visitChartCommand(OpenSearchPPLParser.ChartCommandContext ctx) {
-    UnresolvedExpression rowSplit =
-        ctx.rowSplit() == null ? null : internalVisitExpression(ctx.rowSplit());
-    UnresolvedExpression columnSplit =
-        ctx.columnSplit() == null ? null : internalVisitExpression(ctx.columnSplit());
-    List<Argument> arguments = ArgumentFactory.getArgumentList(ctx);
-    UnresolvedExpression aggFunction = parseAggTerms(List.of(ctx.statsAggTerm())).getFirst();
-    return Chart.builder()
-        .rowSplit(rowSplit)
-        .columnSplit(columnSplit)
-        .aggregationFunction(aggFunction)
-        .arguments(arguments)
-        .build();
-  }
-
-  private List<UnresolvedExpression> parseAggTerms(
-      List<OpenSearchPPLParser.StatsAggTermContext> statsAggTermContexts) {
-    ImmutableList.Builder<UnresolvedExpression> aggListBuilder = new ImmutableList.Builder<>();
-    for (OpenSearchPPLParser.StatsAggTermContext aggCtx : statsAggTermContexts) {
-      UnresolvedExpression aggExpression = internalVisitExpression(aggCtx.statsFunction());
-      String name =
-          aggCtx.alias == null
-              ? getTextInQuery(aggCtx)
-              : StringUtils.unquoteIdentifier(aggCtx.alias.getText());
-      Alias alias = new Alias(name, aggExpression);
-      aggListBuilder.add(alias);
-    }
-    return aggListBuilder.build();
-  }
-
-  /** Timechart command. */
-  @Override
-  public UnresolvedPlan visitTimechartCommand(OpenSearchPPLParser.TimechartCommandContext ctx) {
-    List<Argument> arguments = ArgumentFactory.getArgumentList(ctx, expressionBuilder);
-    ArgumentMap argMap = ArgumentMap.of(arguments);
-    Literal spanLiteral = argMap.getOrDefault("spanliteral", AstDSL.stringLiteral("1m"));
-    String timeFieldName =
-        Optional.ofNullable(argMap.get("timefield"))
-            .map(l -> (String) l.getValue())
-            .orElse(OpenSearchConstants.IMPLICIT_FIELD_TIMESTAMP);
-    Field spanField = AstDSL.field(timeFieldName);
-    Alias span =
-        AstDSL.alias(timeFieldName, AstDSL.spanFromSpanLengthLiteral(spanField, spanLiteral));
-    UnresolvedExpression aggregateFunction = parseAggTerms(List.of(ctx.statsAggTerm())).getFirst();
-    UnresolvedExpression byField =
-        Optional.ofNullable(ctx.fieldExpression())
-            .map(
-                f ->
-                    AstDSL.alias(
-                        StringUtils.unquoteIdentifier(getTextInQuery(f)),
-                        internalVisitExpression(f)))
-            .orElse(null);
-    return Chart.builder()
-        .aggregationFunction(aggregateFunction)
-        .rowSplit(span)
-        .columnSplit(byField)
-        .arguments(arguments)
-        .build();
-  }
-
-  /** Eval command. */
-  @Override
-  public UnresolvedPlan visitEvalCommand(EvalCommandContext ctx) {
-    return new Eval(
-        ctx.evalClause().stream()
-            .map(ct -> (Let) internalVisitExpression(ct))
-            .collect(Collectors.toList()));
-  }
-
-  @Override
-  public UnresolvedPlan visitFieldformatCommand(FieldformatCommandContext ctx) {
-    // Use the new fieldFormatEvalClause instead of evalClause
-    org.opensearch.sql.ast.tree.Eval eval =
-        new org.opensearch.sql.ast.tree.Eval(
-            ctx.fieldFormatEvalClause().stream()
-                .map(ct -> (Let) internalVisitExpression(ct))
-                .collect(Collectors.toList()));
-
-    return eval;
-  }
-
-  private List<UnresolvedExpression> getGroupByList(ByClauseContext ctx) {
-    return ctx.fieldList().fieldExpression().stream()
-        .map(this::internalVisitExpression)
-        .collect(Collectors.toList());
-  }
-
-  private List<Field> getFieldList(FieldListContext ctx) {
-    return ctx.fieldExpression().stream()
-        .map(field -> (Field) internalVisitExpression(field))
-        .collect(Collectors.toList());
-  }
-
-  private Set<Field> getUniqueFieldSet(FieldListContext ctx) {
-    List<Field> fields =
-        ctx.fieldExpression().stream()
-            .map(field -> (Field) internalVisitExpression(field))
-            .toList();
-
-    Set<Field> uniqueFields = new java.util.LinkedHashSet<>(fields);
-
-    if (uniqueFields.size() < fields.size()) {
-      // Find duplicates for error message
-      Set<String> seen = new HashSet<>();
-      Set<String> duplicates =
-          fields.stream()
-              .map(f -> f.getField().toString())
-              .filter(name -> !seen.add(name))
-              .collect(Collectors.toSet());
-
-      throw new IllegalArgumentException(
-          String.format("Duplicate fields [%s] in Replace command", String.join(", ", duplicates)));
+    /**
+     * <b>Describe command.</b><br>
+     * Current logic separates table and metadata info about table by adding MAPPING_ODFE_SYS_TABLE as
+     * suffix. Even with the introduction of datasource and schema name in fully qualified table name,
+     * we do the same thing by appending MAPPING_ODFE_SYS_TABLE as syffix to the last part of
+     * qualified name.
+     */
+    @Override
+    public UnresolvedPlan visitDescribeCommand(DescribeCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return uniqueFields;
-  }
-
-  /** Rare and Top commands. */
-  @Override
-  public UnresolvedPlan visitRareTopCommand(OpenSearchPPLParser.RareTopCommandContext ctx) {
-    List<UnresolvedExpression> groupList =
-        ctx.byClause() == null ? emptyList() : getGroupByList(ctx.byClause());
-    Integer noOfResults =
-        ctx.number != null
-            ? (Integer) ((Literal) expressionBuilder.visitIntegerLiteral(ctx.number)).getValue()
-            : 10;
-    return new RareTopN(
-        ctx.TOP() != null ? CommandType.TOP : CommandType.RARE,
-        noOfResults,
-        ArgumentFactory.getArgumentList(ctx, settings),
-        getFieldList(ctx.fieldList()),
-        groupList);
-  }
-
-  /** expand command. */
-  @Override
-  public UnresolvedPlan visitExpandCommand(OpenSearchPPLParser.ExpandCommandContext ctx) {
-    Field fieldExpression = (Field) internalVisitExpression(ctx.fieldExpression());
-    String alias = ctx.alias != null ? internalVisitExpression(ctx.alias).toString() : null;
-    return new Expand(fieldExpression, alias);
-  }
-
-  /** mvcombine command. */
-  @Override
-  public UnresolvedPlan visitMvcombineCommand(OpenSearchPPLParser.MvcombineCommandContext ctx) {
-    Field field = (Field) internalVisitExpression(ctx.fieldExpression());
-
-    String delim = null;
-    if (ctx.DELIM() != null) {
-      delim = StringUtils.unquoteText(getTextInQuery(ctx.stringLiteral()));
-    }
-    return new MvCombine(field, delim);
-  }
-
-  @Override
-  public UnresolvedPlan visitNomvCommand(OpenSearchPPLParser.NomvCommandContext ctx) {
-    Field field = (Field) internalVisitExpression(ctx.fieldExpression());
-    return new NoMv(field);
-  }
-
-  @Override
-  public UnresolvedPlan visitMvexpandCommand(OpenSearchPPLParser.MvexpandCommandContext ctx) {
-    Field field = (Field) expressionBuilder.visit(ctx.fieldExpression());
-    Integer limit =
-        ctx.INTEGER_LITERAL() != null ? Integer.parseInt(ctx.INTEGER_LITERAL().getText()) : null;
-
-    if (limit != null && limit <= 0) {
-      throw new IllegalArgumentException("Limit must be a positive number, got: " + limit);
+    /**
+     * Show command.
+     */
+    @Override
+    public UnresolvedPlan visitShowDataSourcesCommand(OpenSearchPPLParser.ShowDataSourcesCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new MvExpand(field, limit);
-  }
-
-  @Override
-  public UnresolvedPlan visitGrokCommand(OpenSearchPPLParser.GrokCommandContext ctx) {
-    UnresolvedExpression sourceField = internalVisitExpression(ctx.source_field);
-    Literal pattern = (Literal) internalVisitExpression(ctx.pattern);
-
-    return new Parse(ParseMethod.GROK, sourceField, pattern, ImmutableMap.of());
-  }
-
-  @Override
-  public UnresolvedPlan visitParseCommand(OpenSearchPPLParser.ParseCommandContext ctx) {
-    UnresolvedExpression sourceField = internalVisitExpression(ctx.source_field);
-    Literal pattern = (Literal) internalVisitExpression(ctx.pattern);
-
-    return new Parse(ParseMethod.REGEX, sourceField, pattern, ImmutableMap.of());
-  }
-
-  @Override
-  public UnresolvedPlan visitSpathCommand(OpenSearchPPLParser.SpathCommandContext ctx) {
-    String inField = null;
-    String outField = null;
-    String path = null;
-
-    for (OpenSearchPPLParser.SpathParameterContext param : ctx.spathParameter()) {
-      if (param.input != null) {
-        inField = param.input.getText();
-      }
-      if (param.output != null) {
-        outField = param.output.getText();
-      }
-      if (param.path != null) {
-        path = param.path.getText();
-      }
+    /**
+     * Where command.
+     */
+    @Override
+    public UnresolvedPlan visitWhereCommand(WhereCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (inField == null) {
-      throw new IllegalArgumentException("`input` parameter is required for `spath`");
+    @Override
+    public UnresolvedPlan visitAppendPipeCommand(OpenSearchPPLParser.AppendPipeCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new SPath(inField, outField, path);
-  }
-
-  @Override
-  public UnresolvedPlan visitPatternsCommand(OpenSearchPPLParser.PatternsCommandContext ctx) {
-    UnresolvedExpression sourceField = internalVisitExpression(ctx.source_field);
-    ImmutableMap.Builder<String, Literal> builder = ImmutableMap.builder();
-    ctx.patternsParameter()
-        .forEach(
-            x -> {
-              String argName = x.children.get(0).toString();
-              Literal value = (Literal) internalVisitExpression(x.children.get(2));
-              builder.put(argName, value);
-            });
-    java.util.Map<String, Literal> arguments = builder.build();
-
-    ImmutableMap.Builder<String, Literal> cmdOptionsBuilder = ImmutableMap.builder();
-    ctx.patternsCommandOption()
-        .forEach(
-            option -> {
-              String argName = option.children.get(0).toString();
-              Literal value = (Literal) internalVisitExpression(option.children.get(2));
-              cmdOptionsBuilder.put(argName, value);
-            });
-    java.util.Map<String, Literal> cmdOptions = cmdOptionsBuilder.build();
-    String patternMethod =
-        cmdOptions
-            .getOrDefault(
-                "method", AstDSL.stringLiteral(settings.getSettingValue(Key.PATTERN_METHOD)))
-            .toString();
-    String patternMode =
-        cmdOptions
-            .getOrDefault("mode", AstDSL.stringLiteral(settings.getSettingValue(Key.PATTERN_MODE)))
-            .toString();
-    Literal patternMaxSampleCount =
-        cmdOptions.getOrDefault(
-            "max_sample_count",
-            AstDSL.intLiteral(settings.getSettingValue(Key.PATTERN_MAX_SAMPLE_COUNT)));
-    Literal patternBufferLimit =
-        cmdOptions.getOrDefault(
-            "buffer_limit", AstDSL.intLiteral(settings.getSettingValue(Key.PATTERN_BUFFER_LIMIT)));
-    Literal showNumberedToken =
-        cmdOptions.getOrDefault(
-            "show_numbered_token",
-            AstDSL.booleanLiteral(settings.getSettingValue(Key.PATTERN_SHOW_NUMBERED_TOKEN)));
-    List<UnresolvedExpression> partitionByList = getPartitionExprList(ctx.statsByClause());
-
-    return new Patterns(
-        sourceField,
-        partitionByList,
-        arguments.getOrDefault("new_field", AstDSL.stringLiteral("patterns_field")).toString(),
-        PatternMethod.valueOf(patternMethod.toUpperCase(Locale.ROOT)),
-        PatternMode.valueOf(patternMode.toUpperCase(Locale.ROOT)),
-        patternMaxSampleCount,
-        patternBufferLimit,
-        showNumberedToken,
-        arguments);
-  }
-
-  /** Lookup command */
-  @Override
-  public UnresolvedPlan visitLookupCommand(OpenSearchPPLParser.LookupCommandContext ctx) {
-    Relation lookupRelation = new Relation(this.internalVisitExpression(ctx.tableSource()));
-    // OUTPUT and REPLACE are synonyms - both overwrite existing fields
-    Lookup.OutputStrategy strategy =
-        ctx.APPEND() != null ? Lookup.OutputStrategy.APPEND : Lookup.OutputStrategy.REPLACE;
-    java.util.Map<String, String> mappingAliasMap =
-        buildFieldAliasMap(ctx.lookupMappingList().lookupPair());
-    java.util.Map<String, String> outputAliasMap =
-        ctx.outputCandidateList() == null
-            ? emptyMap()
-            : buildFieldAliasMap(ctx.outputCandidateList().lookupPair());
-    return new Lookup(lookupRelation, mappingAliasMap, strategy, outputAliasMap);
-  }
-
-  private java.util.Map<String, String> buildFieldAliasMap(
-      List<LookupPairContext> lookupPairContext) {
-    return lookupPairContext.stream()
-        .collect(
-            Collectors.toMap(
-                pair -> pair.inputField.getText(),
-                pair -> pair.AS() != null ? pair.outputField.getText() : pair.inputField.getText(),
-                (x, y) -> y,
-                LinkedHashMap::new));
-  }
-
-  @Override
-  public UnresolvedPlan visitTableOrSubqueryClause(
-      OpenSearchPPLParser.TableOrSubqueryClauseContext ctx) {
-    if (ctx.subSearch() != null) {
-      return ctx.alias != null
-          ? new SubqueryAlias(
-              internalVisitExpression(ctx.alias).toString(), visitSubSearch(ctx.subSearch()))
-          : visitSubSearch(ctx.subSearch());
-    } else {
-      return visitTableSourceClause(ctx.tableSourceClause());
-    }
-  }
-
-  @Override
-  public UnresolvedPlan visitTableSourceClause(TableSourceClauseContext ctx) {
-    Relation relation =
-        new Relation(
-            ctx.tableSource().stream()
-                .map(this::internalVisitExpression)
-                .collect(Collectors.toList()));
-    return ctx.alias != null
-        ? new SubqueryAlias(internalVisitExpression(ctx.alias).toString(), relation)
-        : relation;
-  }
-
-  @Override
-  public UnresolvedPlan visitDynamicSourceClause(DynamicSourceClauseContext ctx) {
-    throw new UnsupportedOperationException(
-        "Dynamic source clause with metadata filters is not supported.");
-  }
-
-  @Override
-  public UnresolvedPlan visitTableFunction(TableFunctionContext ctx) {
-    ImmutableList.Builder<UnresolvedExpression> builder = ImmutableList.builder();
-    ctx.namedFunctionArgs()
-        .namedFunctionArg()
-        .forEach(
-            arg -> {
-              String argName = (arg.ident() != null) ? arg.ident().getText() : null;
-              builder.add(
-                  new UnresolvedArgument(
-                      argName, this.internalVisitExpression(arg.functionArgExpression())));
-            });
-    return new TableFunction(this.internalVisitExpression(ctx.qualifiedName()), builder.build());
-  }
-
-  /** Navigate to & build AST expression. */
-  private UnresolvedExpression internalVisitExpression(ParseTree tree) {
-    return expressionBuilder.visit(tree);
-  }
-
-  /** Simply return non-default value for now. */
-  @Override
-  protected UnresolvedPlan aggregateResult(UnresolvedPlan aggregate, UnresolvedPlan nextResult) {
-    if (nextResult != defaultResult()) {
-      return nextResult;
-    }
-    return aggregate;
-  }
-
-  /** Kmeans command. */
-  @Override
-  public UnresolvedPlan visitKmeansCommand(KmeansCommandContext ctx) {
-    ImmutableMap.Builder<String, Literal> builder = ImmutableMap.builder();
-    ctx.kmeansParameter()
-        .forEach(
-            x -> {
-              builder.put(
-                  x.children.get(0).toString(),
-                  (Literal) internalVisitExpression(x.children.get(2)));
-            });
-    return new Kmeans(builder.build());
-  }
-
-  /** AD command. */
-  @Override
-  public UnresolvedPlan visitAdCommand(AdCommandContext ctx) {
-    ImmutableMap.Builder<String, Literal> builder = ImmutableMap.builder();
-    ctx.adParameter()
-        .forEach(
-            x -> {
-              builder.put(
-                  x.children.get(0).toString(),
-                  (Literal) internalVisitExpression(x.children.get(2)));
-            });
-
-    return new AD(builder.build());
-  }
-
-  /** ml command. */
-  @Override
-  public UnresolvedPlan visitMlCommand(OpenSearchPPLParser.MlCommandContext ctx) {
-    ImmutableMap.Builder<String, Literal> builder = ImmutableMap.builder();
-    ctx.mlArg()
-        .forEach(
-            x -> {
-              builder.put(x.argName.getText(), (Literal) internalVisitExpression(x.argValue));
-            });
-    return new ML(builder.build());
-  }
-
-  /** fillnull command. */
-  @Override
-  public UnresolvedPlan visitFillNullWith(OpenSearchPPLParser.FillNullWithContext ctx) {
-    if (ctx.IN() != null) {
-      return FillNull.ofSameValue(
-          internalVisitExpression(ctx.replacement),
-          ctx.fieldList().fieldExpression().stream()
-              .map(f -> (Field) internalVisitExpression(f))
-              .toList());
-    } else {
-      return FillNull.ofSameValue(internalVisitExpression(ctx.replacement), List.of());
-    }
-  }
-
-  /** fillnull command. */
-  @Override
-  public UnresolvedPlan visitFillNullUsing(OpenSearchPPLParser.FillNullUsingContext ctx) {
-    ImmutableList.Builder<Pair<Field, UnresolvedExpression>> replacementsBuilder =
-        ImmutableList.builder();
-    for (int i = 0; i < ctx.replacementPair().size(); i++) {
-      replacementsBuilder.add(
-          Pair.of(
-              (Field) internalVisitExpression(ctx.replacementPair(i).fieldExpression()),
-              internalVisitExpression(ctx.replacementPair(i).replacement)));
+    @Override
+    public UnresolvedPlan visitJoinCommand(OpenSearchPPLParser.JoinCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return FillNull.ofVariousValue(replacementsBuilder.build());
-  }
-
-  /** fillnull command - value= syntax: fillnull value=<expr> field1 field2 ... */
-  @Override
-  public UnresolvedPlan visitFillNullValueWithFields(
-      OpenSearchPPLParser.FillNullValueWithFieldsContext ctx) {
-    return FillNull.ofSameValue(
-        internalVisitExpression(ctx.replacement),
-        ctx.fieldList().fieldExpression().stream()
-            .map(f -> (Field) internalVisitExpression(f))
-            .toList(),
-        true);
-  }
-
-  /** fillnull command - value= syntax: fillnull value=<expr> */
-  @Override
-  public UnresolvedPlan visitFillNullValueAllFields(
-      OpenSearchPPLParser.FillNullValueAllFieldsContext ctx) {
-    return FillNull.ofSameValue(internalVisitExpression(ctx.replacement), List.of(), true);
-  }
-
-  @Override
-  public UnresolvedPlan visitConvertCommand(OpenSearchPPLParser.ConvertCommandContext ctx) {
-    List<Let> conversions =
-        ctx.convertFunction().stream()
-            .map(this::buildConversion)
-            .filter(conversion -> conversion != null)
-            .collect(Collectors.toList());
-
-    String timeFormat = null;
-    if (ctx.timeFormat != null) {
-      timeFormat = StringUtils.unquoteText(ctx.timeFormat.getText());
-    }
-
-    return new Convert(conversions, timeFormat);
-  }
-
-  /** Supported PPL convert function names (case-insensitive). */
-  private static final Set<String> SUPPORTED_CONVERSION_FUNCTIONS =
-      Set.of(
-          "auto", "num", "rmcomma", "rmunit", "memk", "none", "ctime", "mktime", "dur2sec",
-          "mstime");
-
-  private Let buildConversion(OpenSearchPPLParser.ConvertFunctionContext funcCtx) {
-    if (funcCtx.fieldExpression().isEmpty()) {
-      throw new IllegalArgumentException("Convert function requires a field argument");
-    }
-
-    String functionName = funcCtx.functionName.getText();
-
-    // Validate function name against supported conversion functions
-    if (!SUPPORTED_CONVERSION_FUNCTIONS.contains(functionName.toLowerCase())) {
-      throw new IllegalArgumentException(
-          String.format(
-              "Unsupported conversion function '%s'. Supported functions are: %s",
-              functionName, SUPPORTED_CONVERSION_FUNCTIONS));
-    }
-
-    UnresolvedExpression fieldArg = internalVisitExpression(funcCtx.fieldExpression(0));
-    Field targetField = determineTargetField(funcCtx, fieldArg);
-
-    if ("none".equalsIgnoreCase(functionName)) {
-      return fieldArg.toString().equals(targetField.getField().toString())
-          ? null
-          : new Let(targetField, fieldArg);
-    }
-
-    return new Let(targetField, AstDSL.function(functionName, fieldArg));
-  }
-
-  private Field determineTargetField(
-      OpenSearchPPLParser.ConvertFunctionContext funcCtx, UnresolvedExpression fieldArg) {
-    if (funcCtx.alias != null) {
-      return AstDSL.field(StringUtils.unquoteIdentifier(funcCtx.alias.getText()));
-    }
-    return fieldArg instanceof Field ? (Field) fieldArg : AstDSL.field(fieldArg.toString());
-  }
-
-  @Override
-  public UnresolvedPlan visitFlattenCommand(OpenSearchPPLParser.FlattenCommandContext ctx) {
-    Field field = (Field) internalVisitExpression(ctx.fieldExpression());
-    List<String> aliases =
-        ctx.aliases == null ? null : getAliasList((IdentsAsQualifiedNameSeqContext) ctx.aliases);
-    return new Flatten(field, aliases);
-  }
-
-  private List<String> getAliasList(IdentsAsQualifiedNameSeqContext ctx) {
-    return ctx.qualifiedName().stream()
-        .map(this::internalVisitExpression)
-        .map(Object::toString)
-        .collect(Collectors.toList());
-  }
-
-  /** trendline command. */
-  @Override
-  public UnresolvedPlan visitTrendlineCommand(OpenSearchPPLParser.TrendlineCommandContext ctx) {
-    List<Trendline.TrendlineComputation> trendlineComputations =
-        ctx.trendlineClause().stream()
-            .map(expressionBuilder::visit)
-            .map(Trendline.TrendlineComputation.class::cast)
-            .collect(Collectors.toList());
-    return Optional.ofNullable(ctx.sortField())
-        .map(this::internalVisitExpression)
-        .map(Field.class::cast)
-        .map(sort -> new Trendline(Optional.of(sort), trendlineComputations))
-        .orElse(new Trendline(Optional.empty(), trendlineComputations));
-  }
-
-  @Override
-  public UnresolvedPlan visitAppendcolCommand(OpenSearchPPLParser.AppendcolCommandContext ctx) {
-    final Optional<UnresolvedPlan> subsearch =
-        ctx.commands().stream().map(this::visit).reduce((r, e) -> e.attach(r));
-    final boolean override = (ctx.override != null && Boolean.parseBoolean(ctx.override.getText()));
-    if (subsearch.isEmpty()) {
-      throw new SemanticCheckException("subsearch should not be empty");
-    }
-    return new AppendCol(override, subsearch.get());
-  }
-
-  @Override
-  public UnresolvedPlan visitRegexCommand(OpenSearchPPLParser.RegexCommandContext ctx) {
-    UnresolvedExpression field = internalVisitExpression(ctx.regexExpr().field);
-    boolean negated = ctx.regexExpr().operator.getType() == OpenSearchPPLParser.NOT_EQUAL;
-    Literal pattern = (Literal) internalVisitExpression(ctx.regexExpr().pattern);
-
-    return new Regex(field, negated, pattern);
-  }
-
-  @Override
-  public UnresolvedPlan visitAppendCommand(OpenSearchPPLParser.AppendCommandContext ctx) {
-    UnresolvedPlan searchCommandInSubSearch =
-        ctx.searchCommand() != null
-            ? visit(ctx.searchCommand())
-            : EmptySourcePropagateVisitor
-                .EMPTY_SOURCE; // Represents 0 row * 0 col empty input syntax
-    UnresolvedPlan subsearch =
-        ctx.commands().stream()
-            .map(this::visit)
-            .reduce(searchCommandInSubSearch, (r, e) -> e.attach(r));
-
-    return new Append(subsearch);
-  }
-
-  @Override
-  public UnresolvedPlan visitMultisearchCommand(OpenSearchPPLParser.MultisearchCommandContext ctx) {
-    List<UnresolvedPlan> subsearches = new ArrayList<>();
-
-    // Process each subsearch
-    for (OpenSearchPPLParser.SubSearchContext subsearchCtx : ctx.subSearch()) {
-      // Use the existing visitSubSearch logic
-      UnresolvedPlan fullSubsearch = visitSubSearch(subsearchCtx);
-      subsearches.add(fullSubsearch);
-    }
-
-    // Validate minimum number of subsearches
-    if (subsearches.size() < 2) {
-      throw new SyntaxCheckException(
-          "Multisearch command requires at least two subsearches. Provided: " + subsearches.size());
-    }
-
-    return new Multisearch(subsearches);
-  }
-
-  @Override
-  public UnresolvedPlan visitUnionCommand(OpenSearchPPLParser.UnionCommandContext ctx) {
-    List<UnresolvedPlan> datasets = new ArrayList<>();
-
-    Integer maxout = null;
-    if (ctx.subsearchOptions() != null) {
-      OpenSearchPPLParser.SubsearchOptionsContext opts = ctx.subsearchOptions();
-      if (opts.maxout != null) {
-        maxout = Integer.parseInt(opts.maxout.getText());
-      }
-    }
-
-    for (OpenSearchPPLParser.UnionDatasetContext datasetCtx : ctx.unionDataset()) {
-      if (datasetCtx.subSearch() != null) {
-        datasets.add(visitSubSearch(datasetCtx.subSearch()));
-      } else if (datasetCtx.tableSource() != null) {
-        datasets.add(
-            new Relation(
-                Collections.singletonList(internalVisitExpression(datasetCtx.tableSource()))));
-      }
-    }
-
-    // Allow 1+ here; total count (including implicit upstream) validated during planning
-    if (datasets.isEmpty()) {
-      throw new SyntaxCheckException(
-          "Union command requires at least one dataset. Provided: " + datasets.size());
-    }
-
-    return new Union(datasets, maxout);
-  }
-
-  @Override
-  public UnresolvedPlan visitRexCommand(OpenSearchPPLParser.RexCommandContext ctx) {
-    UnresolvedExpression field = internalVisitExpression(ctx.rexExpr().field);
-    Literal pattern = (Literal) internalVisitExpression(ctx.rexExpr().pattern);
-    Rex.RexMode mode = Rex.RexMode.EXTRACT;
-    Optional<Integer> maxMatch = Optional.empty();
-    Optional<String> offsetField = Optional.empty();
-
-    for (OpenSearchPPLParser.RexOptionContext optionCtx : ctx.rexExpr().rexOption()) {
-      if (optionCtx.maxMatch != null) {
-        maxMatch = Optional.of(Integer.parseInt(optionCtx.maxMatch.getText()));
-      }
-      if (optionCtx.EXTRACT() != null) {
-        mode = Rex.RexMode.EXTRACT;
-      }
-      if (optionCtx.SED() != null) {
-        mode = Rex.RexMode.SED;
-      }
-      if (optionCtx.offsetField != null) {
-        offsetField = Optional.of(optionCtx.offsetField.getText());
-      }
-    }
-
-    if (mode == Rex.RexMode.SED && offsetField.isPresent()) {
-      throw new IllegalArgumentException(
-          "Rex command: offset_field cannot be used with mode=sed. "
-              + "The offset_field option is only supported in extract mode.");
-    }
-
-    int maxMatchLimit =
-        (settings != null) ? settings.getSettingValue(Settings.Key.PPL_REX_MAX_MATCH_LIMIT) : 10;
-
-    int userMaxMatch = maxMatch.orElse(1);
-    int effectiveMaxMatch;
-
-    if (userMaxMatch == 0) {
-      effectiveMaxMatch = maxMatchLimit;
-    } else if (userMaxMatch > maxMatchLimit) {
-      throw new IllegalArgumentException(
-          String.format(
-              "Rex command max_match value (%d) exceeds the configured limit (%d). "
-                  + "Consider using a smaller max_match value"
-                  + (settings != null
-                      ? " or adjust the plugins.ppl.rex.max_match.limit setting."
-                      : "."),
-              userMaxMatch,
-              maxMatchLimit));
-    } else {
-      effectiveMaxMatch = userMaxMatch;
-    }
-
-    return new Rex(field, pattern, mode, Optional.of(effectiveMaxMatch), offsetField);
-  }
-
-  /** Get original text in query. */
-  private String getTextInQuery(ParserRuleContext ctx) {
-    Token start = ctx.getStart();
-    Token stop = ctx.getStop();
-    return query.substring(start.getStartIndex(), stop.getStopIndex() + 1);
-  }
-
-  /**
-   * Try to wrap the plan with a project node of this AllFields expression. Only wrap it if the plan
-   * is not a project node or if the project is type of excluded.
-   *
-   * @param plan The input plan needs to be wrapped with a project
-   * @return The wrapped plan of the input plan, i.e., project(plan)
-   */
-  private UnresolvedPlan projectExceptMeta(UnresolvedPlan plan) {
-    if ((plan instanceof Project) && !((Project) plan).isExcluded()) {
-      return plan;
-    } else if (plan instanceof SubqueryAlias subqueryAlias) {
-      // don't wrap subquery alias with project, wrap its child
-      return new SubqueryAlias(
-          subqueryAlias.getAlias(),
-          new Project(ImmutableList.of(AllFieldsExcludeMeta.of()))
-              .attach(subqueryAlias.getChild().getFirst()));
-    } else {
-      return new Project(ImmutableList.of(AllFieldsExcludeMeta.of())).attach(plan);
-    }
-  }
-
-  /** Get partition by expression list or group by expression list. */
-  private List<UnresolvedExpression> getPartitionExprList(StatsByClauseContext ctx) {
-    ImmutableList.Builder<UnresolvedExpression> partExprListBuilder = new ImmutableList.Builder<>();
-    Optional.ofNullable(ctx)
-        .map(OpenSearchPPLParser.StatsByClauseContext::bySpanClause)
-        .map(this::internalVisitExpression)
-        .ifPresent(partExprListBuilder::add);
-
-    Optional.ofNullable(ctx)
-        .map(OpenSearchPPLParser.StatsByClauseContext::fieldList)
-        .map(
-            expr ->
-                expr.fieldExpression().stream()
-                    .map(
-                        groupCtx ->
-                            (UnresolvedExpression)
-                                new Alias(
-                                    StringUtils.unquoteIdentifier(getTextInQuery(groupCtx)),
-                                    internalVisitExpression(groupCtx)))
-                    .collect(Collectors.toList()))
-        .ifPresent(partExprListBuilder::addAll);
-    return partExprListBuilder.build();
-  }
-
-  private boolean hasEnhancedFieldFeatures(
-      OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx, List<UnresolvedExpression> fields) {
-    if (hasActualWildcards(bodyCtx)) {
-      return true;
-    }
-
-    return hasSpaceDelimitedFields(bodyCtx);
-  }
-
-  private boolean hasSpaceDelimitedFields(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
-    if (bodyCtx.wcFieldList() == null) {
-      return false;
-    }
-
-    String fieldsText = getTextInQuery(bodyCtx.wcFieldList());
-
-    // If all fields are backtick-enclosed (like eval expressions), don't treat as enhanced
-    if (isAllFieldsBacktickEnclosed(bodyCtx)) {
-      return false;
-    }
-
-    if (bodyCtx.wcFieldList().selectFieldExpression().size() > 1 && !fieldsText.contains(",")) {
-      return true;
-    }
-
-    if (fieldsText.contains(",") && hasSpacesBetweenFields(fieldsText)) {
-      return true;
-    }
-
-    return false;
-  }
-
-  private boolean hasSpacesBetweenFields(String fieldsText) {
-    String[] parts = fieldsText.split(",");
-    for (String part : parts) {
-      String trimmed = part.trim();
-      if (trimmed.contains(" ") && trimmed.split("\\s+").length > 1) {
-        // If the field is backtick-enclosed, it's likely an eval expression, not space-delimited
-        if (!trimmed.startsWith("`") || !trimmed.endsWith("`")) {
-          return true;
+    private Join.JoinHint getJoinHint(OpenSearchPPLParser.JoinHintListContext ctx) {
+        Join.JoinHint joinHint;
+        if (ctx == null) {
+            joinHint = new Join.JoinHint();
+        } else {
+            joinHint = new Join.JoinHint(ctx.hintPair().stream().map(expressionBuilder::visit).filter(e -> e instanceof EqualTo).map(e -> (EqualTo) e).collect(Collectors.toMap(// always literal
+            k -> k.getLeft().toString(), // always literal
+            v -> v.getRight().toString(), (v1, v2) -> v2, LinkedHashMap::new)));
         }
-      }
+        return joinHint;
     }
-    return false;
-  }
 
-  private boolean isAllFieldsBacktickEnclosed(
-      OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
-    for (var fieldExpr : bodyCtx.wcFieldList().selectFieldExpression()) {
-      if (fieldExpr.wcQualifiedName() != null) {
-        String originalText = getTextInQuery(fieldExpr.wcQualifiedName());
-        if (!originalText.startsWith("`") || !originalText.endsWith("`")) {
-          return false;
+    private void validateJoinType(Join.JoinType joinType) {
+        Object config = settings.getSettingValue(Key.CALCITE_SUPPORT_ALL_JOIN_TYPES);
+        if (config != null && !((Boolean) config)) {
+            if (Join.highCostJoinTypes().contains(joinType)) {
+                throw new SemanticCheckException(String.format("Join type %s is performance sensitive. Set %s to true to enable it.", joinType.name(), Key.CALCITE_SUPPORT_ALL_JOIN_TYPES.getKeyValue()));
+            }
         }
-      }
-    }
-    return true;
-  }
-
-  private boolean hasActualWildcards(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
-    if (bodyCtx.wcFieldList() == null) {
-      return false;
     }
 
-    for (var fieldExpr : bodyCtx.wcFieldList().selectFieldExpression()) {
-      if (fieldExpr.STAR() != null) {
+    @Override
+    public UnresolvedPlan visitFieldsCommand(FieldsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Table command as an alias for fields command.
+     */
+    @Override
+    public UnresolvedPlan visitTableCommand(TableCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private UnresolvedPlan buildProjectCommand(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx, List<Argument> arguments) {
+        List<UnresolvedExpression> fields = extractFieldExpressions(bodyCtx);
+        // Check for enhanced field features when Calcite is explicitly disabled
+        if (settings != null && Boolean.FALSE.equals(settings.getSettingValue(Key.CALCITE_ENGINE_ENABLED))) {
+            if (hasEnhancedFieldFeatures(bodyCtx, fields)) {
+                throw getOnlyForCalciteException("Enhanced fields feature");
+            }
+        }
+        return new Project(fields, arguments);
+    }
+
+    private List<UnresolvedExpression> extractFieldExpressions(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
+        if (bodyCtx.wcFieldList() != null) {
+            return processFieldExpressions(bodyCtx.wcFieldList().selectFieldExpression());
+        }
+        return Collections.emptyList();
+    }
+
+    private List<UnresolvedExpression> processFieldExpressions(List<OpenSearchPPLParser.SelectFieldExpressionContext> fieldExpressions) {
+        var stream = fieldExpressions.stream().map(this::internalVisitExpression);
+        if (settings != null && Boolean.TRUE.equals(settings.getSettingValue(Key.CALCITE_ENGINE_ENABLED))) {
+            stream = stream.distinct();
+        }
+        return stream.collect(Collectors.toList());
+    }
+
+    /**
+     * Rename command.
+     */
+    @Override
+    public UnresolvedPlan visitRenameCommand(RenameCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Replace command.
+     */
+    @Override
+    public UnresolvedPlan visitReplaceCommand(OpenSearchPPLParser.ReplaceCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Build a ReplacePair from parse context.
+     */
+    private ReplacePair buildReplacePair(OpenSearchPPLParser.ReplacePairContext ctx) {
+        Literal pattern = (Literal) internalVisitExpression(ctx.pattern);
+        Literal replacement = (Literal) internalVisitExpression(ctx.replacement);
+        return new ReplacePair(pattern, replacement);
+    }
+
+    /**
+     * Stats command.
+     */
+    @Override
+    public UnresolvedPlan visitStatsCommand(StatsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Eventstats command.
+     */
+    public UnresolvedPlan visitEventstatsCommand(OpenSearchPPLParser.EventstatsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Streamstats command.
+     */
+    public UnresolvedPlan visitStreamstatsCommand(OpenSearchPPLParser.StreamstatsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private WindowFrame buildFrameFromArgs(boolean current, int window) {
+        // Build the frame
+        if (window > 0) {
+            if (current) {
+                // N-1 PRECEDING to CURRENT ROW
+                return WindowFrame.of(WindowFrame.FrameType.ROWS, (window - 1) + " PRECEDING", "CURRENT ROW");
+            } else {
+                // N PRECEDING to 1 PRECEDING
+                return WindowFrame.of(WindowFrame.FrameType.ROWS, window + " PRECEDING", "1 PRECEDING");
+            }
+        } else {
+            // Default: running total
+            if (current) {
+                return WindowFrame.toCurrentRow();
+            } else {
+                // Default: running total excluding current row
+                return WindowFrame.of(WindowFrame.FrameType.ROWS, "UNBOUNDED PRECEDING", "1 PRECEDING");
+            }
+        }
+    }
+
+    /**
+     * Dedup command.
+     */
+    @Override
+    public UnresolvedPlan visitDedupCommand(DedupCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Head command visitor.
+     */
+    @Override
+    public UnresolvedPlan visitHeadCommand(HeadCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Bin command visitor.
+     */
+    @Override
+    public UnresolvedPlan visitBinCommand(BinCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void checkParamDuplication(Set<String> seenParams, TerminalNode terminalNode, String errorFormat) {
+        String paramName = terminalNode.getText();
+        if (!seenParams.add(paramName)) {
+            throw new IllegalArgumentException(StringUtils.format(errorFormat, paramName));
+        }
+    }
+
+    /**
+     * Sort command.
+     */
+    @Override
+    public UnresolvedPlan visitSortCommand(SortCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void validateSortDirectionSyntax(List<OpenSearchPPLParser.SortFieldContext> sortFields) {
+        boolean hasPrefix = sortFields.stream().anyMatch(sortField -> sortField instanceof OpenSearchPPLParser.PrefixSortFieldContext);
+        boolean hasSuffix = sortFields.stream().anyMatch(sortField -> sortField instanceof OpenSearchPPLParser.SuffixSortFieldContext);
+        if (hasPrefix && hasSuffix) {
+            throw new SemanticCheckException("Cannot mix prefix (+/-) and suffix (asc/desc) sort direction syntax in the same" + " command.");
+        }
+    }
+
+    /**
+     * Reverse command.
+     */
+    @Override
+    public UnresolvedPlan visitReverseCommand(OpenSearchPPLParser.ReverseCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Transpose command.
+     */
+    @Override
+    public UnresolvedPlan visitTransposeCommand(OpenSearchPPLParser.TransposeCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Chart command.
+     */
+    @Override
+    public UnresolvedPlan visitChartCommand(OpenSearchPPLParser.ChartCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private List<UnresolvedExpression> parseAggTerms(List<OpenSearchPPLParser.StatsAggTermContext> statsAggTermContexts) {
+        ImmutableList.Builder<UnresolvedExpression> aggListBuilder = new ImmutableList.Builder<>();
+        for (OpenSearchPPLParser.StatsAggTermContext aggCtx : statsAggTermContexts) {
+            UnresolvedExpression aggExpression = internalVisitExpression(aggCtx.statsFunction());
+            String name = aggCtx.alias == null ? getTextInQuery(aggCtx) : StringUtils.unquoteIdentifier(aggCtx.alias.getText());
+            Alias alias = new Alias(name, aggExpression);
+            aggListBuilder.add(alias);
+        }
+        return aggListBuilder.build();
+    }
+
+    /**
+     * Timechart command.
+     */
+    @Override
+    public UnresolvedPlan visitTimechartCommand(OpenSearchPPLParser.TimechartCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Eval command.
+     */
+    @Override
+    public UnresolvedPlan visitEvalCommand(EvalCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitFieldformatCommand(FieldformatCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private List<UnresolvedExpression> getGroupByList(ByClauseContext ctx) {
+        return ctx.fieldList().fieldExpression().stream().map(this::internalVisitExpression).collect(Collectors.toList());
+    }
+
+    private List<Field> getFieldList(FieldListContext ctx) {
+        return ctx.fieldExpression().stream().map(field -> (Field) internalVisitExpression(field)).collect(Collectors.toList());
+    }
+
+    private Set<Field> getUniqueFieldSet(FieldListContext ctx) {
+        List<Field> fields = ctx.fieldExpression().stream().map(field -> (Field) internalVisitExpression(field)).toList();
+        Set<Field> uniqueFields = new java.util.LinkedHashSet<>(fields);
+        if (uniqueFields.size() < fields.size()) {
+            // Find duplicates for error message
+            Set<String> seen = new HashSet<>();
+            Set<String> duplicates = fields.stream().map(f -> f.getField().toString()).filter(name -> !seen.add(name)).collect(Collectors.toSet());
+            throw new IllegalArgumentException(String.format("Duplicate fields [%s] in Replace command", String.join(", ", duplicates)));
+        }
+        return uniqueFields;
+    }
+
+    /**
+     * Rare and Top commands.
+     */
+    @Override
+    public UnresolvedPlan visitRareTopCommand(OpenSearchPPLParser.RareTopCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * expand command.
+     */
+    @Override
+    public UnresolvedPlan visitExpandCommand(OpenSearchPPLParser.ExpandCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * mvcombine command.
+     */
+    @Override
+    public UnresolvedPlan visitMvcombineCommand(OpenSearchPPLParser.MvcombineCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitNomvCommand(OpenSearchPPLParser.NomvCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitMvexpandCommand(OpenSearchPPLParser.MvexpandCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitGrokCommand(OpenSearchPPLParser.GrokCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitParseCommand(OpenSearchPPLParser.ParseCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitSpathCommand(OpenSearchPPLParser.SpathCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitPatternsCommand(OpenSearchPPLParser.PatternsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Lookup command
+     */
+    @Override
+    public UnresolvedPlan visitLookupCommand(OpenSearchPPLParser.LookupCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private java.util.Map<String, String> buildFieldAliasMap(List<LookupPairContext> lookupPairContext) {
+        return lookupPairContext.stream().collect(Collectors.toMap(pair -> pair.inputField.getText(), pair -> pair.AS() != null ? pair.outputField.getText() : pair.inputField.getText(), (x, y) -> y, LinkedHashMap::new));
+    }
+
+    @Override
+    public UnresolvedPlan visitTableOrSubqueryClause(OpenSearchPPLParser.TableOrSubqueryClauseContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitTableSourceClause(TableSourceClauseContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitDynamicSourceClause(DynamicSourceClauseContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitTableFunction(TableFunctionContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Navigate to & build AST expression.
+     */
+    private UnresolvedExpression internalVisitExpression(ParseTree tree) {
+        return expressionBuilder.visit(tree);
+    }
+
+    /**
+     * Simply return non-default value for now.
+     */
+    @Override
+    protected UnresolvedPlan aggregateResult(UnresolvedPlan aggregate, UnresolvedPlan nextResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Kmeans command.
+     */
+    @Override
+    public UnresolvedPlan visitKmeansCommand(KmeansCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * AD command.
+     */
+    @Override
+    public UnresolvedPlan visitAdCommand(AdCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * ml command.
+     */
+    @Override
+    public UnresolvedPlan visitMlCommand(OpenSearchPPLParser.MlCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * fillnull command.
+     */
+    @Override
+    public UnresolvedPlan visitFillNullWith(OpenSearchPPLParser.FillNullWithContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * fillnull command.
+     */
+    @Override
+    public UnresolvedPlan visitFillNullUsing(OpenSearchPPLParser.FillNullUsingContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * fillnull command - value= syntax: fillnull value=<expr> field1 field2 ...
+     */
+    @Override
+    public UnresolvedPlan visitFillNullValueWithFields(OpenSearchPPLParser.FillNullValueWithFieldsContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * fillnull command - value= syntax: fillnull value=<expr>
+     */
+    @Override
+    public UnresolvedPlan visitFillNullValueAllFields(OpenSearchPPLParser.FillNullValueAllFieldsContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitConvertCommand(OpenSearchPPLParser.ConvertCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Supported PPL convert function names (case-insensitive).
+     */
+    private static final Set<String> SUPPORTED_CONVERSION_FUNCTIONS = Set.of("auto", "num", "rmcomma", "rmunit", "memk", "none", "ctime", "mktime", "dur2sec", "mstime");
+
+    private Let buildConversion(OpenSearchPPLParser.ConvertFunctionContext funcCtx) {
+        if (funcCtx.fieldExpression().isEmpty()) {
+            throw new IllegalArgumentException("Convert function requires a field argument");
+        }
+        String functionName = funcCtx.functionName.getText();
+        // Validate function name against supported conversion functions
+        if (!SUPPORTED_CONVERSION_FUNCTIONS.contains(functionName.toLowerCase())) {
+            throw new IllegalArgumentException(String.format("Unsupported conversion function '%s'. Supported functions are: %s", functionName, SUPPORTED_CONVERSION_FUNCTIONS));
+        }
+        UnresolvedExpression fieldArg = internalVisitExpression(funcCtx.fieldExpression(0));
+        Field targetField = determineTargetField(funcCtx, fieldArg);
+        if ("none".equalsIgnoreCase(functionName)) {
+            return fieldArg.toString().equals(targetField.getField().toString()) ? null : new Let(targetField, fieldArg);
+        }
+        return new Let(targetField, AstDSL.function(functionName, fieldArg));
+    }
+
+    private Field determineTargetField(OpenSearchPPLParser.ConvertFunctionContext funcCtx, UnresolvedExpression fieldArg) {
+        if (funcCtx.alias != null) {
+            return AstDSL.field(StringUtils.unquoteIdentifier(funcCtx.alias.getText()));
+        }
+        return fieldArg instanceof Field ? (Field) fieldArg : AstDSL.field(fieldArg.toString());
+    }
+
+    @Override
+    public UnresolvedPlan visitFlattenCommand(OpenSearchPPLParser.FlattenCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private List<String> getAliasList(IdentsAsQualifiedNameSeqContext ctx) {
+        return ctx.qualifiedName().stream().map(this::internalVisitExpression).map(Object::toString).collect(Collectors.toList());
+    }
+
+    /**
+     * trendline command.
+     */
+    @Override
+    public UnresolvedPlan visitTrendlineCommand(OpenSearchPPLParser.TrendlineCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitAppendcolCommand(OpenSearchPPLParser.AppendcolCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitRegexCommand(OpenSearchPPLParser.RegexCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitAppendCommand(OpenSearchPPLParser.AppendCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitMultisearchCommand(OpenSearchPPLParser.MultisearchCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitUnionCommand(OpenSearchPPLParser.UnionCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitRexCommand(OpenSearchPPLParser.RexCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Get original text in query.
+     */
+    private String getTextInQuery(ParserRuleContext ctx) {
+        Token start = ctx.getStart();
+        Token stop = ctx.getStop();
+        return query.substring(start.getStartIndex(), stop.getStopIndex() + 1);
+    }
+
+    /**
+     * Try to wrap the plan with a project node of this AllFields expression. Only wrap it if the plan
+     * is not a project node or if the project is type of excluded.
+     *
+     * @param plan The input plan needs to be wrapped with a project
+     * @return The wrapped plan of the input plan, i.e., project(plan)
+     */
+    private UnresolvedPlan projectExceptMeta(UnresolvedPlan plan) {
+        if ((plan instanceof Project) && !((Project) plan).isExcluded()) {
+            return plan;
+        } else if (plan instanceof SubqueryAlias subqueryAlias) {
+            // don't wrap subquery alias with project, wrap its child
+            return new SubqueryAlias(subqueryAlias.getAlias(), new Project(ImmutableList.of(AllFieldsExcludeMeta.of())).attach(subqueryAlias.getChild().getFirst()));
+        } else {
+            return new Project(ImmutableList.of(AllFieldsExcludeMeta.of())).attach(plan);
+        }
+    }
+
+    /**
+     * Get partition by expression list or group by expression list.
+     */
+    private List<UnresolvedExpression> getPartitionExprList(StatsByClauseContext ctx) {
+        ImmutableList.Builder<UnresolvedExpression> partExprListBuilder = new ImmutableList.Builder<>();
+        Optional.ofNullable(ctx).map(OpenSearchPPLParser.StatsByClauseContext::bySpanClause).map(this::internalVisitExpression).ifPresent(partExprListBuilder::add);
+        Optional.ofNullable(ctx).map(OpenSearchPPLParser.StatsByClauseContext::fieldList).map(expr -> expr.fieldExpression().stream().map(groupCtx -> (UnresolvedExpression) new Alias(StringUtils.unquoteIdentifier(getTextInQuery(groupCtx)), internalVisitExpression(groupCtx))).collect(Collectors.toList())).ifPresent(partExprListBuilder::addAll);
+        return partExprListBuilder.build();
+    }
+
+    private boolean hasEnhancedFieldFeatures(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx, List<UnresolvedExpression> fields) {
+        if (hasActualWildcards(bodyCtx)) {
+            return true;
+        }
+        return hasSpaceDelimitedFields(bodyCtx);
+    }
+
+    private boolean hasSpaceDelimitedFields(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
+        if (bodyCtx.wcFieldList() == null) {
+            return false;
+        }
+        String fieldsText = getTextInQuery(bodyCtx.wcFieldList());
+        // If all fields are backtick-enclosed (like eval expressions), don't treat as enhanced
+        if (isAllFieldsBacktickEnclosed(bodyCtx)) {
+            return false;
+        }
+        if (bodyCtx.wcFieldList().selectFieldExpression().size() > 1 && !fieldsText.contains(",")) {
+            return true;
+        }
+        if (fieldsText.contains(",") && hasSpacesBetweenFields(fieldsText)) {
+            return true;
+        }
+        return false;
+    }
+
+    private boolean hasSpacesBetweenFields(String fieldsText) {
+        String[] parts = fieldsText.split(",");
+        for (String part : parts) {
+            String trimmed = part.trim();
+            if (trimmed.contains(" ") && trimmed.split("\\s+").length > 1) {
+                // If the field is backtick-enclosed, it's likely an eval expression, not space-delimited
+                if (!trimmed.startsWith("`") || !trimmed.endsWith("`")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isAllFieldsBacktickEnclosed(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
+        for (var fieldExpr : bodyCtx.wcFieldList().selectFieldExpression()) {
+            if (fieldExpr.wcQualifiedName() != null) {
+                String originalText = getTextInQuery(fieldExpr.wcQualifiedName());
+                if (!originalText.startsWith("`") || !originalText.endsWith("`")) {
+                    return false;
+                }
+            }
+        }
         return true;
-      }
+    }
 
-      if (fieldExpr.wcQualifiedName() != null) {
-        String originalText = getTextInQuery(fieldExpr.wcQualifiedName());
-        if (originalText.contains("*") && !originalText.contains("`")) {
-          return true;
+    private boolean hasActualWildcards(OpenSearchPPLParser.FieldsCommandBodyContext bodyCtx) {
+        if (bodyCtx.wcFieldList() == null) {
+            return false;
         }
-      }
-    }
-    return false;
-  }
-
-  @Override
-  public UnresolvedPlan visitAddtotalsCommand(OpenSearchPPLParser.AddtotalsCommandContext ctx) {
-
-    List<Field> fieldList = new ArrayList<>();
-    if (ctx.fieldList() != null) {
-      fieldList = getFieldList(ctx.fieldList());
-    }
-    ImmutableMap.Builder<String, Literal> cmdOptionsBuilder = ImmutableMap.builder();
-    ctx.addtotalsOption()
-        .forEach(
-            option -> {
-              String argName = option.children.get(0).toString();
-              Literal value = (Literal) internalVisitExpression(option.children.get(2));
-              cmdOptionsBuilder.put(argName, value);
-            });
-    java.util.Map<String, Literal> options = cmdOptionsBuilder.build();
-    return new AddTotals(fieldList, options);
-  }
-
-  @Override
-  public UnresolvedPlan visitAddcoltotalsCommand(
-      OpenSearchPPLParser.AddcoltotalsCommandContext ctx) {
-
-    List<Field> fieldList = new ArrayList<>();
-    if (ctx.fieldList() != null) {
-      fieldList = getFieldList(ctx.fieldList());
-    }
-    ImmutableMap.Builder<String, Literal> cmdOptionsBuilder = ImmutableMap.builder();
-    ctx.addcoltotalsOption()
-        .forEach(
-            option -> {
-              String argName = option.children.get(0).toString();
-              Literal value = (Literal) internalVisitExpression(option.children.get(2));
-              cmdOptionsBuilder.put(argName, value);
-            });
-    java.util.Map<String, Literal> options = cmdOptionsBuilder.build();
-    return new AddColTotals(fieldList, options);
-  }
-
-  @Override
-  public UnresolvedPlan visitGraphLookupCommand(OpenSearchPPLParser.GraphLookupCommandContext ctx) {
-    // Parse lookup table
-    UnresolvedPlan fromTable = visitTableSourceClause(ctx.lookupTable);
-
-    // Parse required base: start and edge
-    OpenSearchPPLParser.StartClauseContext startCtx = ctx.startClause();
-    Field startField = null;
-    List<Literal> startValues = null;
-    if (startCtx.startField != null) {
-      // Piped mode: start=fieldExpression
-      startField = (Field) internalVisitExpression(startCtx.startField);
-    } else if (startCtx.startValue != null) {
-      // Top-level mode: single literal e.g. start="Jack"
-      startValues = List.of((Literal) internalVisitExpression(startCtx.startValue));
-    } else if (startCtx.valueList() != null) {
-      // Top-level mode: literal list e.g. start="Jack", "Eliot"
-      OpenSearchPPLParser.ValueListContext listCtx = startCtx.valueList();
-      startValues = new ArrayList<>();
-      for (OpenSearchPPLParser.LiteralValueContext lit : listCtx.literalValue()) {
-        startValues.add((Literal) internalVisitExpression(lit));
-      }
-    }
-    // Parse edge clause from EDGE_CLAUSE token (e.g., "edge=manager-->name")
-    OpenSearchPPLParser.EdgeClauseContext edgeCtx = ctx.edgeClause();
-    String edgeClauseText = edgeCtx.edgeClauseToken.getText();
-    // Remove "edge=" prefix (case-insensitive)
-    String edgeBody = edgeClauseText.substring(edgeClauseText.indexOf('=') + 1).trim();
-    // Determine direction and split by arrow
-    Direction direction;
-    String[] parts;
-    if (edgeBody.contains("<->")) {
-      direction = Direction.BI;
-      parts = edgeBody.split("<->", 2);
-    } else {
-      direction = Direction.UNI;
-      parts = edgeBody.split("-->", 2);
-    }
-    Field fromField = new Field(new QualifiedName(parts[0].trim()));
-    Field toField = new Field(new QualifiedName(parts[1].trim()));
-
-    // Parse optional args with defaults
-    Literal maxDepth = Literal.ZERO;
-    Field depthField = null;
-    boolean supportArray = false;
-    boolean batchMode = false;
-    boolean usePIT = false;
-    UnresolvedExpression filter = null;
-
-    for (OpenSearchPPLParser.GraphLookupArgsContext arg : ctx.graphLookupArgs()) {
-      if (arg.MAX_DEPTH() != null) {
-        maxDepth = (Literal) internalVisitExpression(arg.integerLiteral());
-      }
-      if (arg.DEPTH_FIELD() != null) {
-        depthField = (Field) internalVisitExpression(arg.fieldExpression());
-      }
-      if (arg.SUPPORT_ARRAY() != null) {
-        Literal literal = (Literal) internalVisitExpression(arg.booleanLiteral());
-        supportArray = Boolean.TRUE.equals(literal.getValue());
-      }
-      if (arg.BATCH_MODE() != null) {
-        Literal literal = (Literal) internalVisitExpression(arg.booleanLiteral());
-        batchMode = Boolean.TRUE.equals(literal.getValue());
-      }
-      if (arg.USE_PIT() != null) {
-        Literal literal = (Literal) internalVisitExpression(arg.booleanLiteral());
-        usePIT = Boolean.TRUE.equals(literal.getValue());
-      }
-      if (arg.FILTER() != null) {
-        filter = internalVisitExpression(arg.logicalExpression());
-      }
+        for (var fieldExpr : bodyCtx.wcFieldList().selectFieldExpression()) {
+            if (fieldExpr.STAR() != null) {
+                return true;
+            }
+            if (fieldExpr.wcQualifiedName() != null) {
+                String originalText = getTextInQuery(fieldExpr.wcQualifiedName());
+                if (originalText.contains("*") && !originalText.contains("`")) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
-    Field as = (Field) internalVisitExpression(ctx.outputField);
+    @Override
+    public UnresolvedPlan visitAddtotalsCommand(OpenSearchPPLParser.AddtotalsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return GraphLookup.builder()
-        .fromTable(fromTable)
-        .fromField(fromField)
-        .toField(toField)
-        .as(as)
-        .maxDepth(maxDepth)
-        .startField(startField)
-        .startValues(startValues)
-        .depthField(depthField)
-        .direction(direction)
-        .supportArray(supportArray)
-        .batchMode(batchMode)
-        .usePIT(usePIT)
-        .filter(filter)
-        .build();
-  }
+    @Override
+    public UnresolvedPlan visitAddcoltotalsCommand(OpenSearchPPLParser.AddcoltotalsCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UnresolvedPlan visitGraphLookupCommand(OpenSearchPPLParser.GraphLookupCommandContext ctx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

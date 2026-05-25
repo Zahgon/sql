@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.sql.domain;
 
 import java.util.Collections;
@@ -20,154 +19,147 @@ import lombok.experimental.Accessors;
 import org.json.JSONObject;
 import org.opensearch.sql.protocol.response.format.Format;
 
-/** SQL query request. */
+/**
+ * SQL query request.
+ */
 @ToString
 @EqualsAndHashCode
 @RequiredArgsConstructor
 public class SQLQueryRequest {
-  private static final String QUERY_FIELD_CURSOR = "cursor";
-  private static final Set<String> SUPPORTED_FIELDS =
-      Set.of("query", "fetch_size", "parameters", QUERY_FIELD_CURSOR);
-  private static final String QUERY_PARAMS_FORMAT = "format";
-  private static final String QUERY_PARAMS_SANITIZE = "sanitize";
-  private static final String QUERY_PARAMS_PRETTY = "pretty";
 
-  /** JSON payload in REST request. */
-  private final JSONObject jsonContent;
+    private static final String QUERY_FIELD_CURSOR = "cursor";
 
-  /** SQL query. */
-  @Getter private final String query;
+    private static final Set<String> SUPPORTED_FIELDS = Set.of("query", "fetch_size", "parameters", QUERY_FIELD_CURSOR);
 
-  /** Request path. */
-  private final String path;
+    private static final String QUERY_PARAMS_FORMAT = "format";
 
-  /** Request format. */
-  @Getter private final String format;
+    private static final String QUERY_PARAMS_SANITIZE = "sanitize";
 
-  /** Request params. */
-  private Map<String, String> params = Collections.emptyMap();
+    private static final String QUERY_PARAMS_PRETTY = "pretty";
 
-  @Getter
-  @Accessors(fluent = true)
-  private boolean sanitize = true;
+    /**
+     * JSON payload in REST request.
+     */
+    private final JSONObject jsonContent;
 
-  @Getter
-  @Accessors(fluent = true)
-  private boolean pretty = false;
+    /**
+     * SQL query.
+     */
+    @Getter
+    private final String query;
 
-  private String cursor;
+    /**
+     * Request path.
+     */
+    private final String path;
 
-  /** Constructor of SQLQueryRequest that passes request params. */
-  public SQLQueryRequest(
-      JSONObject jsonContent,
-      String query,
-      String path,
-      Map<String, String> params,
-      String cursor) {
-    this.jsonContent = jsonContent;
-    this.query = query;
-    this.path = path;
-    this.params = params;
-    this.format = getFormat(params);
-    this.sanitize = shouldSanitize(params);
-    this.pretty = shouldPretty(params);
-    this.cursor = cursor;
-  }
+    /**
+     * Request format.
+     */
+    @Getter
+    private final String format;
 
-  /**
-   *
-   *
-   * <pre>
-   * Pre-check if the request can be supported by meeting ALL the following criteria:
-   *  1.Only supported fields present in request body, ex. "filter" and "cursor" are not supported
-   *  2.Response format is default or can be supported.
-   * </pre>
-   *
-   * @return true if supported.
-   */
-  public boolean isSupported() {
-    boolean hasCursor = isCursor();
-    boolean hasQuery = query != null;
-    boolean hasContent = jsonContent != null && !jsonContent.isEmpty();
+    /**
+     * Request params.
+     */
+    private Map<String, String> params = Collections.emptyMap();
 
-    Predicate<String> supportedParams = Set.of(QUERY_PARAMS_FORMAT, QUERY_PARAMS_PRETTY)::contains;
-    boolean hasUnsupportedParams =
-        (!params.isEmpty())
-            && params.keySet().stream().dropWhile(supportedParams).findAny().isPresent();
+    @Getter
+    @Accessors(fluent = true)
+    private boolean sanitize = true;
 
-    boolean validCursor = hasCursor && !hasQuery && !hasUnsupportedParams && !hasContent;
-    boolean validQuery = !hasCursor && hasQuery;
+    @Getter
+    @Accessors(fluent = true)
+    private boolean pretty = false;
 
-    return (validCursor || validQuery) // It's a valid cursor or a valid query
-        && isOnlySupportedFieldInPayload() // and request must contain supported fields only
-        && (isExplainRequest()
-            ? isSupportedExplainFormat()
-            : isSupportedFormat()); // and request must be a supported format
-  }
+    private String cursor;
 
-  private boolean isCursor() {
-    return cursor != null && !cursor.isEmpty();
-  }
-
-  /**
-   * Check if request is to explain rather than execute the query.
-   *
-   * @return true if it is an explain request
-   */
-  public boolean isExplainRequest() {
-    return path.endsWith("/_explain");
-  }
-
-  public boolean isCursorCloseRequest() {
-    return path.endsWith("/close");
-  }
-
-  /** Decide on the formatter by the requested format. */
-  public Format format() {
-    Optional<Format> optionalFormat = Format.of(format);
-    if (optionalFormat.isPresent()) {
-      return optionalFormat.get();
-    } else {
-      throw new IllegalArgumentException(
-          String.format(Locale.ROOT, "response in %s format is not supported.", format));
+    /**
+     * Constructor of SQLQueryRequest that passes request params.
+     */
+    public SQLQueryRequest(JSONObject jsonContent, String query, String path, Map<String, String> params, String cursor) {
+        this.jsonContent = jsonContent;
+        this.query = query;
+        this.path = path;
+        this.params = params;
+        this.format = getFormat(params);
+        this.sanitize = shouldSanitize(params);
+        this.pretty = shouldPretty(params);
+        this.cursor = cursor;
     }
-  }
 
-  private boolean isOnlySupportedFieldInPayload() {
-    return jsonContent == null || SUPPORTED_FIELDS.containsAll(jsonContent.keySet());
-  }
-
-  public Optional<String> getCursor() {
-    return Optional.ofNullable(cursor);
-  }
-
-  public int getFetchSize() {
-    return jsonContent.optInt("fetch_size");
-  }
-
-  private boolean isSupportedFormat() {
-    return Stream.of("csv", "jdbc", "raw").anyMatch(format::equalsIgnoreCase);
-  }
-
-  private boolean isSupportedExplainFormat() {
-    return Stream.of("simple", "standard", "extended", "cost").anyMatch(format::equalsIgnoreCase);
-  }
-
-  private String getFormat(Map<String, String> params) {
-    return params.getOrDefault(QUERY_PARAMS_FORMAT, isExplainRequest() ? "standard" : "jdbc");
-  }
-
-  private boolean shouldSanitize(Map<String, String> params) {
-    if (params.containsKey(QUERY_PARAMS_SANITIZE)) {
-      return Boolean.parseBoolean(params.get(QUERY_PARAMS_SANITIZE));
+    /**
+     * <pre>
+     * Pre-check if the request can be supported by meeting ALL the following criteria:
+     *  1.Only supported fields present in request body, ex. "filter" and "cursor" are not supported
+     *  2.Response format is default or can be supported.
+     * </pre>
+     *
+     * @return true if supported.
+     */
+    public boolean isSupported() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 
-  private boolean shouldPretty(Map<String, String> params) {
-    if (params.containsKey(QUERY_PARAMS_PRETTY)) {
-      return Boolean.parseBoolean(params.get(QUERY_PARAMS_PRETTY));
+    private boolean isCursor() {
+        return cursor != null && !cursor.isEmpty();
     }
-    return false;
-  }
+
+    /**
+     * Check if request is to explain rather than execute the query.
+     *
+     * @return true if it is an explain request
+     */
+    public boolean isExplainRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isCursorCloseRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Decide on the formatter by the requested format.
+     */
+    public Format format() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private boolean isOnlySupportedFieldInPayload() {
+        return jsonContent == null || SUPPORTED_FIELDS.containsAll(jsonContent.keySet());
+    }
+
+    public Optional<String> getCursor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int getFetchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private boolean isSupportedFormat() {
+        return Stream.of("csv", "jdbc", "raw").anyMatch(format::equalsIgnoreCase);
+    }
+
+    private boolean isSupportedExplainFormat() {
+        return Stream.of("simple", "standard", "extended", "cost").anyMatch(format::equalsIgnoreCase);
+    }
+
+    private String getFormat(Map<String, String> params) {
+        return params.getOrDefault(QUERY_PARAMS_FORMAT, isExplainRequest() ? "standard" : "jdbc");
+    }
+
+    private boolean shouldSanitize(Map<String, String> params) {
+        if (params.containsKey(QUERY_PARAMS_SANITIZE)) {
+            return Boolean.parseBoolean(params.get(QUERY_PARAMS_SANITIZE));
+        }
+        return true;
+    }
+
+    private boolean shouldPretty(Map<String, String> params) {
+        if (params.containsKey(QUERY_PARAMS_PRETTY)) {
+            return Boolean.parseBoolean(params.get(QUERY_PARAMS_PRETTY));
+        }
+        return false;
+    }
 }

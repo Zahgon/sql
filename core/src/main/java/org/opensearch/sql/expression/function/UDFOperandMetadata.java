@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function;
 
 import java.util.Collections;
@@ -25,120 +24,51 @@ import org.opensearch.sql.data.type.ExprType;
  * SqlUserDefinedFunction} as a {@link SqlOperandMetadata}.
  */
 public interface UDFOperandMetadata extends SqlOperandMetadata {
-  SqlOperandTypeChecker getInnerTypeChecker();
 
-  static UDFOperandMetadata wrap(FamilyOperandTypeChecker typeChecker) {
-    return new UDFOperandMetadata() {
-      @Override
-      public SqlOperandTypeChecker getInnerTypeChecker() {
-        return typeChecker;
-      }
+    SqlOperandTypeChecker getInnerTypeChecker();
 
-      @Override
-      public List<RelDataType> paramTypes(RelDataTypeFactory typeFactory) {
-        // This function is not used in the current context, so we return an empty list.
-        return Collections.emptyList();
-      }
-
-      @Override
-      public List<String> paramNames() {
-        // This function is not used in the current context, so we return an empty list.
-        return Collections.emptyList();
-      }
-
-      @Override
-      public boolean checkOperandTypes(SqlCallBinding callBinding, boolean throwOnFailure) {
-        return typeChecker.checkOperandTypesWithoutTypeCoercion(callBinding, throwOnFailure);
-      }
-
-      @Override
-      public SqlOperandCountRange getOperandCountRange() {
-        return typeChecker.getOperandCountRange();
-      }
-
-      @Override
-      public String getAllowedSignatures(SqlOperator op, String opName) {
-        return typeChecker.getAllowedSignatures(op, opName);
-      }
-    };
-  }
-
-  static UDFOperandMetadata wrap(CompositeOperandTypeChecker typeChecker) {
-    for (SqlOperandTypeChecker rule : typeChecker.getRules()) {
-      if (!(rule instanceof FamilyOperandTypeChecker)) {
-        throw new IllegalArgumentException(
-            "Currently only compositions of ImplicitCastOperandTypeChecker are supported");
-      }
+    static UDFOperandMetadata wrap(FamilyOperandTypeChecker typeChecker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new UDFOperandMetadata() {
-      @Override
-      public SqlOperandTypeChecker getInnerTypeChecker() {
-        return typeChecker;
-      }
-
-      @Override
-      public List<RelDataType> paramTypes(RelDataTypeFactory typeFactory) {
-        // This function is not used in the current context, so we return an empty list.
-        return Collections.emptyList();
-      }
-
-      @Override
-      public List<String> paramNames() {
-        // This function is not used in the current context, so we return an empty list.
-        return Collections.emptyList();
-      }
-
-      @Override
-      public boolean checkOperandTypes(SqlCallBinding callBinding, boolean throwOnFailure) {
-        return typeChecker.checkOperandTypes(callBinding, throwOnFailure);
-      }
-
-      @Override
-      public SqlOperandCountRange getOperandCountRange() {
-        return typeChecker.getOperandCountRange();
-      }
-
-      @Override
-      public String getAllowedSignatures(SqlOperator op, String opName) {
-        return typeChecker.getAllowedSignatures(op, opName);
-      }
-    };
-  }
-
-  static UDFOperandMetadata wrapUDT(List<List<ExprType>> allowSignatures) {
-    return new UDTOperandMetadata(allowSignatures);
-  }
-
-  record UDTOperandMetadata(List<List<ExprType>> allowedParamTypes) implements UDFOperandMetadata {
-    @Override
-    public SqlOperandTypeChecker getInnerTypeChecker() {
-      return this;
+    static UDFOperandMetadata wrap(CompositeOperandTypeChecker typeChecker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public List<RelDataType> paramTypes(RelDataTypeFactory typeFactory) {
-      return List.of();
+    static UDFOperandMetadata wrapUDT(List<List<ExprType>> allowSignatures) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public List<String> paramNames() {
-      return List.of();
-    }
+    record UDTOperandMetadata(List<List<ExprType>> allowedParamTypes) implements UDFOperandMetadata {
 
-    @Override
-    public boolean checkOperandTypes(SqlCallBinding callBinding, boolean throwOnFailure) {
-      return false;
-    }
+        @Override
+        public SqlOperandTypeChecker getInnerTypeChecker() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public SqlOperandCountRange getOperandCountRange() {
-      return null;
-    }
+        @Override
+        public List<RelDataType> paramTypes(RelDataTypeFactory typeFactory) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public String getAllowedSignatures(SqlOperator op, String opName) {
-      return "";
+        @Override
+        public List<String> paramNames() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean checkOperandTypes(SqlCallBinding callBinding, boolean throwOnFailure) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public SqlOperandCountRange getOperandCountRange() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String getAllowedSignatures(SqlOperator op, String opName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

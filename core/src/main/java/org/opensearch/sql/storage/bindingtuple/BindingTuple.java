@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.storage.bindingtuple;
 
 import org.opensearch.sql.data.model.ExprMissingValue;
@@ -17,24 +16,25 @@ import org.opensearch.sql.expression.env.Environment;
  * output column name is bindingName, the value is the ExprValue.
  */
 public abstract class BindingTuple implements Environment<Expression, ExprValue> {
-  public static final BindingTuple EMPTY =
-      new BindingTuple() {
+
+    public static final BindingTuple EMPTY = new BindingTuple() {
+
         @Override
         public ExprValue resolve(ReferenceExpression ref) {
-          return ExprMissingValue.of();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 
-  /** Resolve {@link Expression} in the BindingTuple environment. */
-  @Override
-  public ExprValue resolve(Expression var) {
-    if (var instanceof ReferenceExpression) {
-      return resolve(((ReferenceExpression) var));
-    } else {
-      throw new ExpressionEvaluationException(String.format("can resolve expression: %s", var));
+    /**
+     * Resolve {@link Expression} in the BindingTuple environment.
+     */
+    @Override
+    public ExprValue resolve(Expression var) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Resolve the {@link ReferenceExpression} in BindingTuple context. */
-  public abstract ExprValue resolve(ReferenceExpression ref);
+    /**
+     * Resolve the {@link ReferenceExpression} in BindingTuple context.
+     */
+    public abstract ExprValue resolve(ReferenceExpression ref);
 }

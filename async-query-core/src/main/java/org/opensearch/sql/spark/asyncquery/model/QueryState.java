@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.asyncquery.model;
 
 import java.util.Arrays;
@@ -13,29 +12,23 @@ import lombok.Getter;
 
 @Getter
 public enum QueryState {
-  WAITING("waiting"),
-  RUNNING("running"),
-  SUCCESS("success"),
-  FAILED("failed"),
-  TIMEOUT("timeout"),
-  CANCELLED("cancelled");
 
-  private final String state;
+    WAITING("waiting"),
+    RUNNING("running"),
+    SUCCESS("success"),
+    FAILED("failed"),
+    TIMEOUT("timeout"),
+    CANCELLED("cancelled");
 
-  QueryState(String state) {
-    this.state = state;
-  }
+    private final String state;
 
-  private static final Map<String, QueryState> STATES =
-      Arrays.stream(QueryState.values())
-          .collect(Collectors.toMap(t -> t.name().toLowerCase(), t -> t));
-
-  public static QueryState fromString(String key) {
-    for (QueryState ss : QueryState.values()) {
-      if (ss.getState().toLowerCase(Locale.ROOT).equals(key)) {
-        return ss;
-      }
+    QueryState(String state) {
+        this.state = state;
     }
-    throw new IllegalArgumentException("Invalid query state: " + key);
-  }
+
+    private static final Map<String, QueryState> STATES = Arrays.stream(QueryState.values()).collect(Collectors.toMap(t -> t.name().toLowerCase(), t -> t));
+
+    public static QueryState fromString(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

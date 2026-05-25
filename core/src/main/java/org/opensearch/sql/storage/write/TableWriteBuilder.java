@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.storage.write;
 
 import java.util.Collections;
@@ -18,21 +17,23 @@ import org.opensearch.sql.planner.physical.PhysicalPlan;
  */
 public abstract class TableWriteBuilder extends LogicalPlan {
 
-  /** Construct table write builder with child node. */
-  public TableWriteBuilder(LogicalPlan child) {
-    super(Collections.singletonList(child));
-  }
+    /**
+     * Construct table write builder with child node.
+     */
+    public TableWriteBuilder(LogicalPlan child) {
+        super(Collections.singletonList(child));
+    }
 
-  /**
-   * Build table write operator with given child node.
-   *
-   * @param child child operator node
-   * @return table write operator
-   */
-  public abstract TableWriteOperator build(PhysicalPlan child);
+    /**
+     * Build table write operator with given child node.
+     *
+     * @param child child operator node
+     * @return table write operator
+     */
+    public abstract TableWriteOperator build(PhysicalPlan child);
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitTableWriteBuilder(this, context);
-  }
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

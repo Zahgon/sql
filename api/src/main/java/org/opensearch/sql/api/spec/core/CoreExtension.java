@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.api.spec.core;
 
 import java.util.List;
@@ -16,13 +15,13 @@ import org.opensearch.sql.api.spec.UnifiedFunctionSpec;
  */
 public class CoreExtension implements LanguageSpec.LanguageExtension {
 
-  @Override
-  public SqlOperatorTable operators() {
-    return UnifiedFunctionSpec.SCALAR.operatorTable();
-  }
+    @Override
+    public SqlOperatorTable operators() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<RelShuttle> preCompilationRules() {
-    return List.of(new LateBindingFunctionRule());
-  }
+    @Override
+    public List<RelShuttle> preCompilationRules() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

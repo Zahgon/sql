@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.List;
@@ -21,16 +20,18 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 @Getter
 @ToString
 public class ScoreFunction extends UnresolvedExpression {
-  private final UnresolvedExpression relevanceQuery;
-  private final Literal relevanceFieldWeight;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitScoreFunction(this, context);
-  }
+    private final UnresolvedExpression relevanceQuery;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return List.of(relevanceQuery);
-  }
+    private final Literal relevanceFieldWeight;
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

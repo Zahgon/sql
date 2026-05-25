@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.Arrays;
@@ -14,65 +13,69 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.opensearch.sql.ast.AbstractNodeVisitor;
 
-/** Argument. */
+/**
+ * Argument.
+ */
 @Getter
 @ToString
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 public class Argument extends UnresolvedExpression {
-  public static final String BUCKET_NULLABLE = "bucket_nullable";
 
-  private final String argName;
-  private final Literal value;
+    public static final String BUCKET_NULLABLE = "bucket_nullable";
 
-  //    private final DataType valueType;
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return Arrays.asList(value);
-  }
+    private final String argName;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitArgument(this, context);
-  }
+    private final Literal value;
 
-  /** ArgumentMap is a helper class to get argument value by name. */
-  @EqualsAndHashCode
-  @ToString
-  public static class ArgumentMap {
-    private final Map<String, Literal> map;
-
-    public ArgumentMap(List<Argument> arguments) {
-      if (arguments == null || arguments.isEmpty()) {
-        this.map = Map.of();
-      } else {
-        this.map =
-            arguments.stream()
-                .collect(
-                    java.util.stream.Collectors.toMap(Argument::getArgName, Argument::getValue));
-      }
+    //    private final DataType valueType;
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static ArgumentMap of(List<Argument> arguments) {
-      return new ArgumentMap(arguments);
-    }
-
-    public static ArgumentMap empty() {
-      return new ArgumentMap(null);
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Get argument value by name.
-     *
-     * @param name argument name
-     * @return argument value
+     * ArgumentMap is a helper class to get argument value by name.
      */
-    public Literal get(String name) {
-      return map.get(name);
-    }
+    @EqualsAndHashCode
+    @ToString
+    public static class ArgumentMap {
 
-    public Literal getOrDefault(String name, Literal literal) {
-      return map.getOrDefault(name, literal);
+        private final Map<String, Literal> map;
+
+        public ArgumentMap(List<Argument> arguments) {
+            if (arguments == null || arguments.isEmpty()) {
+                this.map = Map.of();
+            } else {
+                this.map = arguments.stream().collect(java.util.stream.Collectors.toMap(Argument::getArgName, Argument::getValue));
+            }
+        }
+
+        public static ArgumentMap of(List<Argument> arguments) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static ArgumentMap empty() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Get argument value by name.
+         *
+         * @param name argument name
+         * @return argument value
+         */
+        public Literal get(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Literal getOrDefault(String name, Literal literal) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

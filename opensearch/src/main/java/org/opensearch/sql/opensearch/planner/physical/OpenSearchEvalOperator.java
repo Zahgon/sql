@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.planner.physical;
 
 import static org.opensearch.sql.expression.env.Environment.extendEnv;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,37 +25,22 @@ import org.opensearch.transport.client.node.NodeClient;
  */
 public class OpenSearchEvalOperator extends EvalOperator {
 
-  @Getter private final NodeClient nodeClient;
+    @Getter
+    private final NodeClient nodeClient;
 
-  public OpenSearchEvalOperator(
-      PhysicalPlan input,
-      List<Pair<ReferenceExpression, Expression>> expressionList,
-      NodeClient nodeClient) {
-    super(input, expressionList);
-    this.nodeClient = nodeClient;
-  }
-
-  /**
-   * Evaluate the expression in the {@link EvalOperator} with {@link Environment}.
-   *
-   * @param env {@link Environment}
-   * @return The mapping of reference and {@link ExprValue} for each expression.
-   */
-  @Override
-  protected Map<String, ExprValue> eval(Environment<Expression, ExprValue> env) {
-    Map<String, ExprValue> evalResultMap = new LinkedHashMap<>();
-    for (Pair<ReferenceExpression, Expression> pair : this.getExpressionList()) {
-      ExprValue value;
-      if (pair.getValue()
-          instanceof OpenSearchFunctions.OpenSearchExecutableFunction openSearchExpr) {
-        value = OpenSearchEvalProcessor.process(openSearchExpr, env, nodeClient);
-      } else {
-        value = pair.getValue().valueOf(env);
-      }
-      ReferenceExpression var = pair.getKey();
-      env = extendEnv(env, var, value);
-      evalResultMap.put(var.toString(), value);
+    public OpenSearchEvalOperator(PhysicalPlan input, List<Pair<ReferenceExpression, Expression>> expressionList, NodeClient nodeClient) {
+        super(input, expressionList);
+        this.nodeClient = nodeClient;
     }
-    return evalResultMap;
-  }
+
+    /**
+     * Evaluate the expression in the {@link EvalOperator} with {@link Environment}.
+     *
+     * @param env {@link Environment}
+     * @return The mapping of reference and {@link ExprValue} for each expression.
+     */
+    @Override
+    protected Map<String, ExprValue> eval(Environment<Expression, ExprValue> env) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

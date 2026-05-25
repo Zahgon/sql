@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.rewriter.join;
 
 import com.alibaba.druid.sql.ast.expr.SQLIdentifierExpr;
@@ -27,8 +26,6 @@ import org.opensearch.sql.legacy.rewriter.matchtoterm.VerificationException;
 import org.opensearch.sql.legacy.utils.StringUtils;
 
 /**
- *
- *
  * <pre>
  *  Rewrite rule to add table alias to columnNames for JOIN queries without table alias.
  * <p>
@@ -57,168 +54,97 @@ import org.opensearch.sql.legacy.utils.StringUtils;
  */
 public class JoinRewriteRule implements RewriteRule<SQLQueryExpr> {
 
-  private static final String DOT = ".";
-  private int aliasSuffix = 0;
-  private final LocalClusterState clusterState;
+    private static final String DOT = ".";
 
-  public JoinRewriteRule(LocalClusterState clusterState) {
-    this.clusterState = clusterState;
-  }
+    private int aliasSuffix = 0;
 
-  @Override
-  public boolean match(SQLQueryExpr root) {
-    return isJoin(root);
-  }
+    private final LocalClusterState clusterState;
 
-  private boolean isJoin(SQLQueryExpr sqlExpr) {
-    SQLSelectQuery sqlSelectQuery = sqlExpr.getSubQuery().getQuery();
-
-    if (!(sqlSelectQuery instanceof MySqlSelectQueryBlock)) {
-      return false;
+    public JoinRewriteRule(LocalClusterState clusterState) {
+        this.clusterState = clusterState;
     }
 
-    MySqlSelectQueryBlock query = (MySqlSelectQueryBlock) sqlSelectQuery;
-    return query.getFrom() instanceof SQLJoinTableSource
-        && ((SQLJoinTableSource) query.getFrom()).getJoinType()
-            != SQLJoinTableSource.JoinType.COMMA;
-  }
-
-  @Override
-  public void rewrite(SQLQueryExpr root) {
-
-    final Multimap<String, Table> tableByFieldName = ArrayListMultimap.create();
-    final Map<String, String> tableNameToAlias = new HashMap<>();
-
-    // Used to handle case of same tableNames in JOIN
-    final Set<String> explicitAliases = new HashSet<>();
-
-    visitTable(
-        root,
-        tableExpr -> {
-          // Copied from SubqueryAliasRewriter ; Removes index type name if any
-          String tableName = tableExpr.getExpr().toString().replaceAll(" ", "").split("/")[0];
-
-          if (tableExpr.getAlias() == null) {
-            String alias = createAlias(tableName);
-            tableExpr.setAlias(alias);
-            explicitAliases.add(alias);
-          }
-
-          Table table = new Table(tableName, tableExpr.getAlias());
-
-          tableNameToAlias.put(table.getName(), table.getAlias());
-
-          FieldMappings fieldMappings =
-              clusterState.getFieldMappings(new String[] {tableName}).firstMapping();
-          fieldMappings.flat((fieldName, type) -> tableByFieldName.put(fieldName, table));
-        });
-
-    // Handling cases for same tableName on either side of JOIN
-    if (tableNameToAlias.size() == 1) {
-      String tableName = tableNameToAlias.keySet().iterator().next();
-      if (explicitAliases.size() == 2) {
-        // Neither table has explicit alias
-        throw new VerificationException(
-            StringUtils.format("Not unique table/alias: [%s]", tableName));
-      } else if (explicitAliases.size() == 1) {
-        // One table has explicit alias; use created alias for other table as alias to override
-        // fields
-        // starting with actual tableName as alias to explicit alias
-        tableNameToAlias.put(tableName, explicitAliases.iterator().next());
-      }
-    }
-
-    visitColumnName(
-        root,
-        idExpr -> {
-          String columnName = idExpr.getName();
-          Collection<Table> tables = tableByFieldName.get(columnName);
-          if (tables.size() > 1) {
-            // columnName without alias present in both tables
-            throw new VerificationException(
-                StringUtils.format("Field name [%s] is ambiguous", columnName));
-          } else if (tables.isEmpty()) {
-            // size() == 0?
-            // 1. Either the columnName does not exist (handled by SemanticAnalyzer
-            // [SemanticAnalysisException])
-            // 2. Or column starts with tableName as alias or explicit alias
-            //    If starts with tableName as alias change to explicit alias
-            tableNameToAlias.keySet().stream()
-                .forEach(
-                    tableName -> {
-                      if (columnName.startsWith(tableName + DOT)) {
-                        idExpr.setName(
-                            columnName.replace(
-                                tableName + DOT, tableNameToAlias.get(tableName) + DOT));
-                      }
-                    });
-          } else {
-            // columnName with any alias and unique to one table
-            Table table = tables.iterator().next();
-            idExpr.setName(String.join(DOT, table.getAlias(), columnName));
-          }
-        });
-  }
-
-  private void visitTable(SQLQueryExpr root, Consumer<SQLExprTableSource> visit) {
-    root.accept(
-        new MySqlASTVisitorAdapter() {
-          @Override
-          public void endVisit(SQLExprTableSource tableExpr) {
-            visit.accept(tableExpr);
-          }
-        });
-  }
-
-  private void visitColumnName(SQLQueryExpr expr, Consumer<SQLIdentifierExpr> visit) {
-    expr.accept(
-        new MySqlASTVisitorAdapter() {
-          @Override
-          public boolean visit(SQLExprTableSource x) {
-            // Avoid rewriting identifier in table name
-            return false;
-          }
-
-          @Override
-          public void endVisit(SQLIdentifierExpr idExpr) {
-            visit.accept(idExpr);
-          }
-        });
-  }
-
-  private String createAlias(String alias) {
-    return String.format("%s_%d", alias, next());
-  }
-
-  private Integer next() {
-    return aliasSuffix++;
-  }
-
-  private static class Table {
-
-    public String getName() {
-      return name;
-    }
-
-    public String getAlias() {
-      return alias;
-    }
-
-    /** Table Name. */
-    private final String name;
-
-    /** Table Alias. */
-    private final String alias;
-
-    Table(String name, String alias) {
-      this.name = name;
-      this.alias = alias;
-    }
-
-    // Added for debugging
     @Override
-    public String toString() {
-      return this.name + "-->" + this.alias;
+    public boolean match(SQLQueryExpr root) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    private boolean isJoin(SQLQueryExpr sqlExpr) {
+        SQLSelectQuery sqlSelectQuery = sqlExpr.getSubQuery().getQuery();
+        if (!(sqlSelectQuery instanceof MySqlSelectQueryBlock)) {
+            return false;
+        }
+        MySqlSelectQueryBlock query = (MySqlSelectQueryBlock) sqlSelectQuery;
+        return query.getFrom() instanceof SQLJoinTableSource && ((SQLJoinTableSource) query.getFrom()).getJoinType() != SQLJoinTableSource.JoinType.COMMA;
+    }
+
+    @Override
+    public void rewrite(SQLQueryExpr root) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void visitTable(SQLQueryExpr root, Consumer<SQLExprTableSource> visit) {
+        root.accept(new MySqlASTVisitorAdapter() {
+
+            @Override
+            public void endVisit(SQLExprTableSource tableExpr) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
+    }
+
+    private void visitColumnName(SQLQueryExpr expr, Consumer<SQLIdentifierExpr> visit) {
+        expr.accept(new MySqlASTVisitorAdapter() {
+
+            @Override
+            public boolean visit(SQLExprTableSource x) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void endVisit(SQLIdentifierExpr idExpr) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        });
+    }
+
+    private String createAlias(String alias) {
+        return String.format("%s_%d", alias, next());
+    }
+
+    private Integer next() {
+        return aliasSuffix++;
+    }
+
+    private static class Table {
+
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public String getAlias() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        /**
+         * Table Name.
+         */
+        private final String name;
+
+        /**
+         * Table Alias.
+         */
+        private final String alias;
+
+        Table(String name, String alias) {
+            this.name = name;
+            this.alias = alias;
+        }
+
+        // Added for debugging
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

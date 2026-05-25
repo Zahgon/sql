@@ -2,26 +2,27 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.metrics;
 
 import java.util.function.Supplier;
 
-/** Gauge metric, an instant value like cpu usage, state and so on */
+/**
+ * Gauge metric, an instant value like cpu usage, state and so on
+ */
 public class GaugeMetric<T> extends Metric<T> {
 
-  private final Supplier<T> loadValue;
+    private final Supplier<T> loadValue;
 
-  public GaugeMetric(String name, Supplier<T> supplier) {
-    super(name);
-    this.loadValue = supplier;
-  }
+    public GaugeMetric(String name, Supplier<T> supplier) {
+        super(name);
+        this.loadValue = supplier;
+    }
 
-  public String getName() {
-    return super.getName();
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public T getValue() {
-    return loadValue.get();
-  }
+    public T getValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

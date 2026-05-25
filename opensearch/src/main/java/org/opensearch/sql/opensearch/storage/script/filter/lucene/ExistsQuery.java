@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.filter.lucene;
 
 import static org.opensearch.sql.analysis.NestedAnalyzer.isNestedFunction;
-
 import lombok.RequiredArgsConstructor;
 import org.opensearch.index.query.QueryBuilder;
 import org.opensearch.index.query.QueryBuilders;
@@ -35,35 +33,29 @@ import org.opensearch.sql.expression.ReferenceExpression;
 @RequiredArgsConstructor
 public class ExistsQuery extends LuceneQuery {
 
-  /** When true, the predicate is {@code IS NULL} and the exists query is wrapped in must_not. */
-  private final boolean negated;
+    /**
+     * When true, the predicate is {@code IS NULL} and the exists query is wrapped in must_not.
+     */
+    private final boolean negated;
 
-  @Override
-  public boolean canSupport(FunctionExpression func) {
-    return func.getArguments().size() == 1
-        && func.getArguments().get(0) instanceof ReferenceExpression
-        && !isNestedFunction(func.getArguments().get(0));
-  }
-
-  /**
-   * Unary IS NULL / IS NOT NULL has no {@code arg[1]}, so we must never route through {@link
-   * org.opensearch.sql.opensearch.storage.script.filter.lucene.NestedQuery#buildNested} — that path
-   * reads {@code func.getArguments().get(1)} and would throw. Returning {@code false} here forces
-   * {@code FilterQueryBuilder} to fall back to the script-query path for nested-field predicates.
-   */
-  @Override
-  public boolean isNestedPredicate(FunctionExpression func) {
-    return false;
-  }
-
-  @Override
-  public QueryBuilder build(FunctionExpression func) {
-    ReferenceExpression ref = (ReferenceExpression) func.getArguments().get(0);
-    String fieldName = ref.getRawPath();
-    QueryBuilder existsQuery = QueryBuilders.existsQuery(fieldName);
-    if (negated) {
-      return QueryBuilders.boolQuery().mustNot(existsQuery);
+    @Override
+    public boolean canSupport(FunctionExpression func) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return existsQuery;
-  }
+
+    /**
+     * Unary IS NULL / IS NOT NULL has no {@code arg[1]}, so we must never route through {@link
+     * org.opensearch.sql.opensearch.storage.script.filter.lucene.NestedQuery#buildNested} — that path
+     * reads {@code func.getArguments().get(1)} and would throw. Returning {@code false} here forces
+     * {@code FilterQueryBuilder} to fall back to the script-query path for nested-field predicates.
+     */
+    @Override
+    public boolean isNestedPredicate(FunctionExpression func) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public QueryBuilder build(FunctionExpression func) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

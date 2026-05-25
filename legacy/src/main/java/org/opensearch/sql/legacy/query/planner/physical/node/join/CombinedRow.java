@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.physical.node.join;
 
 import java.util.ArrayList;
@@ -18,28 +17,25 @@ import org.opensearch.sql.legacy.query.planner.physical.Row;
  */
 public class CombinedRow<T> {
 
-  private final Row<T> rightRow;
-  private final Collection<Row<T>> leftRows;
+    private final Row<T> rightRow;
 
-  public CombinedRow(Row<T> rightRow, Collection<Row<T>> leftRows) {
-    this.rightRow = rightRow;
-    this.leftRows = leftRows;
-  }
+    private final Collection<Row<T>> leftRows;
 
-  public List<Row<T>> combine() {
-    List<Row<T>> combinedRows = new ArrayList<>();
-    for (Row<T> leftRow : leftRows) {
-      combinedRows.add(leftRow.combine(rightRow));
+    public CombinedRow(Row<T> rightRow, Collection<Row<T>> leftRows) {
+        this.rightRow = rightRow;
+        this.leftRows = leftRows;
     }
-    return combinedRows;
-  }
 
-  public Collection<Row<T>> leftMatchedRows() {
-    return Collections.unmodifiableCollection(leftRows);
-  }
+    public List<Row<T>> combine() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return "CombinedRow{rightRow=" + rightRow + ", leftRows=" + leftRows + '}';
-  }
+    public Collection<Row<T>> leftMatchedRows() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

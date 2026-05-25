@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.directquery.transport;
 
 import org.opensearch.action.ActionType;
@@ -23,46 +22,22 @@ import org.opensearch.transport.TransportService;
 /*
  * @opensearch.experimental
  */
-public class TransportGetDirectQueryResourcesRequestAction
-    extends HandledTransportAction<
-    ReadDirectQueryResourcesActionRequest, ReadDirectQueryResourcesActionResponse> {
+public class TransportGetDirectQueryResourcesRequestAction extends HandledTransportAction<ReadDirectQueryResourcesActionRequest, ReadDirectQueryResourcesActionResponse> {
 
-  private final DirectQueryExecutorService directQueryExecutorService;
+    private final DirectQueryExecutorService directQueryExecutorService;
 
-  public static final String NAME = "cluster:admin/opensearch/direct_query/read/resources";
-  public static final ActionType<ReadDirectQueryResourcesActionResponse> ACTION_TYPE =
-      new ActionType<>(NAME, ReadDirectQueryResourcesActionResponse::new);
+    public static final String NAME = "cluster:admin/opensearch/direct_query/read/resources";
 
-  @Inject
-  public TransportGetDirectQueryResourcesRequestAction(
-      TransportService transportService,
-      ActionFilters actionFilters,
-      DirectQueryExecutorServiceImpl directQueryExecutorService) {
-    super(NAME, transportService, actionFilters, ReadDirectQueryResourcesActionRequest::new);
-    this.directQueryExecutorService = (DirectQueryExecutorService) directQueryExecutorService;
-  }
+    public static final ActionType<ReadDirectQueryResourcesActionResponse> ACTION_TYPE = new ActionType<>(NAME, ReadDirectQueryResourcesActionResponse::new);
 
-  @Override
-  protected void doExecute(
-      Task task,
-      ReadDirectQueryResourcesActionRequest request,
-      ActionListener<ReadDirectQueryResourcesActionResponse> listener) {
-    try {
-      GetDirectQueryResourcesRequest directQueryRequest = request.getDirectQueryRequest();
-
-      GetDirectQueryResourcesResponse response =
-          directQueryExecutorService.getDirectQueryResources(directQueryRequest);
-      String responseContent =
-          new JsonResponseFormatter<GetDirectQueryResourcesResponse>(
-              JsonResponseFormatter.Style.PRETTY) {
-            @Override
-            protected Object buildJsonObject(GetDirectQueryResourcesResponse response) {
-              return response;
-            }
-          }.format(response);
-      listener.onResponse(new ReadDirectQueryResourcesActionResponse(responseContent));
-    } catch (Exception e) {
-      listener.onFailure(e);
+    @Inject
+    public TransportGetDirectQueryResourcesRequestAction(TransportService transportService, ActionFilters actionFilters, DirectQueryExecutorServiceImpl directQueryExecutorService) {
+        super(NAME, transportService, actionFilters, ReadDirectQueryResourcesActionRequest::new);
+        this.directQueryExecutorService = (DirectQueryExecutorService) directQueryExecutorService;
     }
-  }
+
+    @Override
+    protected void doExecute(Task task, ReadDirectQueryResourcesActionRequest request, ActionListener<ReadDirectQueryResourcesActionResponse> listener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

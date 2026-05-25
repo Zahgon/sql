@@ -2,24 +2,27 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.spatial;
 
-/** Created by Eliran on 1/8/2015. */
+/**
+ * Created by Eliran on 1/8/2015.
+ */
 public class DistanceFilterParams {
-  private final String distance;
-  private final Point from;
 
-  public DistanceFilterParams(String distance, Point from) {
-    this.distance = distance;
-    this.from = from;
-  }
+    private final String distance;
 
-  public String getDistance() {
-    return distance;
-  }
+    private final Point from;
 
-  public Point getFrom() {
-    return from;
-  }
+    public DistanceFilterParams(String distance, Point from) {
+        this.distance = distance;
+        this.from = from;
+    }
+
+    public String getDistance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Point getFrom() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

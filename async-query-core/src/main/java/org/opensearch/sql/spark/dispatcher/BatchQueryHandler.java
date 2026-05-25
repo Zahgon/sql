@@ -2,14 +2,12 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.dispatcher;
 
 import static org.opensearch.sql.spark.data.constants.SparkConstants.ERROR_FIELD;
 import static org.opensearch.sql.spark.data.constants.SparkConstants.STATUS_FIELD;
 import static org.opensearch.sql.spark.dispatcher.SparkQueryDispatcher.JOB_TYPE_TAG_KEY;
 import static org.opensearch.sql.spark.metrics.EmrMetrics.EMR_BATCH_QUERY_JOBS_CREATION_COUNT;
-
 import com.amazonaws.services.emrserverless.model.GetJobRunResult;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -36,101 +34,46 @@ import org.opensearch.sql.spark.response.JobExecutionResponseReader;
  */
 @RequiredArgsConstructor
 public class BatchQueryHandler extends AsyncQueryHandler {
-  protected final EMRServerlessClient emrServerlessClient;
-  protected final JobExecutionResponseReader jobExecutionResponseReader;
-  protected final LeaseManager leaseManager;
-  protected final MetricsService metricsService;
-  protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
 
-  @Override
-  protected JSONObject getResponseFromResultIndex(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    // either empty json when the result is not available or data with status
-    // Fetch from Result Index
-    return jobExecutionResponseReader.getResultFromResultIndex(
-        asyncQueryJobMetadata, asyncQueryRequestContext);
-  }
+    protected final EMRServerlessClient emrServerlessClient;
 
-  @Override
-  protected JSONObject getResponseFromExecutor(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    JSONObject result = new JSONObject();
-    // make call to EMR Serverless when related result index documents are not available
-    GetJobRunResult getJobRunResult =
-        emrServerlessClient.getJobRunResult(
-            asyncQueryJobMetadata.getApplicationId(), asyncQueryJobMetadata.getJobId());
-    String jobState = getJobRunResult.getJobRun().getState();
-    result.put(STATUS_FIELD, jobState);
-    result.put(ERROR_FIELD, "");
-    return result;
-  }
+    protected final JobExecutionResponseReader jobExecutionResponseReader;
 
-  @Override
-  public String cancelJob(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    emrServerlessClient.cancelJobRun(
-        asyncQueryJobMetadata.getApplicationId(), asyncQueryJobMetadata.getJobId(), false);
-    return asyncQueryJobMetadata.getQueryId();
-  }
+    protected final LeaseManager leaseManager;
 
-  /**
-   * This method allows RefreshQueryHandler to override the job type when calling
-   * leaseManager.borrow.
-   */
-  protected void borrow(String datasource) {
-    leaseManager.borrow(new LeaseRequest(JobType.BATCH, datasource));
-  }
+    protected final MetricsService metricsService;
 
-  @Override
-  public DispatchQueryResponse submit(
-      DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
-    String clusterName = dispatchQueryRequest.getClusterName();
-    Map<String, String> tags = context.getTags();
-    DataSourceMetadata dataSourceMetadata = context.getDataSourceMetadata();
+    protected final SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider;
 
-    this.borrow(dispatchQueryRequest.getDatasource());
+    @Override
+    protected JSONObject getResponseFromResultIndex(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    tags.put(JOB_TYPE_TAG_KEY, JobType.BATCH.getText());
-    StartJobRequest startJobRequest =
-        new StartJobRequest(
-            clusterName + ":" + JobType.BATCH.getText(),
-            dispatchQueryRequest.getAccountId(),
-            dispatchQueryRequest.getApplicationId(),
-            dispatchQueryRequest.getExecutionRoleARN(),
-            sparkSubmitParametersBuilderProvider
-                .getSparkSubmitParametersBuilder()
-                .clusterName(clusterName)
-                .queryId(context.getQueryId())
-                .query(dispatchQueryRequest.getQuery())
-                .dataSource(
-                    context.getDataSourceMetadata(),
-                    dispatchQueryRequest,
-                    context.getAsyncQueryRequestContext())
-                .acceptModifier(dispatchQueryRequest.getSparkSubmitParameterModifier())
-                .acceptComposers(dispatchQueryRequest, context.getAsyncQueryRequestContext())
-                .toString(),
-            tags,
-            false,
-            dataSourceMetadata.getResultIndex());
-    String jobId = emrServerlessClient.startJobRun(startJobRequest);
-    metricsService.incrementNumericalMetric(EMR_BATCH_QUERY_JOBS_CREATION_COUNT);
-    return DispatchQueryResponse.builder()
-        .queryId(context.getQueryId())
-        .jobId(jobId)
-        .resultIndex(dataSourceMetadata.getResultIndex())
-        .datasourceName(dataSourceMetadata.getName())
-        .jobType(JobType.BATCH)
-        .status(QueryState.WAITING)
-        .indexName(getIndexName(context))
-        .build();
-  }
+    @Override
+    protected JSONObject getResponseFromExecutor(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static String getIndexName(DispatchQueryContext context) {
-    return context.getIndexQueryDetails() != null
-        ? context.getIndexQueryDetails().openSearchIndexName()
-        : null;
-  }
+    @Override
+    public String cancelJob(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * This method allows RefreshQueryHandler to override the job type when calling
+     * leaseManager.borrow.
+     */
+    protected void borrow(String datasource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DispatchQueryResponse submit(DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static String getIndexName(DispatchQueryContext context) {
+        return context.getIndexQueryDetails() != null ? context.getIndexQueryDetails().openSearchIndexName() : null;
+    }
 }

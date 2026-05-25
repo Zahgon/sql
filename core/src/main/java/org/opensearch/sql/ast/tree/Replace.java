@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -21,38 +20,37 @@ import org.opensearch.sql.ast.expression.Field;
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class Replace extends UnresolvedPlan {
-  private final List<ReplacePair> replacePairs;
-  private final Set<Field> fieldList;
-  @Nullable private UnresolvedPlan child;
 
-  /**
-   * Constructor with multiple pattern/replacement pairs.
-   *
-   * @param replacePairs List of pattern/replacement pairs
-   * @param fieldList Set of fields to apply replacements to
-   */
-  public Replace(List<ReplacePair> replacePairs, Set<Field> fieldList) {
-    this.replacePairs = replacePairs;
-    this.fieldList = fieldList;
-  }
+    private final List<ReplacePair> replacePairs;
 
-  @Override
-  public Replace attach(UnresolvedPlan child) {
-    if (null == this.child) {
-      this.child = child;
-    } else {
-      this.child.attach(child);
+    private final Set<Field> fieldList;
+
+    @Nullable
+    private UnresolvedPlan child;
+
+    /**
+     * Constructor with multiple pattern/replacement pairs.
+     *
+     * @param replacePairs List of pattern/replacement pairs
+     * @param fieldList Set of fields to apply replacements to
+     */
+    public Replace(List<ReplacePair> replacePairs, Set<Field> fieldList) {
+        this.replacePairs = replacePairs;
+        this.fieldList = fieldList;
     }
-    return this;
-  }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    @Override
+    public Replace attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitReplace(this, context);
-  }
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.jsonUDF;
 
 import java.util.List;
@@ -25,37 +24,30 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * null otherwise. Argument type: ANY Return type: ANY/NULL
  */
 public class JsonFunctionImpl extends ImplementorUDF {
-  public JsonFunctionImpl() {
-    super(new JsonImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.ARG0_FORCE_NULLABLE;
-  }
+    public JsonFunctionImpl() {
+        super(new JsonImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class JsonImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ScalarFunctionImpl function =
-          (ScalarFunctionImpl)
-              ScalarFunctionImpl.create(
-                  Types.lookupMethod(JsonFunctionImpl.class, "eval", Object[].class));
-      return function.getImplementor().implement(translator, call, RexImpTable.NullAs.NULL);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static Object eval(Object... args) {
-    assert args.length == 1 : "Json only accept one argument";
-    if (JsonFunctions.isJsonValue(args[0].toString())) {
-      return args[0].toString();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
+
+    public static class JsonImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Object eval(Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

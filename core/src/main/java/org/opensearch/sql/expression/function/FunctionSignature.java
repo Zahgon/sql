@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function;
 
 import static org.opensearch.sql.data.type.ExprCoreType.ARRAY;
-
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.EqualsAndHashCode;
@@ -15,59 +13,45 @@ import lombok.RequiredArgsConstructor;
 import org.opensearch.sql.data.type.ExprType;
 import org.opensearch.sql.data.type.WideningTypeRule;
 
-/** Function signature is composed by function name and arguments list. */
+/**
+ * Function signature is composed by function name and arguments list.
+ */
 @Getter
 @RequiredArgsConstructor
 @EqualsAndHashCode
 public class FunctionSignature {
-  public static final Integer NOT_MATCH = Integer.MAX_VALUE;
-  public static final Integer EXACTLY_MATCH = 0;
 
-  private final FunctionName functionName;
-  private final List<ExprType> paramTypeList;
+    public static final Integer NOT_MATCH = Integer.MAX_VALUE;
 
-  /**
-   * calculate the function signature match degree.
-   *
-   * @return<br>
-   *     EXACTLY_MATCH: exactly match<br>
-   *     NOT_MATCH: not match<br>
-   *     By widening rule, the small number means better match
-   */
-  public int match(FunctionSignature functionSignature) {
-    List<ExprType> functionTypeList = functionSignature.getParamTypeList();
-    if (!functionName.equals(functionSignature.getFunctionName())
-        || paramTypeList.size() != functionTypeList.size()) {
-      return NOT_MATCH;
-    }
-    // TODO: improve to support regular and array type mixed, ex. func(int,string,array)
-    if (isVarArgFunction(functionTypeList)) {
-      return EXACTLY_MATCH;
+    public static final Integer EXACTLY_MATCH = 0;
+
+    private final FunctionName functionName;
+
+    private final List<ExprType> paramTypeList;
+
+    /**
+     * calculate the function signature match degree.
+     *
+     * @return<br>
+     *     EXACTLY_MATCH: exactly match<br>
+     *     NOT_MATCH: not match<br>
+     *     By widening rule, the small number means better match
+     */
+    public int match(FunctionSignature functionSignature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int matchDegree = EXACTLY_MATCH;
-    for (int i = 0; i < paramTypeList.size(); i++) {
-      ExprType paramType = paramTypeList.get(i);
-      ExprType funcType = functionTypeList.get(i);
-      int match = WideningTypeRule.distance(paramType, funcType);
-      if (match == WideningTypeRule.IMPOSSIBLE_WIDENING) {
-        return NOT_MATCH;
-      } else {
-        matchDegree += match;
-      }
+    /**
+     * util function for formatted arguments list.
+     */
+    public String formatTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return matchDegree;
-  }
 
-  /** util function for formatted arguments list. */
-  public String formatTypes() {
-    return getParamTypeList().stream()
-        .map(ExprType::typeName)
-        .collect(Collectors.joining(",", "[", "]"));
-  }
-
-  /** util function - returns true if function has variable arguments. */
-  protected static boolean isVarArgFunction(List<ExprType> argTypes) {
-    return argTypes.size() == 1 && argTypes.get(0) == ARRAY;
-  }
+    /**
+     * util function - returns true if function has variable arguments.
+     */
+    protected static boolean isVarArgFunction(List<ExprType> argTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

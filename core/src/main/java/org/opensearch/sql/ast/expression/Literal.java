@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import com.google.common.collect.ImmutableList;
@@ -21,49 +20,53 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 @EqualsAndHashCode(callSuper = false)
 public class Literal extends UnresolvedExpression {
 
-  private final Object value;
-  private final DataType type;
+    private final Object value;
 
-  public Literal(Object value, DataType dataType) {
-    if (dataType == DataType.DECIMAL && value instanceof Double) {
-      // This branch is only used in testing for backward compatibility:
-      // We accept decimal literal by Literal(double, DataType.DECIMAL).
-      // Some double values such as 0.0001 will be converted to string "1.0E-4" and finally
-      // generate decimal 0.00010. So here we parse a decimal text to Double then convert it
-      // to BigDecimal as well.
-      // In v2, a decimal literal will be converted back to double in resolving expression
-      // via ExprDoubleValue.
-      // In v3, a decimal literal will be kept in Calcite RexNode and converted back to double
-      // in runtime.
-      DecimalFormat df = new DecimalFormat();
-      df.setMaximumFractionDigits(38);
-      df.setMinimumFractionDigits(1);
-      df.setGroupingUsed(false);
-      String plain = df.format(value);
-      this.value = new BigDecimal(plain);
-    } else {
-      this.value = value;
+    private final DataType type;
+
+    public Literal(Object value, DataType dataType) {
+        if (dataType == DataType.DECIMAL && value instanceof Double) {
+            // This branch is only used in testing for backward compatibility:
+            // We accept decimal literal by Literal(double, DataType.DECIMAL).
+            // Some double values such as 0.0001 will be converted to string "1.0E-4" and finally
+            // generate decimal 0.00010. So here we parse a decimal text to Double then convert it
+            // to BigDecimal as well.
+            // In v2, a decimal literal will be converted back to double in resolving expression
+            // via ExprDoubleValue.
+            // In v3, a decimal literal will be kept in Calcite RexNode and converted back to double
+            // in runtime.
+            DecimalFormat df = new DecimalFormat();
+            df.setMaximumFractionDigits(38);
+            df.setMinimumFractionDigits(1);
+            df.setGroupingUsed(false);
+            String plain = df.format(value);
+            this.value = new BigDecimal(plain);
+        } else {
+            this.value = value;
+        }
+        this.type = dataType;
     }
-    this.type = dataType;
-  }
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return ImmutableList.of();
-  }
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitLiteral(this, context);
-  }
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Literal TRUE = new Literal(true, DataType.BOOLEAN);
-  public static Literal FALSE = new Literal(false, DataType.BOOLEAN);
-  public static Literal ZERO = new Literal(0, DataType.INTEGER);
-  public static Literal ONE = new Literal(1, DataType.INTEGER);
+    public static Literal TRUE = new Literal(true, DataType.BOOLEAN);
+
+    public static Literal FALSE = new Literal(false, DataType.BOOLEAN);
+
+    public static Literal ZERO = new Literal(0, DataType.INTEGER);
+
+    public static Literal ONE = new Literal(1, DataType.INTEGER);
 }

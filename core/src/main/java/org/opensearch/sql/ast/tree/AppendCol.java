@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -25,25 +24,24 @@ import org.opensearch.sql.ast.Node;
 @RequiredArgsConstructor
 public class AppendCol extends UnresolvedPlan {
 
-  private final boolean override;
+    private final boolean override;
 
-  private final UnresolvedPlan subSearch;
+    private final UnresolvedPlan subSearch;
 
-  private UnresolvedPlan child;
+    private UnresolvedPlan child;
 
-  @Override
-  public UnresolvedPlan attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    @Override
+    public UnresolvedPlan attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<? extends Node> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    @Override
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitAppendCol(this, context);
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

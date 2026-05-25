@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.data.utils;
 
 import com.google.common.collect.Ordering;
@@ -16,34 +15,26 @@ import org.opensearch.sql.data.model.ExprValue;
  */
 @RequiredArgsConstructor
 public class NullsLastExprValueOrdering extends ExprValueOrdering {
-  private final ExprValueOrdering ordering;
 
-  @Override
-  public int compare(ExprValue left, ExprValue right) {
-    if (left == right) {
-      return 0;
+    private final ExprValueOrdering ordering;
+
+    @Override
+    public int compare(ExprValue left, ExprValue right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (left.isNull() || left.isMissing()) {
-      return LEFT_IS_GREATER;
+
+    @Override
+    public ExprValueOrdering reverse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (right.isNull() || right.isMissing()) {
-      return RIGHT_IS_GREATER;
+
+    @Override
+    public ExprValueOrdering nullsFirst() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ordering.compare(left, right);
-  }
 
-  @Override
-  public ExprValueOrdering reverse() {
-    return ordering.reverse().nullsFirst();
-  }
-
-  @Override
-  public ExprValueOrdering nullsFirst() {
-    return ordering.nullsFirst();
-  }
-
-  @Override
-  public ExprValueOrdering nullsLast() {
-    return this;
-  }
+    @Override
+    public ExprValueOrdering nullsLast() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

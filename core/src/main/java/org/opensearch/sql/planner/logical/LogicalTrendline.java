@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.logical;
 
 import java.util.Collections;
@@ -21,22 +20,22 @@ import org.opensearch.sql.data.type.ExprCoreType;
 @ToString
 @EqualsAndHashCode(callSuper = true)
 public class LogicalTrendline extends LogicalPlan {
-  private final List<Pair<Trendline.TrendlineComputation, ExprCoreType>> computations;
 
-  /**
-   * Constructor of LogicalTrendline.
-   *
-   * @param child child logical plan
-   * @param computations the computations for this trendline call.
-   */
-  public LogicalTrendline(
-      LogicalPlan child, List<Pair<Trendline.TrendlineComputation, ExprCoreType>> computations) {
-    super(Collections.singletonList(child));
-    this.computations = computations;
-  }
+    private final List<Pair<Trendline.TrendlineComputation, ExprCoreType>> computations;
 
-  @Override
-  public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitTrendline(this, context);
-  }
+    /**
+     * Constructor of LogicalTrendline.
+     *
+     * @param child child logical plan
+     * @param computations the computations for this trendline call.
+     */
+    public LogicalTrendline(LogicalPlan child, List<Pair<Trendline.TrendlineComputation, ExprCoreType>> computations) {
+        super(Collections.singletonList(child));
+        this.computations = computations;
+    }
+
+    @Override
+    public <R, C> R accept(LogicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

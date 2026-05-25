@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.physical.node.join;
 
 import static org.opensearch.sql.legacy.query.planner.logical.node.Join.JoinCondition;
-
 import com.google.common.collect.Sets;
 import java.util.Arrays;
 import java.util.Collection;
@@ -14,69 +12,59 @@ import java.util.Map;
 import java.util.Set;
 import org.opensearch.sql.legacy.query.planner.physical.Row;
 
-/** Hash table group with each hash table per AND join condition. */
+/**
+ * Hash table group with each hash table per AND join condition.
+ */
 public class HashTableGroup<T> implements HashTable<T> {
 
-  private final HashTable<T>[] hashTables;
+    private final HashTable<T>[] hashTables;
 
-  /** Number of rows stored in the hash table (in other words, = block size) */
-  private int numOfRows = 0;
+    /**
+     * Number of rows stored in the hash table (in other words, = block size)
+     */
+    private int numOfRows = 0;
 
-  @SuppressWarnings("unchecked")
-  public HashTableGroup(JoinCondition condition) {
-    int groupSize = condition.groupSize();
-    if (groupSize == 0) {
-      // Create one hash table (degraded to list) for Cross Join
-      hashTables = new HashTable[] {new ListHashTable()};
-    } else {
-      hashTables = new HashTable[groupSize];
-      for (int i = 0; i < groupSize; i++) {
-        hashTables[i] =
-            new DefaultHashTable<>(condition.leftColumnNames(i), condition.rightColumnNames(i));
-      }
+    @SuppressWarnings("unchecked")
+    public HashTableGroup(JoinCondition condition) {
+        int groupSize = condition.groupSize();
+        if (groupSize == 0) {
+            // Create one hash table (degraded to list) for Cross Join
+            hashTables = new HashTable[] { new ListHashTable() };
+        } else {
+            hashTables = new HashTable[groupSize];
+            for (int i = 0; i < groupSize; i++) {
+                hashTables[i] = new DefaultHashTable<>(condition.leftColumnNames(i), condition.rightColumnNames(i));
+            }
+        }
     }
-  }
 
-  @Override
-  public void add(Row<T> row) {
-    for (HashTable<T> hashTable : hashTables) {
-      hashTable.add(row);
+    @Override
+    public void add(Row<T> row) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    numOfRows++;
-  }
 
-  @Override
-  public Collection<Row<T>> match(Row<T> row) {
-    Set<Row<T>> allMatched = Sets.newIdentityHashSet();
-    for (HashTable<T> hashTable : hashTables) {
-      allMatched.addAll(hashTable.match(row));
+    @Override
+    public Collection<Row<T>> match(Row<T> row) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return allMatched;
-  }
 
-  @SuppressWarnings("unchecked")
-  public Map<String, Collection<Object>>[] rightFieldWithLeftValues() {
-    return Arrays.stream(hashTables)
-        // Make interface consistent
-        .map(hashTable -> hashTable.rightFieldWithLeftValues()[0])
-        .toArray(Map[]::new);
-  }
-
-  @Override
-  public boolean isEmpty() {
-    return numOfRows == 0;
-  }
-
-  @Override
-  public int size() {
-    return numOfRows;
-  }
-
-  @Override
-  public void clear() {
-    for (HashTable<T> hashTable : hashTables) {
-      hashTable.clear();
+    @SuppressWarnings("unchecked")
+    public Map<String, Collection<Object>>[] rightFieldWithLeftValues() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    numOfRows = 0;
-  }
+
+    @Override
+    public boolean isEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

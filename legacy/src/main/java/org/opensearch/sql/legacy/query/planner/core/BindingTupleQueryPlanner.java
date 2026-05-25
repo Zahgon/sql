@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.core;
 
 import com.alibaba.druid.sql.ast.expr.SQLQueryExpr;
@@ -16,63 +15,52 @@ import org.opensearch.sql.legacy.query.planner.physical.PhysicalOperator;
 import org.opensearch.sql.legacy.query.planner.physical.node.scroll.PhysicalScroll;
 import org.opensearch.transport.client.Client;
 
-/** The definition of QueryPlanner which return the {@link BindingTuple} as result. */
+/**
+ * The definition of QueryPlanner which return the {@link BindingTuple} as result.
+ */
 public class BindingTupleQueryPlanner {
-  private final PhysicalOperator<BindingTuple> physicalOperator;
-  @Getter private final List<ColumnNode> columnNodes;
 
-  public BindingTupleQueryPlanner(
-      Client client, SQLQueryExpr sqlExpr, ColumnTypeProvider columnTypeProvider) {
-    SQLToOperatorConverter converter = new SQLToOperatorConverter(client, columnTypeProvider);
-    sqlExpr.accept(converter);
-    this.physicalOperator = converter.getPhysicalOperator();
-    this.columnNodes = converter.getColumnNodes();
-  }
+    private final PhysicalOperator<BindingTuple> physicalOperator;
 
-  /**
-   * Execute the QueryPlanner.
-   *
-   * @return list of {@link BindingTuple}.
-   */
-  public List<BindingTuple> execute() {
-    PhysicalOperator<BindingTuple> op = physicalOperator;
-    List<BindingTuple> tuples = new ArrayList<>();
-    try {
-      op.open(null);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Getter
+    private final List<ColumnNode> columnNodes;
+
+    public BindingTupleQueryPlanner(Client client, SQLQueryExpr sqlExpr, ColumnTypeProvider columnTypeProvider) {
+        SQLToOperatorConverter converter = new SQLToOperatorConverter(client, columnTypeProvider);
+        sqlExpr.accept(converter);
+        this.physicalOperator = converter.getPhysicalOperator();
+        this.columnNodes = converter.getColumnNodes();
     }
 
-    while (op.hasNext()) {
-      tuples.add(op.next().data());
+    /**
+     * Execute the QueryPlanner.
+     *
+     * @return list of {@link BindingTuple}.
+     */
+    public List<BindingTuple> execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tuples;
-  }
 
-  /**
-   * Explain the physical execution plan.
-   *
-   * @return execution plan.
-   */
-  public String explain() {
-    Explanation explanation = new Explanation();
-    physicalOperator.accept(explanation);
-    return explanation.explain();
-  }
-
-  private static class Explanation implements PlanNode.Visitor {
-    private String explain;
-
+    /**
+     * Explain the physical execution plan.
+     *
+     * @return execution plan.
+     */
     public String explain() {
-      return explain;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public boolean visit(PlanNode planNode) {
-      if (planNode instanceof PhysicalScroll) {
-        explain = planNode.toString();
-      }
-      return true;
+    private static class Explanation implements PlanNode.Visitor {
+
+        private String explain;
+
+        public String explain() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean visit(PlanNode planNode) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

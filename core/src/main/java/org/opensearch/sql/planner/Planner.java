@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner;
 
 import java.util.List;
@@ -16,82 +15,65 @@ import org.opensearch.sql.planner.physical.PhysicalPlan;
 import org.opensearch.sql.storage.Table;
 import org.opensearch.sql.storage.read.TableScanBuilder;
 
-/** Planner that plans and chooses the optimal physical plan. */
+/**
+ * Planner that plans and chooses the optimal physical plan.
+ */
 @RequiredArgsConstructor
 public class Planner {
 
-  private final LogicalPlanOptimizer logicalOptimizer;
+    private final LogicalPlanOptimizer logicalOptimizer;
 
-  /**
-   * Generate optimal physical plan for logical plan. If no table involved, translate logical plan
-   * to physical by default implementor.<br>
-   * TODO: for now just delegate entire logical plan to storage engine.
-   *
-   * @param plan logical plan
-   * @return optimal physical plan
-   */
-  public PhysicalPlan plan(LogicalPlan plan) {
-    Table table = findTable(plan);
-    if (table == null) {
-      return plan.accept(new DefaultImplementor<>(), null);
+    /**
+     * Generate optimal physical plan for logical plan. If no table involved, translate logical plan
+     * to physical by default implementor.<br>
+     * TODO: for now just delegate entire logical plan to storage engine.
+     *
+     * @param plan logical plan
+     * @return optimal physical plan
+     */
+    public PhysicalPlan plan(LogicalPlan plan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    LogicalPlan optimized = table.optimize(optimize(plan));
-    // Give scan builders a chance to reject shapes that push-down alone cannot express safely
-    // (e.g. operators that land above the scan but outside its push-down contract).
-    validateScanBuilders(optimized);
-    return table.implement(optimized);
-  }
 
-  /**
-   * Walk the optimized plan and invoke {@link TableScanBuilder#validatePlan(LogicalPlan)} on every
-   * scan builder, passing the fully optimized root so scan builders can inspect their ancestors.
-   */
-  private void validateScanBuilders(LogicalPlan optimized) {
-    optimized.accept(
-        new LogicalPlanNodeVisitor<Void, Object>() {
-          @Override
-          public Void visitNode(LogicalPlan node, Object context) {
-            for (LogicalPlan child : node.getChild()) {
-              child.accept(this, context);
+    /**
+     * Walk the optimized plan and invoke {@link TableScanBuilder#validatePlan(LogicalPlan)} on every
+     * scan builder, passing the fully optimized root so scan builders can inspect their ancestors.
+     */
+    private void validateScanBuilders(LogicalPlan optimized) {
+        optimized.accept(new LogicalPlanNodeVisitor<Void, Object>() {
+
+            @Override
+            public Void visitNode(LogicalPlan node, Object context) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
-            return null;
-          }
 
-          @Override
-          public Void visitTableScanBuilder(TableScanBuilder node, Object context) {
-            node.validatePlan(optimized);
-            return null;
-          }
-        },
-        null);
-  }
-
-  private Table findTable(LogicalPlan plan) {
-    return plan.accept(
-        new LogicalPlanNodeVisitor<Table, Object>() {
-
-          @Override
-          public Table visitNode(LogicalPlan node, Object context) {
-            List<LogicalPlan> children = node.getChild();
-            if (children.isEmpty()) {
-              return null;
+            @Override
+            public Void visitTableScanBuilder(TableScanBuilder node, Object context) {
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
-            return children.get(0).accept(this, context);
-          }
+        }, null);
+    }
 
-          @Override
-          public Table visitRelation(LogicalRelation node, Object context) {
-            return node.getTable();
-          }
-        },
-        null);
-  }
+    private Table findTable(LogicalPlan plan) {
+        return plan.accept(new LogicalPlanNodeVisitor<Table, Object>() {
 
-  private LogicalPlan optimize(LogicalPlan plan) {
-    return logicalOptimizer.optimize(plan);
-  }
+            @Override
+            public Table visitNode(LogicalPlan node, Object context) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
 
-  public RelNode customOptimize(RelNode plan) {
-    return logicalOptimizer.customOptimize(plan);
-  }
+            @Override
+            public Table visitRelation(LogicalRelation node, Object context) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }, null);
+    }
+
+    private LogicalPlan optimize(LogicalPlan plan) {
+        return logicalOptimizer.optimize(plan);
+    }
+
+    public RelNode customOptimize(RelNode plan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

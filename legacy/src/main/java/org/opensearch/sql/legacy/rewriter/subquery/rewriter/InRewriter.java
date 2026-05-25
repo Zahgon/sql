@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.rewriter.subquery.rewriter;
 
 import com.alibaba.druid.sql.ast.SQLExpr;
@@ -16,8 +15,6 @@ import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlSelectQueryBlock;
 import org.opensearch.sql.legacy.rewriter.subquery.RewriterContext;
 
 /**
- *
- *
  * <pre>
  * IN Subquery Rewriter.
  * For example,
@@ -26,86 +23,74 @@ import org.opensearch.sql.legacy.rewriter.subquery.RewriterContext;
  * </pre>
  */
 public class InRewriter implements Rewriter {
-  private final SQLInSubQueryExpr inExpr;
-  private final RewriterContext ctx;
-  private final MySqlSelectQueryBlock queryBlock;
 
-  public InRewriter(SQLInSubQueryExpr inExpr, RewriterContext ctx) {
-    this.inExpr = inExpr;
-    this.ctx = ctx;
-    this.queryBlock = (MySqlSelectQueryBlock) inExpr.getSubQuery().getQuery();
-  }
+    private final SQLInSubQueryExpr inExpr;
 
-  @Override
-  public boolean canRewrite() {
-    return !inExpr.isNot();
-  }
+    private final RewriterContext ctx;
 
-  /**
-   *
-   *
-   * <pre>
-   * Build Where clause from input query.
-   * <p>
-   * With the input query.
-   *         Query
-   *      /    |     \
-   *  SELECT  FROM  WHERE
-   *  |        |    /   |  \
-   *  *         A  c>10 AND INSubquery
-   *                         /    \
-   *                        a    Query
-   *                        /      \
-   *                           SELECT FROM
-   *                             |     |
-   *                             b     B
-   * <p>
-   * </pre>
-   */
-  @Override
-  public void rewrite() {
-    SQLTableSource from = queryBlock.getFrom();
-    addJoinTable(from);
+    private final MySqlSelectQueryBlock queryBlock;
 
-    SQLExpr where = queryBlock.getWhere();
-    if (null == where) {
-      ctx.addWhere(generateNullOp());
-    } else if (where instanceof SQLBinaryOpExpr) {
-      ctx.addWhere(and(generateNullOp(), (SQLBinaryOpExpr) where));
-    } else {
-      throw new IllegalStateException("unsupported where class type " + where.getClass());
+    public InRewriter(SQLInSubQueryExpr inExpr, RewriterContext ctx) {
+        this.inExpr = inExpr;
+        this.ctx = ctx;
+        this.queryBlock = (MySqlSelectQueryBlock) inExpr.getSubQuery().getQuery();
     }
-  }
 
-  /**
-   * Build the Null check expression. For example,<br>
-   * SELECT * FROM A WHERE a IN (SELECT b FROM B)<br>
-   * should return B.b IS NOT NULL
-   */
-  private SQLBinaryOpExpr generateNullOp() {
-    SQLBinaryOpExpr binaryOpExpr = new SQLBinaryOpExpr();
-    binaryOpExpr.setLeft(fetchJoinExpr());
-    binaryOpExpr.setRight(new SQLNullExpr());
-    binaryOpExpr.setOperator(SQLBinaryOperator.IsNot);
-
-    return binaryOpExpr;
-  }
-
-  /**
-   * Add the {@link SQLTableSource} with {@link JoinType} and {@link SQLBinaryOpExpr} to the {@link
-   * RewriterContext}.
-   */
-  private void addJoinTable(SQLTableSource right) {
-    SQLBinaryOpExpr binaryOpExpr =
-        new SQLBinaryOpExpr(inExpr.getExpr(), SQLBinaryOperator.Equality, fetchJoinExpr());
-    ctx.addJoin(right, JoinType.JOIN, binaryOpExpr);
-  }
-
-  private SQLExpr fetchJoinExpr() {
-    if (queryBlock.getSelectList().size() > 1) {
-      throw new IllegalStateException(
-          "Unsupported subquery with multiple select " + queryBlock.getSelectList());
+    @Override
+    public boolean canRewrite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return queryBlock.getSelectList().get(0).getExpr();
-  }
+
+    /**
+     * <pre>
+     * Build Where clause from input query.
+     * <p>
+     * With the input query.
+     *         Query
+     *      /    |     \
+     *  SELECT  FROM  WHERE
+     *  |        |    /   |  \
+     *  *         A  c>10 AND INSubquery
+     *                         /    \
+     *                        a    Query
+     *                        /      \
+     *                           SELECT FROM
+     *                             |     |
+     *                             b     B
+     * <p>
+     * </pre>
+     */
+    @Override
+    public void rewrite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Build the Null check expression. For example,<br>
+     * SELECT * FROM A WHERE a IN (SELECT b FROM B)<br>
+     * should return B.b IS NOT NULL
+     */
+    private SQLBinaryOpExpr generateNullOp() {
+        SQLBinaryOpExpr binaryOpExpr = new SQLBinaryOpExpr();
+        binaryOpExpr.setLeft(fetchJoinExpr());
+        binaryOpExpr.setRight(new SQLNullExpr());
+        binaryOpExpr.setOperator(SQLBinaryOperator.IsNot);
+        return binaryOpExpr;
+    }
+
+    /**
+     * Add the {@link SQLTableSource} with {@link JoinType} and {@link SQLBinaryOpExpr} to the {@link
+     * RewriterContext}.
+     */
+    private void addJoinTable(SQLTableSource right) {
+        SQLBinaryOpExpr binaryOpExpr = new SQLBinaryOpExpr(inExpr.getExpr(), SQLBinaryOperator.Equality, fetchJoinExpr());
+        ctx.addJoin(right, JoinType.JOIN, binaryOpExpr);
+    }
+
+    private SQLExpr fetchJoinExpr() {
+        if (queryBlock.getSelectList().size() > 1) {
+            throw new IllegalStateException("Unsupported subquery with multiple select " + queryBlock.getSelectList());
+        }
+        return queryBlock.getSelectList().get(0).getExpr();
+    }
 }

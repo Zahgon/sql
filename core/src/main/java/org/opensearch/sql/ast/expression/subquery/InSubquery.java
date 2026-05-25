@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression.subquery;
 
 import java.util.List;
@@ -18,21 +17,23 @@ import org.opensearch.sql.common.utils.StringUtils;
 @EqualsAndHashCode(callSuper = true)
 @RequiredArgsConstructor
 public class InSubquery extends SubqueryExpression {
-  private final List<UnresolvedExpression> value;
-  private final UnresolvedPlan query;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    return value;
-  }
+    private final List<UnresolvedExpression> value;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitInSubquery(this, context);
-  }
+    private final UnresolvedPlan query;
 
-  @Override
-  public String toString() {
-    return StringUtils.format("%s in ( %s )", value, query);
-  }
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

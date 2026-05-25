@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -16,52 +15,54 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 import org.opensearch.sql.ast.expression.Argument;
 import org.opensearch.sql.ast.expression.UnresolvedExpression;
 
-/** Logical plan node of Project, the interface for building the list of searching fields. */
+/**
+ * Logical plan node of Project, the interface for building the list of searching fields.
+ */
 @ToString
 @Getter
 @EqualsAndHashCode(callSuper = false)
 public class Project extends UnresolvedPlan {
-  @Setter private List<UnresolvedExpression> projectList;
-  private final List<Argument> argExprList;
-  private UnresolvedPlan child;
 
-  public Project(List<UnresolvedExpression> projectList) {
-    this.projectList = projectList;
-    this.argExprList = Collections.emptyList();
-  }
+    @Setter
+    private List<UnresolvedExpression> projectList;
 
-  public Project(List<UnresolvedExpression> projectList, List<Argument> argExprList) {
-    this.projectList = projectList;
-    this.argExprList = argExprList;
-  }
+    private final List<Argument> argExprList;
 
-  public boolean hasArgument() {
-    return !argExprList.isEmpty();
-  }
+    private UnresolvedPlan child;
 
-  /** The Project could been used to exclude fields from the source. */
-  public boolean isExcluded() {
-    if (hasArgument()) {
-      Argument argument = argExprList.get(0);
-      return (Boolean) argument.getValue().getValue();
+    public Project(List<UnresolvedExpression> projectList) {
+        this.projectList = projectList;
+        this.argExprList = Collections.emptyList();
     }
-    return false;
-  }
 
-  @Override
-  public Project attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    public Project(List<UnresolvedExpression> projectList, List<Argument> argExprList) {
+        this.projectList = projectList;
+        this.argExprList = argExprList;
+    }
 
-  @Override
-  public List<UnresolvedPlan> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    public boolean hasArgument() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+    /**
+     * The Project could been used to exclude fields from the source.
+     */
+    public boolean isExcluded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return nodeVisitor.visitProject(this, context);
-  }
+    @Override
+    public Project attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<UnresolvedPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

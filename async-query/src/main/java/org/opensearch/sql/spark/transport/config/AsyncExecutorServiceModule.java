@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.transport.config;
 
 import static org.opensearch.sql.spark.execution.statestore.StateStore.ALL_DATASOURCE;
-
 import com.google.common.collect.ImmutableMap;
 import lombok.RequiredArgsConstructor;
 import org.opensearch.cluster.service.ClusterService;
@@ -75,235 +73,143 @@ import org.opensearch.transport.client.node.NodeClient;
 @RequiredArgsConstructor
 public class AsyncExecutorServiceModule extends AbstractModule {
 
-  @Override
-  protected void configure() {}
+    @Override
+    protected void configure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public AsyncQueryExecutorService asyncQueryExecutorService(
-      AsyncQueryJobMetadataStorageService asyncQueryJobMetadataStorageService,
-      SparkQueryDispatcher sparkQueryDispatcher,
-      SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier) {
-    return new AsyncQueryExecutorServiceImpl(
-        asyncQueryJobMetadataStorageService,
-        sparkQueryDispatcher,
-        sparkExecutionEngineConfigSupplier);
-  }
+    @Provides
+    public AsyncQueryExecutorService asyncQueryExecutorService(AsyncQueryJobMetadataStorageService asyncQueryJobMetadataStorageService, SparkQueryDispatcher sparkQueryDispatcher, SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public AsyncQueryJobMetadataStorageService asyncQueryJobMetadataStorageService(
-      StateStore stateStore, AsyncQueryJobMetadataXContentSerializer serializer) {
-    return new OpenSearchAsyncQueryJobMetadataStorageService(stateStore, serializer);
-  }
+    @Provides
+    public AsyncQueryJobMetadataStorageService asyncQueryJobMetadataStorageService(StateStore stateStore, AsyncQueryJobMetadataXContentSerializer serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public StateStore stateStore(NodeClient client, ClusterService clusterService) {
-    StateStore stateStore = new StateStore(client, clusterService);
-    registerStateStoreMetrics(stateStore);
-    return stateStore;
-  }
+    @Provides
+    @Singleton
+    public StateStore stateStore(NodeClient client, ClusterService clusterService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SparkQueryDispatcher sparkQueryDispatcher(
-      DataSourceService dataSourceService,
-      SessionManager sessionManager,
-      QueryHandlerFactory queryHandlerFactory,
-      QueryIdProvider queryIdProvider,
-      SQLQueryValidator sqlQueryValidator,
-      PPLQueryValidator pplQueryValidator) {
-    return new SparkQueryDispatcher(
-        dataSourceService,
-        sessionManager,
-        queryHandlerFactory,
-        queryIdProvider,
-        sqlQueryValidator,
-        pplQueryValidator);
-  }
+    @Provides
+    public SparkQueryDispatcher sparkQueryDispatcher(DataSourceService dataSourceService, SessionManager sessionManager, QueryHandlerFactory queryHandlerFactory, QueryIdProvider queryIdProvider, SQLQueryValidator sqlQueryValidator, PPLQueryValidator pplQueryValidator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public QueryIdProvider queryIdProvider() {
-    return new DatasourceEmbeddedQueryIdProvider();
-  }
+    @Provides
+    public QueryIdProvider queryIdProvider() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public QueryHandlerFactory queryhandlerFactory(
-      JobExecutionResponseReader openSearchJobExecutionResponseReader,
-      FlintIndexMetadataServiceImpl flintIndexMetadataReader,
-      SessionManager sessionManager,
-      DefaultLeaseManager defaultLeaseManager,
-      IndexDMLResultStorageService indexDMLResultStorageService,
-      FlintIndexOpFactory flintIndexOpFactory,
-      EMRServerlessClientFactory emrServerlessClientFactory,
-      MetricsService metricsService,
-      SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider) {
-    return new QueryHandlerFactory(
-        openSearchJobExecutionResponseReader,
-        flintIndexMetadataReader,
-        sessionManager,
-        defaultLeaseManager,
-        indexDMLResultStorageService,
-        flintIndexOpFactory,
-        emrServerlessClientFactory,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-  }
+    @Provides
+    public QueryHandlerFactory queryhandlerFactory(JobExecutionResponseReader openSearchJobExecutionResponseReader, FlintIndexMetadataServiceImpl flintIndexMetadataReader, SessionManager sessionManager, DefaultLeaseManager defaultLeaseManager, IndexDMLResultStorageService indexDMLResultStorageService, FlintIndexOpFactory flintIndexOpFactory, EMRServerlessClientFactory emrServerlessClientFactory, MetricsService metricsService, SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public FlintIndexOpFactory flintIndexOpFactory(
-      FlintIndexStateModelService flintIndexStateModelService,
-      FlintIndexClient flintIndexClient,
-      FlintIndexMetadataServiceImpl flintIndexMetadataService,
-      EMRServerlessClientFactory emrServerlessClientFactory,
-      AsyncQueryScheduler asyncQueryScheduler) {
-    return new FlintIndexOpFactory(
-        flintIndexStateModelService,
-        flintIndexClient,
-        flintIndexMetadataService,
-        emrServerlessClientFactory,
-        asyncQueryScheduler);
-  }
+    @Provides
+    public FlintIndexOpFactory flintIndexOpFactory(FlintIndexStateModelService flintIndexStateModelService, FlintIndexClient flintIndexClient, FlintIndexMetadataServiceImpl flintIndexMetadataService, EMRServerlessClientFactory emrServerlessClientFactory, AsyncQueryScheduler asyncQueryScheduler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public FlintIndexClient flintIndexClient(NodeClient nodeClient) {
-    return new OpenSearchFlintIndexClient(nodeClient);
-  }
+    @Provides
+    public FlintIndexClient flintIndexClient(NodeClient nodeClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public FlintIndexStateModelService flintIndexStateModelService(
-      StateStore stateStore, FlintIndexStateModelXContentSerializer serializer) {
-    return new OpenSearchFlintIndexStateModelService(stateStore, serializer);
-  }
+    @Provides
+    public FlintIndexStateModelService flintIndexStateModelService(StateStore stateStore, FlintIndexStateModelXContentSerializer serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider(
-      Settings settings, SparkExecutionEngineConfigClusterSettingLoader clusterSettingLoader) {
-    SparkParameterComposerCollection collection = new SparkParameterComposerCollection();
-    collection.register(
-        DataSourceType.S3GLUE, new S3GlueDataSourceSparkParameterComposer(clusterSettingLoader));
-    collection.register(
-        DataSourceType.SECURITY_LAKE,
-        new S3GlueDataSourceSparkParameterComposer(clusterSettingLoader));
-    collection.register(new OpenSearchAsyncQuerySchedulerConfigComposer(settings));
-    collection.register(new OpenSearchExtraParameterComposer(clusterSettingLoader));
-    return new SparkSubmitParametersBuilderProvider(collection);
-  }
+    @Provides
+    public SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider(Settings settings, SparkExecutionEngineConfigClusterSettingLoader clusterSettingLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SQLQueryValidator sqlQueryValidator() {
-    GrammarElementValidatorProvider validatorProvider =
-        new GrammarElementValidatorProvider(
-            ImmutableMap.of(
-                DataSourceType.S3GLUE,
-                new S3GlueSQLGrammarElementValidator(),
-                DataSourceType.SECURITY_LAKE,
-                new SecurityLakeSQLGrammarElementValidator()),
-            new DefaultGrammarElementValidator());
-    return new SQLQueryValidator(validatorProvider);
-  }
+    @Provides
+    public SQLQueryValidator sqlQueryValidator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public PPLQueryValidator pplQueryValidator() {
-    GrammarElementValidatorProvider validatorProvider =
-        new GrammarElementValidatorProvider(
-            ImmutableMap.of(), new DefaultGrammarElementValidator());
-    return new PPLQueryValidator(validatorProvider);
-  }
+    @Provides
+    public PPLQueryValidator pplQueryValidator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public IndexDMLResultStorageService indexDMLResultStorageService(
-      DataSourceService dataSourceService, StateStore stateStore) {
-    return new OpenSearchIndexDMLResultStorageService(dataSourceService, stateStore);
-  }
+    @Provides
+    public IndexDMLResultStorageService indexDMLResultStorageService(DataSourceService dataSourceService, StateStore stateStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SessionManager sessionManager(
-      SessionStorageService sessionStorageService,
-      StatementStorageService statementStorageService,
-      EMRServerlessClientFactory emrServerlessClientFactory,
-      SessionConfigSupplier sessionConfigSupplier) {
-    return new SessionManager(
-        sessionStorageService,
-        statementStorageService,
-        emrServerlessClientFactory,
-        sessionConfigSupplier,
-        new DatasourceEmbeddedSessionIdProvider());
-  }
+    @Provides
+    public SessionManager sessionManager(SessionStorageService sessionStorageService, StatementStorageService statementStorageService, EMRServerlessClientFactory emrServerlessClientFactory, SessionConfigSupplier sessionConfigSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SessionStorageService sessionStorageService(
-      StateStore stateStore, SessionModelXContentSerializer serializer) {
-    return new OpenSearchSessionStorageService(stateStore, serializer);
-  }
+    @Provides
+    public SessionStorageService sessionStorageService(StateStore stateStore, SessionModelXContentSerializer serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public StatementStorageService statementStorageService(
-      StateStore stateStore, StatementModelXContentSerializer serializer) {
-    return new OpenSearchStatementStorageService(stateStore, serializer);
-  }
+    @Provides
+    public StatementStorageService statementStorageService(StateStore stateStore, StatementModelXContentSerializer serializer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public DefaultLeaseManager defaultLeaseManager(Settings settings, StateStore stateStore) {
-    return new DefaultLeaseManager(settings, stateStore);
-  }
+    @Provides
+    public DefaultLeaseManager defaultLeaseManager(Settings settings, StateStore stateStore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public EMRServerlessClientFactory createEMRServerlessClientFactory(
-      SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier,
-      MetricsService metricsService) {
-    return new EMRServerlessClientFactoryImpl(sparkExecutionEngineConfigSupplier, metricsService);
-  }
+    @Provides
+    public EMRServerlessClientFactory createEMRServerlessClientFactory(SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier, MetricsService metricsService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public MetricsService metricsService() {
-    return new OpenSearchMetricsService();
-  }
+    @Provides
+    public MetricsService metricsService() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier(
-      Settings settings, SparkExecutionEngineConfigClusterSettingLoader clusterSettingLoader) {
-    return new SparkExecutionEngineConfigSupplierImpl(settings, clusterSettingLoader);
-  }
+    @Provides
+    public SparkExecutionEngineConfigSupplier sparkExecutionEngineConfigSupplier(Settings settings, SparkExecutionEngineConfigClusterSettingLoader clusterSettingLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SparkExecutionEngineConfigClusterSettingLoader
-      sparkExecutionEngineConfigClusterSettingLoader(Settings settings) {
-    return new SparkExecutionEngineConfigClusterSettingLoader(settings);
-  }
+    @Provides
+    public SparkExecutionEngineConfigClusterSettingLoader sparkExecutionEngineConfigClusterSettingLoader(Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public FlintIndexMetadataServiceImpl flintIndexMetadataReader(NodeClient client) {
-    return new FlintIndexMetadataServiceImpl(client);
-  }
+    @Provides
+    @Singleton
+    public FlintIndexMetadataServiceImpl flintIndexMetadataReader(NodeClient client) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public JobExecutionResponseReader jobExecutionResponseReader(NodeClient client) {
-    return new OpenSearchJobExecutionResponseReader(client);
-  }
+    @Provides
+    public JobExecutionResponseReader jobExecutionResponseReader(NodeClient client) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  public SessionConfigSupplier sessionConfigSupplier(Settings settings) {
-    return new OpenSearchSessionConfigSupplier(settings);
-  }
+    @Provides
+    public SessionConfigSupplier sessionConfigSupplier(Settings settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Provides
-  @Singleton
-  public AsyncQueryScheduler asyncQueryScheduler(NodeClient client, ClusterService clusterService) {
-    OpenSearchAsyncQueryScheduler scheduler =
-        new OpenSearchAsyncQueryScheduler(client, clusterService);
-    return scheduler;
-  }
+    @Provides
+    @Singleton
+    public AsyncQueryScheduler asyncQueryScheduler(NodeClient client, ClusterService clusterService) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void registerStateStoreMetrics(StateStore stateStore) {
-    GaugeMetric<Long> activeSessionMetric =
-        new GaugeMetric<>(
-            "active_async_query_sessions_count",
-            StateStore.activeSessionsCount(stateStore, ALL_DATASOURCE));
-    GaugeMetric<Long> activeStatementMetric =
-        new GaugeMetric<>(
-            "active_async_query_statements_count",
-            StateStore.activeStatementsCount(stateStore, ALL_DATASOURCE));
-    Metrics.getInstance().registerMetric(activeSessionMetric);
-    Metrics.getInstance().registerMetric(activeStatementMetric);
-  }
+    private void registerStateStoreMetrics(StateStore stateStore) {
+        GaugeMetric<Long> activeSessionMetric = new GaugeMetric<>("active_async_query_sessions_count", StateStore.activeSessionsCount(stateStore, ALL_DATASOURCE));
+        GaugeMetric<Long> activeStatementMetric = new GaugeMetric<>("active_async_query_statements_count", StateStore.activeStatementsCount(stateStore, ALL_DATASOURCE));
+        Metrics.getInstance().registerMetric(activeSessionMetric);
+        Metrics.getInstance().registerMetric(activeStatementMetric);
+    }
 }

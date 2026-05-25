@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.filter;
 
 import java.util.Map;
@@ -22,31 +21,25 @@ import org.opensearch.sql.opensearch.storage.script.core.CalciteScript;
 @EqualsAndHashCode(callSuper = false)
 class CalciteFilterScript extends FilterScript {
 
-  /** Calcite Script. */
-  private final CalciteScript calciteScript;
+    /**
+     * Calcite Script.
+     */
+    private final CalciteScript calciteScript;
 
-  private final SourceLookup sourceLookup;
+    private final SourceLookup sourceLookup;
 
-  private final Map<String, Integer> parametersToIndex;
+    private final Map<String, Integer> parametersToIndex;
 
-  public CalciteFilterScript(
-      Function1<DataContext, Object[]> function,
-      SearchLookup lookup,
-      LeafReaderContext context,
-      Map<String, Object> params,
-      Map<String, Integer> parametersToIndex) {
-    super(params, lookup, context);
-    this.calciteScript = new CalciteScript(function, params);
-    // TODO: we'd better get source from the leafLookup of super once it's available
-    this.sourceLookup = lookup.getLeafSearchLookup(context).source();
-    this.parametersToIndex = parametersToIndex;
-  }
+    public CalciteFilterScript(Function1<DataContext, Object[]> function, SearchLookup lookup, LeafReaderContext context, Map<String, Object> params, Map<String, Integer> parametersToIndex) {
+        super(params, lookup, context);
+        this.calciteScript = new CalciteScript(function, params);
+        // TODO: we'd better get source from the leafLookup of super once it's available
+        this.sourceLookup = lookup.getLeafSearchLookup(context).source();
+        this.parametersToIndex = parametersToIndex;
+    }
 
-  @Override
-  public boolean execute() {
-    Object result =
-        calciteScript.execute(this.getDoc(), this.sourceLookup, this.parametersToIndex)[0];
-    // The result should be type of BOOLEAN_NULLABLE. Treat it as false if null
-    return result != null && (boolean) result;
-  }
+    @Override
+    public boolean execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

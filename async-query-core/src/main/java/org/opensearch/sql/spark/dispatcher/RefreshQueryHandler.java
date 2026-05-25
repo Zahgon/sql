@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.spark.dispatcher;
 
 import java.util.Map;
@@ -31,66 +30,28 @@ import org.opensearch.sql.spark.response.JobExecutionResponseReader;
  */
 public class RefreshQueryHandler extends BatchQueryHandler {
 
-  private final FlintIndexMetadataService flintIndexMetadataService;
-  private final FlintIndexOpFactory flintIndexOpFactory;
+    private final FlintIndexMetadataService flintIndexMetadataService;
 
-  public RefreshQueryHandler(
-      EMRServerlessClient emrServerlessClient,
-      JobExecutionResponseReader jobExecutionResponseReader,
-      FlintIndexMetadataService flintIndexMetadataService,
-      LeaseManager leaseManager,
-      FlintIndexOpFactory flintIndexOpFactory,
-      MetricsService metricsService,
-      SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider) {
-    super(
-        emrServerlessClient,
-        jobExecutionResponseReader,
-        leaseManager,
-        metricsService,
-        sparkSubmitParametersBuilderProvider);
-    this.flintIndexMetadataService = flintIndexMetadataService;
-    this.flintIndexOpFactory = flintIndexOpFactory;
-  }
+    private final FlintIndexOpFactory flintIndexOpFactory;
 
-  @Override
-  public String cancelJob(
-      AsyncQueryJobMetadata asyncQueryJobMetadata,
-      AsyncQueryRequestContext asyncQueryRequestContext) {
-    String datasourceName = asyncQueryJobMetadata.getDatasourceName();
-    Map<String, FlintIndexMetadata> indexMetadataMap =
-        flintIndexMetadataService.getFlintIndexMetadata(
-            asyncQueryJobMetadata.getIndexName(), asyncQueryRequestContext);
-    if (!indexMetadataMap.containsKey(asyncQueryJobMetadata.getIndexName())) {
-      throw new IllegalStateException(
-          String.format(
-              "Couldn't fetch flint index: %s details", asyncQueryJobMetadata.getIndexName()));
+    public RefreshQueryHandler(EMRServerlessClient emrServerlessClient, JobExecutionResponseReader jobExecutionResponseReader, FlintIndexMetadataService flintIndexMetadataService, LeaseManager leaseManager, FlintIndexOpFactory flintIndexOpFactory, MetricsService metricsService, SparkSubmitParametersBuilderProvider sparkSubmitParametersBuilderProvider) {
+        super(emrServerlessClient, jobExecutionResponseReader, leaseManager, metricsService, sparkSubmitParametersBuilderProvider);
+        this.flintIndexMetadataService = flintIndexMetadataService;
+        this.flintIndexOpFactory = flintIndexOpFactory;
     }
-    FlintIndexMetadata indexMetadata = indexMetadataMap.get(asyncQueryJobMetadata.getIndexName());
-    FlintIndexOp jobCancelOp = flintIndexOpFactory.getCancel(datasourceName);
-    jobCancelOp.apply(indexMetadata, asyncQueryRequestContext);
-    return asyncQueryJobMetadata.getQueryId();
-  }
 
-  @Override
-  protected void borrow(String datasource) {
-    leaseManager.borrow(new LeaseRequest(JobType.REFRESH, datasource));
-  }
+    @Override
+    public String cancelJob(AsyncQueryJobMetadata asyncQueryJobMetadata, AsyncQueryRequestContext asyncQueryRequestContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DispatchQueryResponse submit(
-      DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
+    @Override
+    protected void borrow(String datasource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    DispatchQueryResponse resp = super.submit(dispatchQueryRequest, context);
-    DataSourceMetadata dataSourceMetadata = context.getDataSourceMetadata();
-    return DispatchQueryResponse.builder()
-        .queryId(resp.getQueryId())
-        .jobId(resp.getJobId())
-        .resultIndex(resp.getResultIndex())
-        .sessionId(resp.getSessionId())
-        .datasourceName(dataSourceMetadata.getName())
-        .jobType(JobType.REFRESH)
-        .indexName(context.getIndexQueryDetails().openSearchIndexName())
-        .status(QueryState.WAITING)
-        .build();
-  }
+    @Override
+    public DispatchQueryResponse submit(DispatchQueryRequest dispatchQueryRequest, DispatchQueryContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.rewriter.nestedfield;
 
 import static org.opensearch.sql.legacy.utils.Util.NESTED_JOIN_TYPE;
-
 import com.alibaba.druid.sql.ast.expr.SQLBinaryOpExpr;
 import com.alibaba.druid.sql.ast.expr.SQLIdentifierExpr;
 import com.alibaba.druid.sql.dialect.mysql.ast.statement.MySqlSelectQueryBlock;
@@ -15,8 +13,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- *
- *
  * <pre>
  * Visitor to rewrite AST (abstract syntax tree) for nested type fields to support implicit nested() function call.
  * Intuitively, the approach is to implement SQLIdentifier.visit() and wrap nested() function for nested field.
@@ -53,60 +49,44 @@ import java.util.Deque;
  */
 public class NestedFieldRewriter extends MySqlASTVisitorAdapter {
 
-  /**
-   * Scope stack to record the state (nested field names etc) for current query. In the case of
-   * subquery, the active scope of current query is the top element of the stack.
-   */
-  private final Deque<Scope> environment = new ArrayDeque<>();
+    /**
+     * Scope stack to record the state (nested field names etc) for current query. In the case of
+     * subquery, the active scope of current query is the top element of the stack.
+     */
+    private final Deque<Scope> environment = new ArrayDeque<>();
 
-  /**
-   * Rewrite FROM here to make sure FROM statement always be visited before other statement in
-   * query. Note that return true anyway to continue visiting FROM in subquery if any.
-   */
-  @Override
-  public boolean visit(MySqlSelectQueryBlock query) {
-    environment.push(new Scope());
-    if (query.getFrom() == null) {
-      return false;
+    /**
+     * Rewrite FROM here to make sure FROM statement always be visited before other statement in
+     * query. Note that return true anyway to continue visiting FROM in subquery if any.
+     */
+    @Override
+    public boolean visit(MySqlSelectQueryBlock query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    query.getFrom().setParent(query);
-    new From(query.getFrom()).rewrite(curScope());
-
-    if (curScope().isAnyNestedField() && isNotGroupBy(query)) {
-      new Select(query.getSelectList()).rewrite(curScope());
+    @Override
+    public boolean visit(SQLIdentifierExpr expr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    query.putAttribute(NESTED_JOIN_TYPE, curScope().getActualJoinType());
-    return true;
-  }
-
-  @Override
-  public boolean visit(SQLIdentifierExpr expr) {
-    if (curScope().isAnyNestedField()) {
-      new Identifier(expr).rewrite(curScope());
+    @Override
+    public void endVisit(SQLBinaryOpExpr expr) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return true;
-  }
 
-  @Override
-  public void endVisit(SQLBinaryOpExpr expr) {
-    if (curScope().isAnyNestedField()) {
-      new Where(expr).rewrite(curScope());
+    @Override
+    public void endVisit(MySqlSelectQueryBlock query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void endVisit(MySqlSelectQueryBlock query) {
-    environment.pop();
-  }
+    /**
+     * Current scope which is top of the stack
+     */
+    private Scope curScope() {
+        return environment.peek();
+    }
 
-  /** Current scope which is top of the stack */
-  private Scope curScope() {
-    return environment.peek();
-  }
-
-  private boolean isNotGroupBy(MySqlSelectQueryBlock query) {
-    return query.getGroupBy() == null;
-  }
+    private boolean isNotGroupBy(MySqlSelectQueryBlock query) {
+        return query.getGroupBy() == null;
+    }
 }

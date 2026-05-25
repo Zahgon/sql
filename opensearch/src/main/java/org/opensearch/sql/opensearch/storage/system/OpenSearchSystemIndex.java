@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.system;
 
 import static org.opensearch.sql.utils.SystemIndexUtils.systemTable;
-
 import com.google.common.annotations.VisibleForTesting;
 import java.util.Map;
 import lombok.Getter;
@@ -30,76 +28,75 @@ import org.opensearch.sql.planner.logical.LogicalRelation;
 import org.opensearch.sql.planner.physical.PhysicalPlan;
 import org.opensearch.sql.utils.SystemIndexUtils;
 
-/** OpenSearch System Index Table Implementation. */
+/**
+ * OpenSearch System Index Table Implementation.
+ */
 @Getter
 public class OpenSearchSystemIndex extends AbstractOpenSearchTable {
-  /** System Index Name. */
-  private final Pair<OpenSearchSystemIndexSchema, OpenSearchSystemRequest> systemIndexBundle;
 
-  @Getter private final Settings settings;
+    /**
+     * System Index Name.
+     */
+    private final Pair<OpenSearchSystemIndexSchema, OpenSearchSystemRequest> systemIndexBundle;
 
-  public OpenSearchSystemIndex(OpenSearchClient client, Settings settings, String indexName) {
-    this.systemIndexBundle = buildIndexBundle(client, indexName);
-    this.settings = settings;
-  }
+    @Getter
+    private final Settings settings;
 
-  @Override
-  public boolean exists() {
-    return true; // TODO: implement for system index later
-  }
-
-  @Override
-  public void create(Map<String, ExprType> schema) {
-    throw new UnsupportedOperationException(
-        "OpenSearch system index is predefined and cannot be created");
-  }
-
-  @Override
-  public Map<String, ExprType> getFieldTypes() {
-    return systemIndexBundle.getLeft().getMapping();
-  }
-
-  @Override
-  public RelNode toRel(RelOptTable.ToRelContext context, RelOptTable relOptTable) {
-    final RelOptCluster cluster = context.getCluster();
-    return new CalciteLogicalSystemIndexScan(cluster, relOptTable, this);
-  }
-
-  @Override
-  public PhysicalPlan implement(LogicalPlan plan) {
-    return plan.accept(new OpenSearchSystemIndexDefaultImplementor(), null);
-  }
-
-  public OpenSearchResourceMonitor createOpenSearchResourceMonitor() {
-    return new OpenSearchResourceMonitor(getSettings(), new OpenSearchMemoryHealthy(settings));
-  }
-
-  @VisibleForTesting
-  @RequiredArgsConstructor
-  public class OpenSearchSystemIndexDefaultImplementor extends DefaultImplementor<Object> {
+    public OpenSearchSystemIndex(OpenSearchClient client, Settings settings, String indexName) {
+        this.systemIndexBundle = buildIndexBundle(client, indexName);
+        this.settings = settings;
+    }
 
     @Override
-    public PhysicalPlan visitRelation(LogicalRelation node, Object context) {
-      return new OpenSearchSystemIndexScan(systemIndexBundle.getRight());
+    public boolean exists() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Constructor of ElasticsearchSystemIndexName.
-   *
-   * @param indexName index name;
-   */
-  private Pair<OpenSearchSystemIndexSchema, OpenSearchSystemRequest> buildIndexBundle(
-      OpenSearchClient client, String indexName) {
-    SystemIndexUtils.SystemTable systemTable = systemTable(indexName);
-    if (systemTable.isSystemInfoTable()) {
-      return Pair.of(
-          OpenSearchSystemIndexSchema.SYS_TABLE_TABLES, new OpenSearchCatIndicesRequest(client));
-    } else {
-      return Pair.of(
-          OpenSearchSystemIndexSchema.SYS_TABLE_MAPPINGS,
-          new OpenSearchDescribeIndexRequest(
-              client, systemTable.getTableName(), systemTable.getLangSpec()));
+    @Override
+    public void create(Map<String, ExprType> schema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public Map<String, ExprType> getFieldTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RelNode toRel(RelOptTable.ToRelContext context, RelOptTable relOptTable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public PhysicalPlan implement(LogicalPlan plan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public OpenSearchResourceMonitor createOpenSearchResourceMonitor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    @RequiredArgsConstructor
+    public class OpenSearchSystemIndexDefaultImplementor extends DefaultImplementor<Object> {
+
+        @Override
+        public PhysicalPlan visitRelation(LogicalRelation node, Object context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    /**
+     * Constructor of ElasticsearchSystemIndexName.
+     *
+     * @param indexName index name;
+     */
+    private Pair<OpenSearchSystemIndexSchema, OpenSearchSystemRequest> buildIndexBundle(OpenSearchClient client, String indexName) {
+        SystemIndexUtils.SystemTable systemTable = systemTable(indexName);
+        if (systemTable.isSystemInfoTable()) {
+            return Pair.of(OpenSearchSystemIndexSchema.SYS_TABLE_TABLES, new OpenSearchCatIndicesRequest(client));
+        } else {
+            return Pair.of(OpenSearchSystemIndexSchema.SYS_TABLE_MAPPINGS, new OpenSearchDescribeIndexRequest(client, systemTable.getTableName(), systemTable.getLangSpec()));
+        }
+    }
 }

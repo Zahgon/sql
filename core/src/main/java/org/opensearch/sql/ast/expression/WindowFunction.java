@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.ArrayList;
@@ -23,27 +22,30 @@ import org.opensearch.sql.ast.tree.Sort.SortOption;
 @ToString
 public class WindowFunction extends UnresolvedExpression {
 
-  private final UnresolvedExpression function;
-  @Setter private List<UnresolvedExpression> partitionByList = new ArrayList<>();
-  @Setter private List<Pair<SortOption, UnresolvedExpression>> sortList = new ArrayList<>();
-  @Setter private WindowFrame windowFrame = WindowFrame.rowsUnbounded();
+    private final UnresolvedExpression function;
 
-  public WindowFunction(
-      UnresolvedExpression function,
-      List<UnresolvedExpression> partitionByList,
-      List<Pair<SortOption, UnresolvedExpression>> sortList) {
-    this.function = function;
-    this.partitionByList = partitionByList;
-    this.sortList = sortList;
-  }
+    @Setter
+    private List<UnresolvedExpression> partitionByList = new ArrayList<>();
 
-  @Override
-  public List<? extends Node> getChild() {
-    return List.of(function);
-  }
+    @Setter
+    private List<Pair<SortOption, UnresolvedExpression>> sortList = new ArrayList<>();
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
-    return nodeVisitor.visitWindowFunction(this, context);
-  }
+    @Setter
+    private WindowFrame windowFrame = WindowFrame.rowsUnbounded();
+
+    public WindowFunction(UnresolvedExpression function, List<UnresolvedExpression> partitionByList, List<Pair<SortOption, UnresolvedExpression>> sortList) {
+        this.function = function;
+        this.partitionByList = partitionByList;
+        this.sortList = sortList;
+    }
+
+    @Override
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

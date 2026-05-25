@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import java.util.Collections;
@@ -26,58 +25,61 @@ import org.opensearch.sql.storage.bindingtuple.BindingTuple;
 @EqualsAndHashCode(callSuper = false)
 @ToString
 public class AggregationOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
-  @Getter private final List<NamedAggregator> aggregatorList;
-  @Getter private final List<NamedExpression> groupByExprList;
 
-  /** {@link BindingTuple} Collector. */
-  @EqualsAndHashCode.Exclude private final Collector collector;
+    @Getter
+    private final PhysicalPlan input;
 
-  @EqualsAndHashCode.Exclude private Iterator<ExprValue> iterator;
+    @Getter
+    private final List<NamedAggregator> aggregatorList;
 
-  /**
-   * AggregationOperator Constructor.
-   *
-   * @param input Input {@link PhysicalPlan}
-   * @param aggregatorList List of {@link Aggregator}
-   * @param groupByExprList List of group by {@link Expression}
-   */
-  public AggregationOperator(
-      PhysicalPlan input,
-      List<NamedAggregator> aggregatorList,
-      List<NamedExpression> groupByExprList) {
-    this.input = input;
-    this.aggregatorList = aggregatorList;
-    this.groupByExprList = groupByExprList;
-    this.collector = Collector.Builder.build(groupByExprList, this.aggregatorList);
-  }
+    @Getter
+    private final List<NamedExpression> groupByExprList;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitAggregation(this, context);
-  }
+    /**
+     * {@link BindingTuple} Collector.
+     */
+    @EqualsAndHashCode.Exclude
+    private final Collector collector;
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @EqualsAndHashCode.Exclude
+    private Iterator<ExprValue> iterator;
 
-  @Override
-  public boolean hasNext() {
-    return iterator.hasNext();
-  }
-
-  @Override
-  public ExprValue next() {
-    return iterator.next();
-  }
-
-  @Override
-  public void open() {
-    super.open();
-    while (input.hasNext()) {
-      collector.collect(input.next().bindingTuples());
+    /**
+     * AggregationOperator Constructor.
+     *
+     * @param input Input {@link PhysicalPlan}
+     * @param aggregatorList List of {@link Aggregator}
+     * @param groupByExprList List of group by {@link Expression}
+     */
+    public AggregationOperator(PhysicalPlan input, List<NamedAggregator> aggregatorList, List<NamedExpression> groupByExprList) {
+        this.input = input;
+        this.aggregatorList = aggregatorList;
+        this.groupByExprList = groupByExprList;
+        this.collector = Collector.Builder.build(groupByExprList, this.aggregatorList);
     }
-    iterator = collector.results().iterator();
-  }
+
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

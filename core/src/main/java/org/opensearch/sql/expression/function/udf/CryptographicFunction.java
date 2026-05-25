@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf;
 
 import java.util.List;
@@ -23,45 +22,29 @@ import org.opensearch.sql.expression.function.ImplementorUDF;
 import org.opensearch.sql.expression.function.UDFOperandMetadata;
 
 public abstract class CryptographicFunction extends ImplementorUDF {
-  private CryptographicFunction(NotNullImplementor implementor, NullPolicy nullPolicy) {
-    super(implementor, nullPolicy);
-  }
 
-  public static CryptographicFunction sha2() {
-    return new CryptographicFunction(new Sha2Implementor(), NullPolicy.ANY) {
-      @Override
-      public UDFOperandMetadata getOperandMetadata() {
-        return PPLOperandTypes.STRING_INTEGER;
-      }
-    };
-  }
+    private CryptographicFunction(NotNullImplementor implementor, NullPolicy nullPolicy) {
+        super(implementor, nullPolicy);
+    }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.VARCHAR.andThen(SqlTypeTransforms.FORCE_NULLABLE);
-  }
+    public static CryptographicFunction sha2() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static class Sha2Implementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.call(Sha2Implementor.class, "getDigest", translatedOperands);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static String getDigest(String input, int algorithm) {
-      return switch (algorithm) {
-        case 224 ->
-            Hex.encodeHexString(
-                DigestUtils.getDigest(MessageDigestAlgorithms.SHA_224).digest(input.getBytes()));
-        case 256 -> DigestUtils.sha256Hex(input);
-        case 384 -> DigestUtils.sha384Hex(input);
-        case 512 -> DigestUtils.sha512Hex(input);
-        default ->
-            throw new IllegalArgumentException(
-                String.format(
-                    "Unsupported SHA2 algorithm: %d. Only 224, 256, 384, and 512 are supported.",
-                    algorithm));
-      };
+    public static class Sha2Implementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static String getDigest(String input, int algorithm) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -2,13 +2,11 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.*;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprWeekday;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.formatNow;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -40,51 +38,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class WeekdayFunction extends ImplementorUDF {
-  public WeekdayFunction() {
-    super(new WeekdayImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.INTEGER_FORCE_NULLABLE;
-  }
+    public WeekdayFunction() {
+        super(new WeekdayImplementor(), NullPolicy.ANY);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_OPTIONAL_INTEGER;
-  }
-
-  public static class WeekdayImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> operands) {
-      Expression functionProperties =
-          Expressions.call(
-              UserDefinedFunctionUtils.class,
-              "restoreFunctionProperties",
-              rexToLixTranslator.getRoot());
-      ExprType dateType =
-          OpenSearchTypeFactory.convertRelDataTypeToExprType(
-              rexCall.getOperands().getFirst().getType());
-      Expression date =
-          Expressions.call(
-              ExprValueUtils.class,
-              "fromObjectValue",
-              operands.getFirst(),
-              Expressions.constant(dateType));
-
-      if (ExprCoreType.TIME.equals(dateType)) {
-        return Expressions.call(WeekdayImplementor.class, "weekdayForTime", functionProperties);
-      }
-      return Expressions.call(WeekdayImplementor.class, "weekday", date);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int weekday(ExprValue date) {
-      return exprWeekday(date).integerValue();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static int weekdayForTime(FunctionProperties functionProperties) {
-      return formatNow(functionProperties.getQueryStartClock()).getDayOfWeek().getValue() - 1;
+    public static class WeekdayImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> operands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static int weekday(ExprValue date) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static int weekdayForTime(FunctionProperties functionProperties) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

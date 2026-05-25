@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.CollectionUDF;
 
 import java.util.List;
@@ -25,45 +24,30 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * 0) = true
  */
 public class ExistsFunctionImpl extends ImplementorUDF {
-  public ExistsFunctionImpl() {
-    super(new ExistsImplementor(), NullPolicy.ALL);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BOOLEAN;
-  }
+    public ExistsFunctionImpl() {
+        super(new ExistsImplementor(), NullPolicy.ALL);
+    }
 
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class ExistsImplementor implements NotNullImplementor {
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      ScalarFunctionImpl function =
-          (ScalarFunctionImpl)
-              ScalarFunctionImpl.create(
-                  Types.lookupMethod(ExistsFunctionImpl.class, "eval", Object[].class));
-      return function.getImplementor().implement(translator, call, RexImpTable.NullAs.NULL);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static Object eval(Object... args) {
-    org.apache.calcite.linq4j.function.Function1 lambdaFunction =
-        (org.apache.calcite.linq4j.function.Function1) args[1];
-    List<Object> target = (List<Object>) args[0];
-    try {
-      for (Object candidate : target) {
-        if ((Boolean) lambdaFunction.apply(candidate)) {
-          return true;
-        }
-      }
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
+
+    public static class ExistsImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Object eval(Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

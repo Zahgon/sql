@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.functions;
 
 import java.util.*;
@@ -42,90 +41,59 @@ import org.opensearch.transport.client.node.NodeClient;
  * </ul>
  */
 public class GeoIpFunction extends ImplementorUDF {
-  public GeoIpFunction(NodeClient nodeClient) {
-    super(new GeoIPImplementor(nodeClient), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return op -> {
-      RelDataTypeFactory typeFactory = op.getTypeFactory();
-      RelDataType varcharType = typeFactory.createSqlType(SqlTypeName.VARCHAR);
-      RelDataType anyType = typeFactory.createSqlType(SqlTypeName.ANY);
-      return typeFactory.createMapType(varcharType, anyType);
-    };
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return UDFOperandMetadata.wrapUDT(
-        List.of(
-            List.of(ExprCoreType.STRING, ExprCoreType.IP),
-            List.of(ExprCoreType.STRING, ExprCoreType.IP, ExprCoreType.STRING)));
-  }
-
-  public static class GeoIPImplementor implements NotNullImplementor {
-    @Getter private static NodeClient nodeClient;
-
-    public GeoIPImplementor(NodeClient nodeClient) {
-      GeoIPImplementor.nodeClient = nodeClient;
+    public GeoIpFunction(NodeClient nodeClient) {
+        super(new GeoIPImplementor(nodeClient), NullPolicy.ANY);
     }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      if (getNodeClient() == null) {
-        throw new IllegalStateException("nodeClient is null.");
-      }
-      List<Expression> operandsWithClient = new ArrayList<>(translatedOperands);
-      // Since a NodeClient cannot be passed as a parameter using Expressions.constant,
-      // it is instead provided through a function call.
-      operandsWithClient.add(Expressions.call(GeoIPImplementor.class, "getNodeClient"));
-      return Expressions.call(GeoIPImplementor.class, "fetchIpEnrichment", operandsWithClient);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Map<String, ?> fetchIpEnrichment(
-        String dataSource, ExprIpValue ipAddress, NodeClient nodeClient) {
-      return fetchIpEnrichment(
-          dataSource, ipAddress.toString(), Collections.emptySet(), nodeClient);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Map<String, ?> fetchIpEnrichment(
-        String dataSource, Object ipAddress, NodeClient nodeClient) {
-      return fetchIpEnrichment(
-          dataSource, ipAddress.toString(), Collections.emptySet(), nodeClient);
-    }
+    public static class GeoIPImplementor implements NotNullImplementor {
 
-    public static Map<String, ?> fetchIpEnrichment(
-        String dataSource,
-        ExprIpValue ipAddress,
-        String commaSeparatedOptions,
-        NodeClient nodeClient) {
-      String unquotedOptions = StringUtils.unquoteText(commaSeparatedOptions);
-      final Set<String> options =
-          Arrays.stream(unquotedOptions.split(",")).map(String::trim).collect(Collectors.toSet());
-      return fetchIpEnrichment(dataSource, ipAddress.toString(), options, nodeClient);
-    }
+        @Getter
+        private static NodeClient nodeClient;
 
-    private static Map<String, ?> fetchIpEnrichment(
-        String dataSource, String ipAddress, Set<String> options, NodeClient nodeClient) {
-      IpEnrichmentActionClient ipClient = new IpEnrichmentActionClient(nodeClient);
-      dataSource = StringUtils.unquoteText(dataSource);
-      try {
-        Map<String, Object> geoLocationData = ipClient.getGeoLocationData(ipAddress, dataSource);
-        Map<String, ExprValue> enrichmentResult =
-            geoLocationData.entrySet().stream()
-                .filter(entry -> options.isEmpty() || options.contains(entry.getKey()))
-                .collect(
-                    Collectors.toMap(
-                        Map.Entry::getKey, v -> new ExprStringValue(v.getValue().toString())));
-        @SuppressWarnings("unchecked")
-        Map<String, ?> result =
-            (Map<String, ?>) ExprTupleValue.fromExprValueMap(enrichmentResult).valueForCalcite();
-        return result;
-      } catch (Exception e) {
-        throw new RuntimeException(e);
-      }
+        public GeoIPImplementor(NodeClient nodeClient) {
+            GeoIPImplementor.nodeClient = nodeClient;
+        }
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static Map<String, ?> fetchIpEnrichment(String dataSource, ExprIpValue ipAddress, NodeClient nodeClient) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static Map<String, ?> fetchIpEnrichment(String dataSource, Object ipAddress, NodeClient nodeClient) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static Map<String, ?> fetchIpEnrichment(String dataSource, ExprIpValue ipAddress, String commaSeparatedOptions, NodeClient nodeClient) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static Map<String, ?> fetchIpEnrichment(String dataSource, String ipAddress, Set<String> options, NodeClient nodeClient) {
+            IpEnrichmentActionClient ipClient = new IpEnrichmentActionClient(nodeClient);
+            dataSource = StringUtils.unquoteText(dataSource);
+            try {
+                Map<String, Object> geoLocationData = ipClient.getGeoLocationData(ipAddress, dataSource);
+                Map<String, ExprValue> enrichmentResult = geoLocationData.entrySet().stream().filter(entry -> options.isEmpty() || options.contains(entry.getKey())).collect(Collectors.toMap(Map.Entry::getKey, v -> new ExprStringValue(v.getValue().toString())));
+                @SuppressWarnings("unchecked")
+                Map<String, ?> result = (Map<String, ?>) ExprTupleValue.fromExprValueMap(enrichmentResult).valueForCalcite();
+                return result;
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
-  }
 }

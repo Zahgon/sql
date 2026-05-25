@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.auth;
 
 import java.util.Collections;
@@ -12,31 +11,30 @@ import java.util.HashMap;
 import java.util.Map;
 
 public enum AuthenticationType {
-  NOAUTH("noauth"),
-  BASICAUTH("basicauth"),
-  AWSSIGV4AUTH("awssigv4");
 
-  private String name;
+    NOAUTH("noauth"), BASICAUTH("basicauth"), AWSSIGV4AUTH("awssigv4");
 
-  private static final Map<String, AuthenticationType> ENUM_MAP;
+    private String name;
 
-  AuthenticationType(String name) {
-    this.name = name;
-  }
+    private static final Map<String, AuthenticationType> ENUM_MAP;
 
-  public String getName() {
-    return this.name;
-  }
-
-  static {
-    Map<String, AuthenticationType> map = new HashMap<>();
-    for (AuthenticationType instance : AuthenticationType.values()) {
-      map.put(instance.getName().toLowerCase(), instance);
+    AuthenticationType(String name) {
+        this.name = name;
     }
-    ENUM_MAP = Collections.unmodifiableMap(map);
-  }
 
-  public static AuthenticationType get(String name) {
-    return ENUM_MAP.get(name.toLowerCase());
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static {
+        Map<String, AuthenticationType> map = new HashMap<>();
+        for (AuthenticationType instance : AuthenticationType.values()) {
+            map.put(instance.getName().toLowerCase(), instance);
+        }
+        ENUM_MAP = Collections.unmodifiableMap(map);
+    }
+
+    public static AuthenticationType get(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

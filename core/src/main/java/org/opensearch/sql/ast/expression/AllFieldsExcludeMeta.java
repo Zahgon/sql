@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.Collections;
@@ -19,23 +18,24 @@ import org.opensearch.sql.ast.Node;
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class AllFieldsExcludeMeta extends AllFields {
-  public static final AllFieldsExcludeMeta INSTANCE = new AllFieldsExcludeMeta();
 
-  private AllFieldsExcludeMeta() {
-    super();
-  }
+    public static final AllFieldsExcludeMeta INSTANCE = new AllFieldsExcludeMeta();
 
-  public static AllFieldsExcludeMeta of() {
-    return INSTANCE;
-  }
+    private AllFieldsExcludeMeta() {
+        super();
+    }
 
-  @Override
-  public List<? extends Node> getChild() {
-    return Collections.emptyList();
-  }
+    public static AllFieldsExcludeMeta of() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitAllFieldsExcludeMeta(this, context);
-  }
+    @Override
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical.datasource;
 
 import com.google.common.collect.ImmutableMap;
@@ -26,44 +25,32 @@ import org.opensearch.sql.storage.TableScanOperator;
  */
 public class DataSourceTableScan extends TableScanOperator {
 
-  private final DataSourceService dataSourceService;
+    private final DataSourceService dataSourceService;
 
-  private Iterator<ExprValue> iterator;
+    private Iterator<ExprValue> iterator;
 
-  public DataSourceTableScan(DataSourceService dataSourceService) {
-    this.dataSourceService = dataSourceService;
-    this.iterator = Collections.emptyIterator();
-  }
-
-  @Override
-  public String explain() {
-    return "GetDataSourcesInfoRequest{}";
-  }
-
-  @Override
-  public void open() {
-    List<ExprValue> exprValues = new ArrayList<>();
-    Set<DataSourceMetadata> dataSourceMetadataSet = dataSourceService.getDataSourceMetadata(false);
-    for (DataSourceMetadata dataSourceMetadata : dataSourceMetadataSet) {
-      exprValues.add(
-          new ExprTupleValue(
-              new LinkedHashMap<>(
-                  ImmutableMap.of(
-                      "DATASOURCE_NAME",
-                      ExprValueUtils.stringValue(dataSourceMetadata.getName()),
-                      "CONNECTOR_TYPE",
-                      ExprValueUtils.stringValue(dataSourceMetadata.getConnector().name())))));
+    public DataSourceTableScan(DataSourceService dataSourceService) {
+        this.dataSourceService = dataSourceService;
+        this.iterator = Collections.emptyIterator();
     }
-    iterator = exprValues.iterator();
-  }
 
-  @Override
-  public boolean hasNext() {
-    return iterator.hasNext();
-  }
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    return iterator.next();
-  }
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

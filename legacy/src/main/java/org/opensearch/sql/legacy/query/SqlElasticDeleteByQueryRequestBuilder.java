@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query;
 
 import org.opensearch.action.ActionRequest;
@@ -11,39 +10,34 @@ import org.opensearch.action.search.SearchRequestBuilder;
 import org.opensearch.core.action.ActionResponse;
 import org.opensearch.index.reindex.DeleteByQueryRequestBuilder;
 
-/** Created by Eliran on 19/8/2015. */
+/**
+ * Created by Eliran on 19/8/2015.
+ */
 public class SqlElasticDeleteByQueryRequestBuilder implements SqlElasticRequestBuilder {
-  final DeleteByQueryRequestBuilder deleteByQueryRequestBuilder;
 
-  public SqlElasticDeleteByQueryRequestBuilder(
-      DeleteByQueryRequestBuilder deleteByQueryRequestBuilder) {
-    this.deleteByQueryRequestBuilder = deleteByQueryRequestBuilder;
-  }
+    final DeleteByQueryRequestBuilder deleteByQueryRequestBuilder;
 
-  @Override
-  public ActionRequest request() {
-    return deleteByQueryRequestBuilder.request();
-  }
-
-  @Override
-  public String explain() {
-    try {
-      SearchRequestBuilder source = deleteByQueryRequestBuilder.source();
-      return source.toString();
-    } catch (Exception e) {
-      e.printStackTrace();
+    public SqlElasticDeleteByQueryRequestBuilder(DeleteByQueryRequestBuilder deleteByQueryRequestBuilder) {
+        this.deleteByQueryRequestBuilder = deleteByQueryRequestBuilder;
     }
-    return null;
-  }
 
-  @Override
-  public ActionResponse get() {
+    @Override
+    public ActionRequest request() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return this.deleteByQueryRequestBuilder.get();
-  }
+    @Override
+    public String explain() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ActionRequestBuilder getBuilder() {
-    return deleteByQueryRequestBuilder;
-  }
+    @Override
+    public ActionResponse get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ActionRequestBuilder getBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

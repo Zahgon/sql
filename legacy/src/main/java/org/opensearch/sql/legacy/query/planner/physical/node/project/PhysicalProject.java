@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.query.planner.physical.node.project;
 
 import java.util.List;
@@ -15,34 +14,33 @@ import org.opensearch.sql.legacy.query.planner.physical.Row;
 import org.opensearch.sql.legacy.query.planner.physical.estimation.Cost;
 import org.opensearch.sql.legacy.query.planner.physical.node.scroll.BindingTupleRow;
 
-/** The definition of Project Operator. */
+/**
+ * The definition of Project Operator.
+ */
 @RequiredArgsConstructor
 public class PhysicalProject implements PhysicalOperator<BindingTuple> {
-  private final PhysicalOperator<BindingTuple> next;
-  private final List<ColumnNode> fields;
 
-  @Override
-  public Cost estimate() {
-    return null;
-  }
+    private final PhysicalOperator<BindingTuple> next;
 
-  @Override
-  public PlanNode[] children() {
-    return new PlanNode[] {next};
-  }
+    private final List<ColumnNode> fields;
 
-  @Override
-  public boolean hasNext() {
-    return next.hasNext();
-  }
+    @Override
+    public Cost estimate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Row<BindingTuple> next() {
-    BindingTuple input = next.next().data();
-    BindingTuple.BindingTupleBuilder outputBindingTupleBuilder = BindingTuple.builder();
-    fields.forEach(
-        field ->
-            outputBindingTupleBuilder.binding(field.getName(), field.getExpr().valueOf(input)));
-    return new BindingTupleRow(outputBindingTupleBuilder.build());
-  }
+    @Override
+    public PlanNode[] children() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Row<BindingTuple> next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

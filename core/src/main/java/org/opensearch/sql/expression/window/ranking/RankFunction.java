@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.window.ranking;
 
 import org.opensearch.sql.expression.function.BuiltinFunctionName;
@@ -14,24 +13,17 @@ import org.opensearch.sql.expression.window.frame.CurrentRowWindowFrame;
  */
 public class RankFunction extends RankingWindowFunction {
 
-  /** Total number of rows have seen in current partition. */
-  private int total;
+    /**
+     * Total number of rows have seen in current partition.
+     */
+    private int total;
 
-  public RankFunction() {
-    super(BuiltinFunctionName.RANK.getName());
-  }
-
-  @Override
-  protected int rank(CurrentRowWindowFrame frame) {
-    if (frame.isNewPartition()) {
-      total = 1;
-      rank = 1;
-    } else {
-      total++;
-      if (isSortFieldValueDifferent(frame)) {
-        rank = total;
-      }
+    public RankFunction() {
+        super(BuiltinFunctionName.RANK.getName());
     }
-    return rank;
-  }
+
+    @Override
+    protected int rank(CurrentRowWindowFrame frame) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

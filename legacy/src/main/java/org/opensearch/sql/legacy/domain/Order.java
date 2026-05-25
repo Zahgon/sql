@@ -2,54 +2,57 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.domain;
 
 /**
  * @author ansj
  */
 public class Order {
-  private String nestedPath;
-  private String name;
-  private String type;
-  private final Field sortField;
 
-  public boolean isScript() {
-    return sortField != null && sortField.isScriptField();
-  }
+    private String nestedPath;
 
-  public Order(String nestedPath, String name, String type, Field sortField) {
-    this.nestedPath = nestedPath;
-    this.name = name;
-    this.type = type;
-    this.sortField = sortField;
-  }
+    private String name;
 
-  public String getNestedPath() {
-    return nestedPath;
-  }
+    private String type;
 
-  public void setNestedPath(String nestedPath) {
-    this.nestedPath = nestedPath;
-  }
+    private final Field sortField;
 
-  public String getName() {
-    return name;
-  }
+    public boolean isScript() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setName(String name) {
-    this.name = name;
-  }
+    public Order(String nestedPath, String name, String type, Field sortField) {
+        this.nestedPath = nestedPath;
+        this.name = name;
+        this.type = type;
+        this.sortField = sortField;
+    }
 
-  public String getType() {
-    return type;
-  }
+    public String getNestedPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void setType(String type) {
-    this.type = type;
-  }
+    public void setNestedPath(String nestedPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Field getSortField() {
-    return sortField;
-  }
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void setType(String type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Field getSortField() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.metrics;
 
 import java.util.ArrayList;
@@ -12,69 +11,46 @@ import org.json.JSONObject;
 
 public class Metrics {
 
-  private static final Metrics metrics = new Metrics();
-  private final ConcurrentHashMap<String, Metric> registeredMetricsByName =
-      new ConcurrentHashMap<>();
+    private static final Metrics metrics = new Metrics();
 
-  public static Metrics getInstance() {
-    return metrics;
-  }
+    private final ConcurrentHashMap<String, Metric> registeredMetricsByName = new ConcurrentHashMap<>();
 
-  private Metrics() {}
-
-  public void registerDefaultMetrics() {
-    for (MetricName metricName : MetricName.values()) {
-      registerMetric(MetricFactory.createMetric(metricName));
-    }
-  }
-
-  public void registerMetric(Metric metric) {
-    registeredMetricsByName.put(metric.getName(), metric);
-  }
-
-  public void unregisterMetric(String name) {
-    if (name == null) {
-      return;
+    public static Metrics getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    registeredMetricsByName.remove(name);
-  }
-
-  public Metric getMetric(String name) {
-    if (name == null) {
-      return null;
+    private Metrics() {
     }
 
-    return registeredMetricsByName.get(name);
-  }
-
-  public NumericMetric getNumericalMetric(MetricName metricName) {
-    String name = metricName.getName();
-    if (!metricName.isNumerical()) {
-      name = MetricName.DEFAULT.getName();
+    public void registerDefaultMetrics() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return (NumericMetric) registeredMetricsByName.get(name);
-  }
-
-  public List<Metric> getAllMetrics() {
-    return new ArrayList<>(registeredMetricsByName.values());
-  }
-
-  public String collectToJSON() {
-    JSONObject metricsJSONObject = new JSONObject();
-
-    for (Metric metric : registeredMetricsByName.values()) {
-      if (metric.getName().equals("default")) {
-        continue;
-      }
-      metricsJSONObject.put(metric.getName(), metric.getValue());
+    public void registerMetric(Metric metric) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return metricsJSONObject.toString();
-  }
+    public void unregisterMetric(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void clear() {
-    registeredMetricsByName.clear();
-  }
+    public Metric getMetric(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public NumericMetric getNumericalMetric(MetricName metricName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public List<Metric> getAllMetrics() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String collectToJSON() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

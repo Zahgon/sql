@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.ArrayList;
@@ -14,36 +13,31 @@ import lombok.RequiredArgsConstructor;
 import lombok.ToString;
 import org.opensearch.sql.utils.QueryStringUtils;
 
-/** Search expression for IN operator. */
+/**
+ * Search expression for IN operator.
+ */
 @Getter
 @RequiredArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @ToString
 public class SearchIn extends SearchExpression {
 
-  private final Field field;
-  private final List<SearchLiteral> values;
+    private final Field field;
 
-  @Override
-  public String toQueryString() {
-    String fieldName = QueryStringUtils.escapeFieldName(field.getField().toString());
-    String valueList =
-        values.stream().map(SearchLiteral::toQueryString).collect(Collectors.joining(" OR "));
+    private final List<SearchLiteral> values;
 
-    return fieldName + ":( " + valueList + " )";
-  }
+    @Override
+    public String toQueryString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toAnonymizedString() {
-    return "identifier IN ***";
-  }
+    @Override
+    public String toAnonymizedString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<? extends UnresolvedExpression> getChild() {
-    List<UnresolvedExpression> children = new ArrayList<>();
-    children.add(field);
-    // SearchLiteral extends SearchExpression which extends UnresolvedExpression
-    children.addAll(values);
-    return children;
-  }
+    @Override
+    public List<? extends UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

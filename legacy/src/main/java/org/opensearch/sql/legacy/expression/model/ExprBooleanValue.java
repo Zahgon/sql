@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.expression.model;
 
 import lombok.EqualsAndHashCode;
@@ -11,23 +10,21 @@ import lombok.RequiredArgsConstructor;
 @EqualsAndHashCode
 @RequiredArgsConstructor
 public class ExprBooleanValue implements ExprValue {
-  private final Boolean value;
 
-  @Override
-  public Object value() {
-    return value;
-  }
+    private final Boolean value;
 
-  @Override
-  public ExprValueKind kind() {
-    return ExprValueKind.BOOLEAN_VALUE;
-  }
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    final StringBuffer sb = new StringBuffer("SSBooleanValue{");
-    sb.append("value=").append(value);
-    sb.append('}');
-    return sb.toString();
-  }
+    @Override
+    public ExprValueKind kind() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

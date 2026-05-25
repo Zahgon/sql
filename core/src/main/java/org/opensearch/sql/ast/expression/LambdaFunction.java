@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import java.util.ArrayList;
@@ -21,27 +20,23 @@ import org.opensearch.sql.ast.AbstractNodeVisitor;
 @EqualsAndHashCode(callSuper = false)
 @RequiredArgsConstructor
 public class LambdaFunction extends UnresolvedExpression {
-  private final UnresolvedExpression function;
-  private final List<QualifiedName> funcArgs;
 
-  @Override
-  public List<UnresolvedExpression> getChild() {
-    List<UnresolvedExpression> children = new ArrayList<>();
-    children.add(function);
-    children.addAll(funcArgs);
-    return children;
-  }
+    private final UnresolvedExpression function;
 
-  @Override
-  public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-    return nodeVisitor.visitLambdaFunction(this, context);
-  }
+    private final List<QualifiedName> funcArgs;
 
-  @Override
-  public String toString() {
-    return String.format(
-        "(%s) -> %s",
-        funcArgs.stream().map(Object::toString).collect(Collectors.joining(", ")),
-        function.toString());
-  }
+    @Override
+    public List<UnresolvedExpression> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

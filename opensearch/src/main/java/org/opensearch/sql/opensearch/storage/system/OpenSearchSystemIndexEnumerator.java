@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.system;
 
 import java.util.Iterator;
@@ -16,70 +15,65 @@ import org.opensearch.sql.exception.NonFallbackCalciteException;
 import org.opensearch.sql.monitor.ResourceMonitor;
 import org.opensearch.sql.opensearch.request.system.OpenSearchSystemRequest;
 
-/** Supports a simple iteration over a collection for OpenSearch system index */
+/**
+ * Supports a simple iteration over a collection for OpenSearch system index
+ */
 public class OpenSearchSystemIndexEnumerator implements Enumerator<Object> {
-  /** How many moveNext() calls to perform resource check once. */
-  private static final long NUMBER_OF_NEXT_CALL_TO_CHECK = 1000;
 
-  private final List<String> fields;
+    /**
+     * How many moveNext() calls to perform resource check once.
+     */
+    private static final long NUMBER_OF_NEXT_CALL_TO_CHECK = 1000;
 
-  @EqualsAndHashCode.Include @ToString.Include private final OpenSearchSystemRequest request;
+    private final List<String> fields;
 
-  private Iterator<ExprValue> iterator;
+    @EqualsAndHashCode.Include
+    @ToString.Include
+    private final OpenSearchSystemRequest request;
 
-  private ExprValue current;
+    private Iterator<ExprValue> iterator;
 
-  /** Number of rows returned. */
-  private Integer queryCount;
+    private ExprValue current;
 
-  /** ResourceMonitor. */
-  private final ResourceMonitor monitor;
+    /**
+     * Number of rows returned.
+     */
+    private Integer queryCount;
 
-  public OpenSearchSystemIndexEnumerator(
-      List<String> fields, OpenSearchSystemRequest request, ResourceMonitor monitor) {
-    this.fields = fields;
-    this.request = request;
-    this.monitor = monitor;
-    this.queryCount = 0;
-    this.current = null;
-    if (!this.monitor.isHealthy()) {
-      throw new NonFallbackCalciteException("insufficient resources to run the query, quit.");
+    /**
+     * ResourceMonitor.
+     */
+    private final ResourceMonitor monitor;
+
+    public OpenSearchSystemIndexEnumerator(List<String> fields, OpenSearchSystemRequest request, ResourceMonitor monitor) {
+        this.fields = fields;
+        this.request = request;
+        this.monitor = monitor;
+        this.queryCount = 0;
+        this.current = null;
+        if (!this.monitor.isHealthy()) {
+            throw new NonFallbackCalciteException("insufficient resources to run the query, quit.");
+        }
+        this.iterator = request.search().iterator();
     }
-    this.iterator = request.search().iterator();
-  }
 
-  @Override
-  public Object current() {
-    return fields.stream()
-        .map(k -> current.tupleValue().getOrDefault(k, ExprNullValue.of()).valueForCalcite())
-        .toArray();
-  }
-
-  @Override
-  public boolean moveNext() {
-    boolean shouldCheck = (queryCount % NUMBER_OF_NEXT_CALL_TO_CHECK == 0);
-    if (shouldCheck && !this.monitor.isHealthy()) {
-      throw new NonFallbackCalciteException("insufficient resources to load next row, quit.");
+    @Override
+    public Object current() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (iterator.hasNext()) {
-      current = iterator.next();
-      queryCount++;
-      return true;
-    } else {
-      return false;
+
+    @Override
+    public boolean moveNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void reset() {
-    iterator = request.search().iterator();
-    queryCount = 0;
-    current = null;
-  }
+    @Override
+    public void reset() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() {
-    iterator = null;
-    current = null;
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

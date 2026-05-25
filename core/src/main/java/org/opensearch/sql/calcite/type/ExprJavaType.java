@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.calcite.type;
 
 import java.lang.reflect.Type;
@@ -19,42 +18,32 @@ import org.opensearch.sql.calcite.utils.OpenSearchTypeFactory.ExprUDT;
  * equals() and hashCode().
  */
 public class ExprJavaType extends AbstractExprRelDataType<JavaType> {
-  public ExprJavaType(OpenSearchTypeFactory typeFactory, ExprUDT exprUDT, Class<?> javaClazz) {
-    super(exprUDT, (JavaType) typeFactory.createJavaType(javaClazz));
-  }
 
-  public ExprJavaType(ExprUDT exprUDT, JavaType type) {
-    super(exprUDT, type);
-  }
-
-  @Override
-  protected void generateTypeString(StringBuilder sb, boolean withDetail) {
-    sb.append(udt.name());
-    sb.append("JavaType(");
-    sb.append(super.relType.getJavaClass());
-    sb.append(")");
-  }
-
-  @Override
-  public Type getJavaType() {
-    return super.relType.getJavaClass();
-  }
-
-  @Override
-  public ExprJavaType createWithNullability(OpenSearchTypeFactory typeFactory, boolean nullable) {
-    if (isNullable() == nullable) {
-      return this;
+    public ExprJavaType(OpenSearchTypeFactory typeFactory, ExprUDT exprUDT, Class<?> javaClazz) {
+        super(exprUDT, (JavaType) typeFactory.createJavaType(javaClazz));
     }
-    return new ExprJavaType(
-        super.udt, (JavaType) typeFactory.createTypeWithNullability(super.relType, nullable));
-  }
 
-  @Override
-  public ExprJavaType createWithCharsetAndCollation(
-      OpenSearchTypeFactory typeFactory, Charset charset, SqlCollation collation) {
-    return new ExprJavaType(
-        super.udt,
-        (JavaType)
-            typeFactory.createTypeWithCharsetAndCollation(super.relType, charset, collation));
-  }
+    public ExprJavaType(ExprUDT exprUDT, JavaType type) {
+        super(exprUDT, type);
+    }
+
+    @Override
+    protected void generateTypeString(StringBuilder sb, boolean withDetail) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Type getJavaType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprJavaType createWithNullability(OpenSearchTypeFactory typeFactory, boolean nullable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprJavaType createWithCharsetAndCollation(OpenSearchTypeFactory typeFactory, Charset charset, SqlCollation collation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.convertToExprValues;
@@ -10,7 +9,6 @@ import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.prependF
 import static org.opensearch.sql.calcite.utils.datetime.DateTimeConversionUtils.convertToTimestampValue;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.*;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprToSecondsForIntType;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -40,38 +38,30 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class ToSecondsFunction extends ImplementorUDF {
-  public ToSecondsFunction() {
-    super(new ToSecondsImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BIGINT_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_OR_STRING_OR_INTEGER;
-  }
-
-  public static class ToSecondsImplementor implements NotNullImplementor {
-    @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
-      List<Expression> operands = convertToExprValues(list, rexCall);
-      List<Expression> operandsWithProperties =
-          prependFunctionProperties(operands, rexToLixTranslator);
-      return Expressions.call(ToSecondsFunction.class, "toSeconds", operandsWithProperties);
+    public ToSecondsFunction() {
+        super(new ToSecondsImplementor(), NullPolicy.ANY);
     }
-  }
 
-  public static long toSeconds(FunctionProperties properties, ExprValue datetime) {
-    return switch (datetime.type()) {
-      case ExprCoreType.DATE, ExprCoreType.TIME, ExprCoreType.TIMESTAMP, ExprCoreType.STRING -> {
-        ExprValue dateTimeValue = convertToTimestampValue(datetime, properties);
-        yield exprToSeconds(dateTimeValue).longValue();
-      }
-      default -> exprToSecondsForIntType(new ExprLongValue(datetime.longValue())).longValue();
-    };
-  }
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class ToSecondsImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static long toSeconds(FunctionProperties properties, ExprValue datetime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

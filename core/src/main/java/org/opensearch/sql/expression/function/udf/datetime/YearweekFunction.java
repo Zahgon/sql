@@ -2,13 +2,11 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.*;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.exprYearweek;
 import static org.opensearch.sql.expression.datetime.DateTimeFunctions.yearweekToday;
-
 import java.util.List;
 import org.apache.calcite.adapter.enumerable.NotNullImplementor;
 import org.apache.calcite.adapter.enumerable.NullPolicy;
@@ -39,41 +37,34 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class YearweekFunction extends ImplementorUDF {
-  public YearweekFunction() {
-    super(new YearweekImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.INTEGER_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_OPTIONAL_INTEGER;
-  }
-
-  public static class YearweekImplementor implements NotNullImplementor {
+    public YearweekFunction() {
+        super(new YearweekImplementor(), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
-      List<Expression> operands = convertToExprValues(list, rexCall);
-      List<Expression> operandsWithProperties =
-          prependFunctionProperties(operands, rexToLixTranslator);
-      return Expressions.call(YearweekFunction.class, "yearweek", operandsWithProperties);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static int yearweek(FunctionProperties properties, ExprValue date) {
-    return yearweek(properties, date, ExprValueUtils.integerValue(0));
-  }
-
-  public static int yearweek(FunctionProperties properties, ExprValue date, ExprValue mode) {
-    if (date.type() == ExprCoreType.TIME) {
-      return yearweekToday(mode, properties.getQueryStartClock()).integerValue();
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ExprValue yearWeekValue = exprYearweek(date, mode);
-    return yearWeekValue.integerValue();
-  }
+
+    public static class YearweekImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static int yearweek(FunctionProperties properties, ExprValue date) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static int yearweek(FunctionProperties properties, ExprValue date, ExprValue mode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

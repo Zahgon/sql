@@ -4,12 +4,10 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.transport;
 
 import static org.opensearch.sql.common.setting.Settings.Key.DATASOURCES_LIMIT;
 import static org.opensearch.sql.protocol.response.format.JsonResponseFormatter.Style.PRETTY;
-
 import org.opensearch.action.ActionType;
 import org.opensearch.action.support.ActionFilters;
 import org.opensearch.action.support.HandledTransportAction;
@@ -24,64 +22,32 @@ import org.opensearch.sql.protocol.response.format.JsonResponseFormatter;
 import org.opensearch.tasks.Task;
 import org.opensearch.transport.TransportService;
 
-public class TransportCreateDataSourceAction
-    extends HandledTransportAction<CreateDataSourceActionRequest, CreateDataSourceActionResponse> {
-  public static final String NAME = "cluster:admin/opensearch/ql/datasources/create";
-  public static final ActionType<CreateDataSourceActionResponse> ACTION_TYPE =
-      new ActionType<>(NAME, CreateDataSourceActionResponse::new);
+public class TransportCreateDataSourceAction extends HandledTransportAction<CreateDataSourceActionRequest, CreateDataSourceActionResponse> {
 
-  private final DataSourceService dataSourceService;
-  private final org.opensearch.sql.opensearch.setting.OpenSearchSettings settings;
+    public static final String NAME = "cluster:admin/opensearch/ql/datasources/create";
 
-  /**
-   * TransportCreateDataSourceAction action for creating datasource.
-   *
-   * @param transportService transportService.
-   * @param actionFilters actionFilters.
-   * @param dataSourceService dataSourceService.
-   */
-  @Inject
-  public TransportCreateDataSourceAction(
-      TransportService transportService,
-      ActionFilters actionFilters,
-      DataSourceServiceImpl dataSourceService,
-      org.opensearch.sql.opensearch.setting.OpenSearchSettings settings) {
-    super(
-        TransportCreateDataSourceAction.NAME,
-        transportService,
-        actionFilters,
-        CreateDataSourceActionRequest::new);
-    this.dataSourceService = dataSourceService;
-    this.settings = settings;
-  }
+    public static final ActionType<CreateDataSourceActionResponse> ACTION_TYPE = new ActionType<>(NAME, CreateDataSourceActionResponse::new);
 
-  @Override
-  protected void doExecute(
-      Task task,
-      CreateDataSourceActionRequest request,
-      ActionListener<CreateDataSourceActionResponse> actionListener) {
-    int dataSourceLimit = settings.getSettingValue(DATASOURCES_LIMIT);
-    if (dataSourceService.getDataSourceMetadata(false).size() >= dataSourceLimit) {
-      actionListener.onFailure(
-          new IllegalStateException(
-              String.format(
-                  "domain concurrent datasources can not" + " exceed %d", dataSourceLimit)));
-    } else {
-      try {
+    private final DataSourceService dataSourceService;
 
-        DataSourceMetadata dataSourceMetadata = request.getDataSourceMetadata();
-        dataSourceService.createDataSource(dataSourceMetadata);
-        String responseContent =
-            new JsonResponseFormatter<String>(PRETTY) {
-              @Override
-              protected Object buildJsonObject(String response) {
-                return response;
-              }
-            }.format("Created DataSource with name " + dataSourceMetadata.getName());
-        actionListener.onResponse(new CreateDataSourceActionResponse(responseContent));
-      } catch (Exception e) {
-        actionListener.onFailure(e);
-      }
+    private final org.opensearch.sql.opensearch.setting.OpenSearchSettings settings;
+
+    /**
+     * TransportCreateDataSourceAction action for creating datasource.
+     *
+     * @param transportService transportService.
+     * @param actionFilters actionFilters.
+     * @param dataSourceService dataSourceService.
+     */
+    @Inject
+    public TransportCreateDataSourceAction(TransportService transportService, ActionFilters actionFilters, DataSourceServiceImpl dataSourceService, org.opensearch.sql.opensearch.setting.OpenSearchSettings settings) {
+        super(TransportCreateDataSourceAction.NAME, transportService, actionFilters, CreateDataSourceActionRequest::new);
+        this.dataSourceService = dataSourceService;
+        this.settings = settings;
     }
-  }
+
+    @Override
+    protected void doExecute(Task task, CreateDataSourceActionRequest request, ActionListener<CreateDataSourceActionResponse> actionListener) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import java.util.Collections;
@@ -26,67 +25,69 @@ import org.opensearch.sql.expression.Expression;
 @ToString
 @EqualsAndHashCode(callSuper = false)
 public class SortOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
 
-  @Getter private final List<Pair<SortOption, Expression>> sortList;
-  @EqualsAndHashCode.Exclude private final Comparator<ExprValue> sorter;
-  @EqualsAndHashCode.Exclude private Iterator<ExprValue> iterator;
+    @Getter
+    private final PhysicalPlan input;
 
-  /**
-   * Sort Operator Constructor.
-   *
-   * @param input input {@link PhysicalPlan}
-   * @param sortList list of sort sort field. The sort field is specified by the {@link Expression}
-   *     with {@link SortOption}
-   */
-  public SortOperator(PhysicalPlan input, List<Pair<SortOption, Expression>> sortList) {
-    this.input = input;
-    this.sortList = sortList;
-    this.sorter = SortHelper.constructExprComparator(sortList);
-  }
+    @Getter
+    private final List<Pair<SortOption, Expression>> sortList;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitSort(this, context);
-  }
+    @EqualsAndHashCode.Exclude
+    private final Comparator<ExprValue> sorter;
 
-  @Override
-  public void open() {
-    super.open();
-    PriorityQueue<ExprValue> sorted = new PriorityQueue<>(1, sorter::compare);
-    while (input.hasNext()) {
-      sorted.add(input.next());
+    @EqualsAndHashCode.Exclude
+    private Iterator<ExprValue> iterator;
+
+    /**
+     * Sort Operator Constructor.
+     *
+     * @param input input {@link PhysicalPlan}
+     * @param sortList list of sort sort field. The sort field is specified by the {@link Expression}
+     *     with {@link SortOption}
+     */
+    public SortOperator(PhysicalPlan input, List<Pair<SortOption, Expression>> sortList) {
+        this.input = input;
+        this.sortList = sortList;
+        this.sorter = SortHelper.constructExprComparator(sortList);
     }
 
-    iterator = iterator(sorted);
-  }
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Override
+    public void open() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean hasNext() {
-    return iterator.hasNext();
-  }
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    return iterator.next();
-  }
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private Iterator<ExprValue> iterator(PriorityQueue<ExprValue> result) {
-    return new Iterator<ExprValue>() {
-      @Override
-      public boolean hasNext() {
-        return !result.isEmpty();
-      }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public ExprValue next() {
-        return result.poll();
-      }
-    };
-  }
+    private Iterator<ExprValue> iterator(PriorityQueue<ExprValue> result) {
+        return new Iterator<ExprValue>() {
+
+            @Override
+            public boolean hasNext() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public ExprValue next() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        };
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.datetime;
 
 import java.util.List;
@@ -37,55 +36,28 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class DateAddSubFunction extends ImplementorUDF {
 
-  public DateAddSubFunction(boolean isAdd) {
-    super(new DateAddSubImplementor(isAdd), NullPolicy.ANY);
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return PPLReturnTypes.TIMESTAMP_FORCE_NULLABLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.DATETIME_INTERVAL;
-  }
-
-  @RequiredArgsConstructor
-  public static class DateAddSubImplementor implements NotNullImplementor {
-    private final boolean isAdd;
+    public DateAddSubFunction(boolean isAdd) {
+        super(new DateAddSubImplementor(isAdd), NullPolicy.ANY);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      Expression temporal = translatedOperands.get(0);
-      Expression temporalDelta = translatedOperands.get(1);
-      RelDataType temporalType = call.getOperands().get(0).getType();
-      RelDataType temporalDeltaType = call.getOperands().get(1).getType();
-      Expression interval =
-          Expressions.call(
-              DateTimeConversionUtils.class,
-              "convertToTemporalAmount",
-              Expressions.convert_(Expressions.box(temporalDelta), long.class),
-              Expressions.constant(
-                  Objects.requireNonNull(temporalDeltaType.getIntervalQualifier()).getUnit()));
-
-      Expression base =
-          Expressions.call(
-              ExprValueUtils.class,
-              "fromObjectValue",
-              temporal,
-              Expressions.constant(
-                  OpenSearchTypeFactory.convertRelDataTypeToExprType(temporalType)));
-
-      Expression properties =
-          Expressions.call(
-              UserDefinedFunctionUtils.class, "restoreFunctionProperties", translator.getRoot());
-
-      String funcName = isAdd ? "dateAddInterval" : "dateSubInterval";
-
-      return Expressions.call(
-          AddSubDateFunction.AddSubDateImplementor.class, funcName, properties, base, interval);
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @RequiredArgsConstructor
+    public static class DateAddSubImplementor implements NotNullImplementor {
+
+        private final boolean isAdd;
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.response.agg;
 
 import java.util.ArrayList;
@@ -26,32 +25,30 @@ import org.opensearch.search.aggregations.bucket.composite.CompositeAggregation;
 @EqualsAndHashCode
 public class CompositeAggregationParser implements OpenSearchAggregationResponseParser {
 
-  private final MetricParserHelper metricsParser;
+    private final MetricParserHelper metricsParser;
 
-  public CompositeAggregationParser(MetricParser... metricParserList) {
-    metricsParser = new MetricParserHelper(Arrays.asList(metricParserList));
-  }
+    public CompositeAggregationParser(MetricParser... metricParserList) {
+        metricsParser = new MetricParserHelper(Arrays.asList(metricParserList));
+    }
 
-  public CompositeAggregationParser(List<MetricParser> metricParserList) {
-    metricsParser = new MetricParserHelper(metricParserList);
-  }
+    public CompositeAggregationParser(List<MetricParser> metricParserList) {
+        metricsParser = new MetricParserHelper(metricParserList);
+    }
 
-  @Override
-  public List<Map<String, Object>> parse(Aggregations aggregations) {
-    return ((CompositeAggregation) aggregations.asList().get(0))
-        .getBuckets().stream().map(this::parse).flatMap(Collection::stream).toList();
-  }
+    @Override
+    public List<Map<String, Object>> parse(Aggregations aggregations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private List<Map<String, Object>> parse(CompositeAggregation.Bucket bucket) {
-    List<Map<String, Object>> resultMapList = new ArrayList<>();
-    resultMapList.add(new HashMap<>(bucket.getKey()));
-    resultMapList.addAll(metricsParser.parse(bucket.getAggregations()));
-    return resultMapList;
-  }
+    private List<Map<String, Object>> parse(CompositeAggregation.Bucket bucket) {
+        List<Map<String, Object>> resultMapList = new ArrayList<>();
+        resultMapList.add(new HashMap<>(bucket.getKey()));
+        resultMapList.addAll(metricsParser.parse(bucket.getAggregations()));
+        return resultMapList;
+    }
 
-  @Override
-  public List<Map<String, Object>> parse(SearchHits hits) {
-    throw new UnsupportedOperationException(
-        "CompositeAggregationParser doesn't support parse(SearchHits)");
-  }
+    @Override
+    public List<Map<String, Object>> parse(SearchHits hits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.protocol.response.format;
 
 import java.util.List;
@@ -11,43 +10,41 @@ import java.util.stream.IntStream;
 import org.opensearch.sql.protocol.response.QueryResult;
 
 public class FlatResponseWithPrettifier extends FlatResponseBase {
-  private int[] maxWidths;
 
-  FlatResponseWithPrettifier(QueryResult response, String inlineSeparator) {
-    super(response, inlineSeparator);
-    calculateMaxWidths();
-  }
+    private int[] maxWidths;
 
-  private void calculateMaxWidths() {
-    int columns = getHeaders().size();
-    maxWidths = new int[columns];
-
-    for (int i = 0; i < columns; i++) {
-      int maxWidth = getHeaders().get(i).length();
-      for (List<String> row : getData()) {
-        maxWidth = Math.max(maxWidth, row.get(i).length());
-      }
-      maxWidths[i] = maxWidth;
+    FlatResponseWithPrettifier(QueryResult response, String inlineSeparator) {
+        super(response, inlineSeparator);
+        calculateMaxWidths();
     }
-  }
 
-  @Override
-  protected List<String> getDataLines() {
-    return getData().stream().map(this::prettyFormatLine).collect(Collectors.toList());
-  }
+    private void calculateMaxWidths() {
+        int columns = getHeaders().size();
+        maxWidths = new int[columns];
+        for (int i = 0; i < columns; i++) {
+            int maxWidth = getHeaders().get(i).length();
+            for (List<String> row : getData()) {
+                maxWidth = Math.max(maxWidth, row.get(i).length());
+            }
+            maxWidths[i] = maxWidth;
+        }
+    }
 
-  @Override
-  protected String getHeaderLine() {
-    return prettyFormatLine(getHeaders());
-  }
+    @Override
+    protected List<String> getDataLines() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private String prettyFormatLine(List<String> line) {
-    return IntStream.range(0, line.size())
-        .mapToObj(i -> padRight(line.get(i), maxWidths[i]))
-        .collect(Collectors.joining(separator));
-  }
+    @Override
+    protected String getHeaderLine() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private String padRight(String s, int n) {
-    return String.format("%-" + n + "s", s);
-  }
+    private String prettyFormatLine(List<String> line) {
+        return IntStream.range(0, line.size()).mapToObj(i -> padRight(line.get(i), maxWidths[i])).collect(Collectors.joining(separator));
+    }
+
+    private String padRight(String s, int n) {
+        return String.format("%-" + n + "s", s);
+    }
 }

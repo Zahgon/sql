@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.data.model;
 
 import java.util.Iterator;
@@ -18,112 +17,84 @@ import org.opensearch.sql.data.utils.ComparableLinkedHashMap;
 import org.opensearch.sql.storage.bindingtuple.BindingTuple;
 import org.opensearch.sql.storage.bindingtuple.LazyBindingTuple;
 
-/** Expression Tuple Value. */
+/**
+ * Expression Tuple Value.
+ */
 @RequiredArgsConstructor
 public class ExprTupleValue extends AbstractExprValue {
 
-  private final LinkedHashMap<String, ExprValue> valueMap;
+    private final LinkedHashMap<String, ExprValue> valueMap;
 
-  public static ExprTupleValue fromExprValueMap(Map<String, ExprValue> map) {
-    LinkedHashMap<String, ExprValue> linkedHashMap = new LinkedHashMap<>(map);
-    return new ExprTupleValue(linkedHashMap);
-  }
-
-  public static ExprTupleValue empty() {
-    LinkedHashMap<String, ExprValue> linkedHashMap = new LinkedHashMap<>();
-    return new ExprTupleValue(linkedHashMap);
-  }
-
-  @Override
-  public Object value() {
-    LinkedHashMap<String, Object> resultMap = new LinkedHashMap<>();
-    for (Entry<String, ExprValue> entry : valueMap.entrySet()) {
-      resultMap.put(entry.getKey(), entry.getValue().value());
+    public static ExprTupleValue fromExprValueMap(Map<String, ExprValue> map) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return resultMap;
-  }
 
-  @Override
-  public Object valueForCalcite() {
-    ComparableLinkedHashMap<String, Object> resultMap = new ComparableLinkedHashMap<>();
-    for (Entry<String, ExprValue> entry : valueMap.entrySet()) {
-      resultMap.put(entry.getKey(), entry.getValue().valueForCalcite());
+    public static ExprTupleValue empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return resultMap;
-  }
 
-  @Override
-  public ExprType type() {
-    return ExprCoreType.STRUCT;
-  }
-
-  @Override
-  public String toString() {
-    return valueMap.entrySet().stream()
-        .map(entry -> String.format("%s:%s", entry.getKey(), entry.getValue()))
-        .collect(Collectors.joining(",", "{", "}"));
-  }
-
-  @Override
-  public BindingTuple bindingTuples() {
-    return new LazyBindingTuple(() -> this);
-  }
-
-  @Override
-  public Map<String, ExprValue> tupleValue() {
-    return valueMap;
-  }
-
-  @Override
-  public ExprValue keyValue(String key) {
-    return valueMap.getOrDefault(key, ExprMissingValue.of());
-  }
-
-  /**
-   * Override the equals method.
-   *
-   * @return true for equal, otherwise false.
-   */
-  public boolean equal(ExprValue o) {
-    if (!(o instanceof ExprTupleValue)) {
-      return false;
-    } else {
-      ExprTupleValue other = (ExprTupleValue) o;
-      Iterator<Entry<String, ExprValue>> thisIterator = this.valueMap.entrySet().iterator();
-      Iterator<Entry<String, ExprValue>> otherIterator = other.valueMap.entrySet().iterator();
-      while (thisIterator.hasNext() && otherIterator.hasNext()) {
-        Entry<String, ExprValue> thisEntry = thisIterator.next();
-        Entry<String, ExprValue> otherEntry = otherIterator.next();
-        if (!(thisEntry.getKey().equals(otherEntry.getKey())
-            && thisEntry.getValue().equals(otherEntry.getValue()))) {
-          return false;
-        }
-      }
-      return !(thisIterator.hasNext() || otherIterator.hasNext());
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Only compare the size of the map. */
-  @Override
-  public int compare(ExprValue other) {
-    return Integer.compare(valueMap.size(), other.tupleValue().size());
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hashCode(valueMap);
-  }
-
-  /** Implements mergeTo by merging deeply */
-  @Override
-  public ExprTupleValue mergeTo(ExprValue base) {
-    if (base instanceof ExprTupleValue) {
-      base.tupleValue()
-          .forEach((key, value) -> this.tupleValue().merge(key, value, ExprValue::mergeTo));
-    } else {
-      throw new IllegalArgumentException(
-          String.format("Cannot merge ExprTupleValue to %s", base.getClass().getSimpleName()));
+    @Override
+    public Object valueForCalcite() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
+
+    @Override
+    public ExprType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public BindingTuple bindingTuples() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<String, ExprValue> tupleValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ExprValue keyValue(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Override the equals method.
+     *
+     * @return true for equal, otherwise false.
+     */
+    public boolean equal(ExprValue o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Only compare the size of the map.
+     */
+    @Override
+    public int compare(ExprValue other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Implements mergeTo by merging deeply
+     */
+    @Override
+    public ExprTupleValue mergeTo(ExprValue base) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

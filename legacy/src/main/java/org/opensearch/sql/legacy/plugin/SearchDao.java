@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.plugin;
 
 import java.sql.SQLFeatureNotSupportedException;
@@ -17,34 +16,33 @@ import org.opensearch.transport.client.Client;
 
 public class SearchDao {
 
-  private static final Set<String> END_TABLE_MAP = new HashSet<>();
+    private static final Set<String> END_TABLE_MAP = new HashSet<>();
 
-  static {
-    END_TABLE_MAP.add("limit");
-    END_TABLE_MAP.add("order");
-    END_TABLE_MAP.add("where");
-    END_TABLE_MAP.add("group");
-  }
+    static {
+        END_TABLE_MAP.add("limit");
+        END_TABLE_MAP.add("order");
+        END_TABLE_MAP.add("where");
+        END_TABLE_MAP.add("group");
+    }
 
-  private Client client = null;
+    private Client client = null;
 
-  public SearchDao(Client client) {
-    this.client = client;
-  }
+    public SearchDao(Client client) {
+        this.client = client;
+    }
 
-  public Client getClient() {
-    return client;
-  }
+    public Client getClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Prepare action And transform sql into OpenSearch ActionRequest
-   *
-   * @param queryActionRequest SQL query action request to execute.
-   * @return OpenSearch request
-   * @throws SqlParseException
-   */
-  public QueryAction explain(QueryActionRequest queryActionRequest)
-      throws SqlParseException, SQLFeatureNotSupportedException, SQLFeatureDisabledException {
-    return OpenSearchActionFactory.create(client, queryActionRequest);
-  }
+    /**
+     * Prepare action And transform sql into OpenSearch ActionRequest
+     *
+     * @param queryActionRequest SQL query action request to execute.
+     * @return OpenSearch request
+     * @throws SqlParseException
+     */
+    public QueryAction explain(QueryActionRequest queryActionRequest) throws SqlParseException, SQLFeatureNotSupportedException, SQLFeatureDisabledException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

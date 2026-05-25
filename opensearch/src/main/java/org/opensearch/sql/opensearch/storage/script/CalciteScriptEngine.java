@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 /*
  * This file contains code from the Apache Calcite project (original license below).
  * It contains modifications, which are licensed as above:
  */
-
 /*
  * Licensed to the Apache Software Foundation (ASF) under one or more
  * contributor license agreements.  See the NOTICE file distributed with
@@ -24,12 +22,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.opensearch.sql.opensearch.storage.script;
 
 import static org.opensearch.sql.opensearch.storage.serde.ScriptParameterHelper.DIGESTS;
 import static org.opensearch.sql.opensearch.storage.serde.ScriptParameterHelper.SOURCES;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.time.chrono.ChronoZonedDateTime;
@@ -93,241 +89,130 @@ import org.opensearch.sql.opensearch.storage.serde.RelJsonSerializer;
 @RequiredArgsConstructor
 public class CalciteScriptEngine implements ScriptEngine {
 
-  private final RelJsonSerializer relJsonSerializer;
+    private final RelJsonSerializer relJsonSerializer;
 
-  public CalciteScriptEngine(RelOptCluster relOptCluster) {
-    this.relJsonSerializer = new RelJsonSerializer(relOptCluster);
-  }
-
-  /** Expression script language name. */
-  public static final String EXPRESSION_LANG_NAME = "opensearch_calcite_expression";
-
-  /** All supported script contexts and function to create factory from expression. */
-  private static final Map<
-          ScriptContext<?>, BiFunction<Function1<DataContext, Object[]>, RelDataType, Object>>
-      CONTEXTS =
-          new ImmutableMap.Builder<
-                  ScriptContext<?>,
-                  BiFunction<Function1<DataContext, Object[]>, RelDataType, Object>>()
-              .put(FilterScript.CONTEXT, CalciteFilterScriptFactory::new)
-              .put(AggregationScript.CONTEXT, CalciteAggregationScriptFactory::new)
-              .put(NumberSortScript.CONTEXT, CalciteNumberSortScriptFactory::new)
-              .put(StringSortScript.CONTEXT, CalciteStringSortScriptFactory::new)
-              .put(FieldScript.CONTEXT, CalciteFieldScriptFactory::new)
-              .build();
-
-  @Override
-  public String getType() {
-    return EXPRESSION_LANG_NAME;
-  }
-
-  @Override
-  public <T> T compile(
-      String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> options) {
-    RexNode rexNode = relJsonSerializer.deserialize(scriptCode);
-
-    RexToLixTranslator.InputGetter getter =
-        (blockBuilder, i, type) -> {
-          throw new UnsupportedScriptException(
-              "[BUG]There shouldn't be RexInputRef in the RexNode.");
-        };
-    String code =
-        CalciteScriptEngine.translate(
-            relJsonSerializer.getCluster().getRexBuilder(),
-            List.of(rexNode),
-            getter,
-            new RelRecordType(List.of()));
-
-    Function1<DataContext, Object[]> function =
-        CalciteClassLoaderHelper.withCalciteClassLoader(
-            () -> new RexExecutable(code, "generated Rex code").getFunction(),
-            CalciteScriptEngine.class);
-
-    if (CONTEXTS.containsKey(context)) {
-      return context.factoryClazz.cast(CONTEXTS.get(context).apply(function, rexNode.getType()));
-    }
-    throw new IllegalStateException(
-        String.format(
-            "Script context is currently not supported: "
-                + "all supported contexts [%s], given context [%s] ",
-            CONTEXTS, context));
-  }
-
-  @Override
-  public Set<ScriptContext<?>> getSupportedContexts() {
-    return CONTEXTS.keySet();
-  }
-
-  public static final class UnsupportedScriptException extends RuntimeException {
-
-    public UnsupportedScriptException(String message) {
-      super(message);
+    public CalciteScriptEngine(RelOptCluster relOptCluster) {
+        this.relJsonSerializer = new RelJsonSerializer(relOptCluster);
     }
 
-    public UnsupportedScriptException(Throwable cause) {
-      super(cause);
-    }
-  }
+    /**
+     * Expression script language name.
+     */
+    public static final String EXPRESSION_LANG_NAME = "opensearch_calcite_expression";
 
-  public static class ScriptDataContext implements DataContext {
+    /**
+     * All supported script contexts and function to create factory from expression.
+     */
+    private static final Map<ScriptContext<?>, BiFunction<Function1<DataContext, Object[]>, RelDataType, Object>> CONTEXTS = new ImmutableMap.Builder<ScriptContext<?>, BiFunction<Function1<DataContext, Object[]>, RelDataType, Object>>().put(FilterScript.CONTEXT, CalciteFilterScriptFactory::new).put(AggregationScript.CONTEXT, CalciteAggregationScriptFactory::new).put(NumberSortScript.CONTEXT, CalciteNumberSortScriptFactory::new).put(StringSortScript.CONTEXT, CalciteStringSortScriptFactory::new).put(FieldScript.CONTEXT, CalciteFieldScriptFactory::new).build();
 
-    private final Map<String, ScriptDocValues<?>> docProvider;
-    private final SourceLookup sourceLookup;
-    private final long utcTimestamp;
-    private final List<Source> sources;
-    private final List<Object> digests;
-    private final Map<String, Integer> parameterToIndex;
-
-    public ScriptDataContext(
-        Map<String, ScriptDocValues<?>> docProvider,
-        SourceLookup sourceLookup,
-        Map<String, Object> params,
-        Map<String, Integer> parameterToIndex) {
-      this.docProvider = docProvider;
-      this.sourceLookup = sourceLookup;
-      this.utcTimestamp = (long) params.get(Variable.UTC_TIMESTAMP.camelName);
-      this.sources = ((List<Integer>) params.get(SOURCES)).stream().map(Source::fromValue).toList();
-      this.digests = (List<Object>) params.get(DIGESTS);
-      this.parameterToIndex = parameterToIndex;
+    @Override
+    public String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public @Nullable SchemaPlus getRootSchema() {
-      return null;
+    public <T> T compile(String scriptName, String scriptCode, ScriptContext<T> context, Map<String, String> options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public JavaTypeFactory getTypeFactory() {
-      return null;
+    public Set<ScriptContext<?>> getSupportedContexts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public QueryProvider getQueryProvider() {
-      return null;
+    public static final class UnsupportedScriptException extends RuntimeException {
+
+        public UnsupportedScriptException(String message) {
+            super(message);
+        }
+
+        public UnsupportedScriptException(Throwable cause) {
+            super(cause);
+        }
     }
 
-    @Override
-    public Object get(String name) {
-      // UTC_TIMESTAMP is a special variable used for some time related functions.
-      if (Variable.UTC_TIMESTAMP.camelName.equals(name)) return this.utcTimestamp;
+    public static class ScriptDataContext implements DataContext {
 
-      try {
-        int index = parameterToIndex.get(name);
-        return switch (sources.get(index)) {
-          case DOC_VALUE -> getFromDocValue((String) digests.get(index));
-          case SOURCE -> getFromSource((String) digests.get(index));
-          case LITERAL -> digests.get(index);
-        };
-      } catch (Exception e) {
-        throw new IllegalStateException("Failed to get value for parameter " + name);
-      }
+        private final Map<String, ScriptDocValues<?>> docProvider;
+
+        private final SourceLookup sourceLookup;
+
+        private final long utcTimestamp;
+
+        private final List<Source> sources;
+
+        private final List<Object> digests;
+
+        private final Map<String, Integer> parameterToIndex;
+
+        public ScriptDataContext(Map<String, ScriptDocValues<?>> docProvider, SourceLookup sourceLookup, Map<String, Object> params, Map<String, Integer> parameterToIndex) {
+            this.docProvider = docProvider;
+            this.sourceLookup = sourceLookup;
+            this.utcTimestamp = (long) params.get(Variable.UTC_TIMESTAMP.camelName);
+            this.sources = ((List<Integer>) params.get(SOURCES)).stream().map(Source::fromValue).toList();
+            this.digests = (List<Object>) params.get(DIGESTS);
+            this.parameterToIndex = parameterToIndex;
+        }
+
+        @Override
+        @Nullable
+        public SchemaPlus getRootSchema() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public JavaTypeFactory getTypeFactory() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public QueryProvider getQueryProvider() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Object get(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Object getFromDocValue(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Object getFromSource(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public Object getFromDocValue(String name) {
-      ScriptDocValues<?> docValue = this.docProvider.get(name);
-      if (docValue == null || docValue.isEmpty()) {
-        return null; // No way to differentiate null and missing from doc value
-      }
+    @Getter
+    public enum Source {
 
-      Object value = docValue.get(0);
-      if (value instanceof ChronoZonedDateTime) {
-        // We store timestamp as string in the current implementation with Calcite.
-        // And the string should have the format defined in ExprTimestampValue
-        // TODO: should we change to store timestamp as Instant in the future.
-        return new ExprTimestampValue(((ChronoZonedDateTime<?>) value).toInstant()).value();
-      }
-      return value;
+        DOC_VALUE(0), SOURCE(1), LITERAL(2);
+
+        private final int value;
+
+        Source(int value) {
+            this.value = value;
+        }
+
+        private static final Map<Integer, Source> VALUE_TO_SOURCE = new HashMap<>();
+
+        static {
+            for (Source source : Source.values()) {
+                VALUE_TO_SOURCE.put(source.value, source);
+            }
+        }
+
+        public static Source fromValue(int value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    public Object getFromSource(String name) {
-      return this.sourceLookup.get(name);
+    /**
+     * This function is copied from Calcite RexExecutorImpl It's used to compile RexNode expression to
+     * java code string.
+     */
+    public static String translate(RexBuilder rexBuilder, List<RexNode> constExps, RexToLixTranslator.InputGetter getter, RelDataType rowType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  @Getter
-  public enum Source {
-    DOC_VALUE(0),
-    SOURCE(1),
-    LITERAL(2);
-
-    private final int value;
-
-    Source(int value) {
-      this.value = value;
-    }
-
-    private static final Map<Integer, Source> VALUE_TO_SOURCE = new HashMap<>();
-
-    static {
-      for (Source source : Source.values()) {
-        VALUE_TO_SOURCE.put(source.value, source);
-      }
-    }
-
-    public static Source fromValue(int value) {
-      Source source = VALUE_TO_SOURCE.get(value);
-      if (source == null) {
-        throw new IllegalArgumentException("No Source with value: " + value);
-      }
-      return source;
-    }
-  }
-
-  /**
-   * This function is copied from Calcite RexExecutorImpl It's used to compile RexNode expression to
-   * java code string.
-   */
-  public static String translate(
-      RexBuilder rexBuilder,
-      List<RexNode> constExps,
-      RexToLixTranslator.InputGetter getter,
-      RelDataType rowType) {
-    RexProgramBuilder programBuilder = new RexProgramBuilder(rowType, rexBuilder);
-    java.util.Iterator var5 = constExps.iterator();
-
-    while (var5.hasNext()) {
-      RexNode node = (RexNode) var5.next();
-      programBuilder.addProject(node, "c" + programBuilder.getProjectList().size());
-    }
-
-    RelDataTypeFactory typeFactory = rexBuilder.getTypeFactory();
-    JavaTypeFactory javaTypeFactory =
-        typeFactory instanceof JavaTypeFactory
-            ? (JavaTypeFactory) typeFactory
-            : new JavaTypeFactoryImpl(typeFactory.getTypeSystem());
-    BlockBuilder blockBuilder = new BlockBuilder();
-    ParameterExpression root0_ = Expressions.parameter(Object.class, "root0");
-    ParameterExpression root_ = DataContext.ROOT;
-    blockBuilder.add(
-        Expressions.declare(16, root_, Expressions.convert_(root0_, DataContext.class)));
-    SqlConformance conformance = SqlConformanceEnum.DEFAULT;
-    RexProgram program = programBuilder.getProgram();
-    List<org.apache.calcite.linq4j.tree.Expression> expressions =
-        RexToLixTranslator.translateProjects(
-            program,
-            (JavaTypeFactory) javaTypeFactory,
-            conformance,
-            blockBuilder,
-            (BlockBuilder) null,
-            (PhysType) null,
-            root_,
-            getter,
-            (Function1) null);
-    blockBuilder.add(
-        Expressions.return_(
-            (LabelTarget) null, Expressions.newArrayInit(Object[].class, expressions)));
-    MethodDeclaration methodDecl =
-        Expressions.methodDecl(
-            1,
-            Object[].class,
-            BuiltInMethod.FUNCTION1_APPLY.method.getName(),
-            ImmutableList.of(root0_),
-            blockBuilder.toBlock());
-    String code = Expressions.toString(methodDecl);
-    if ((Boolean) CalciteSystemProperty.DEBUG.value()) {
-      Util.debugCode(System.out, code);
-    }
-
-    return code;
-  }
 }

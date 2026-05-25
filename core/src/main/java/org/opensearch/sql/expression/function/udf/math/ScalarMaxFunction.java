@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.math;
 
 import java.util.Arrays;
@@ -26,42 +25,36 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  */
 public class ScalarMaxFunction extends ImplementorUDF {
 
-  public ScalarMaxFunction() {
-    super(new MaxImplementor(), NullPolicy.ALL);
-  }
-
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return opBinding -> opBinding.getTypeFactory().createSqlType(SqlTypeName.ANY);
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return null;
-  }
-
-  public static class MaxImplementor implements NotNullImplementor {
+    public ScalarMaxFunction() {
+        super(new MaxImplementor(), NullPolicy.ALL);
+    }
 
     @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.call(
-          MaxImplementor.class, "max", Expressions.newArrayInit(Object.class, translatedOperands));
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public static Object max(Object[] args) {
-      return findMax(args);
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static Object findMax(Object[] args) {
-      if (args == null) {
-        return null;
-      }
+    public static class MaxImplementor implements NotNullImplementor {
 
-      return Arrays.stream(args)
-          .filter(Objects::nonNull)
-          .max(MixedTypeComparator.INSTANCE)
-          .orElse(null);
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public static Object max(Object[] args) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private static Object findMax(Object[] args) {
+            if (args == null) {
+                return null;
+            }
+            return Arrays.stream(args).filter(Objects::nonNull).max(MixedTypeComparator.INSTANCE).orElse(null);
+        }
     }
-  }
 }

@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.aggregation;
 
 import static org.opensearch.sql.data.type.ExprCoreType.ARRAY;
@@ -18,7 +17,6 @@ import static org.opensearch.sql.expression.aggregation.StdDevAggregator.stddevP
 import static org.opensearch.sql.expression.aggregation.StdDevAggregator.stddevSample;
 import static org.opensearch.sql.expression.aggregation.VarianceAggregator.variancePopulation;
 import static org.opensearch.sql.expression.aggregation.VarianceAggregator.varianceSample;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import java.util.Collections;
@@ -41,241 +39,71 @@ import org.opensearch.sql.expression.function.FunctionSignature;
  */
 @UtilityClass
 public class AggregatorFunctions {
-  /**
-   * Register Aggregation Function.
-   *
-   * @param repository {@link BuiltinFunctionRepository}.
-   */
-  public static void register(BuiltinFunctionRepository repository) {
-    repository.register(avg());
-    repository.register(sum());
-    repository.register(count());
-    repository.register(min());
-    repository.register(max());
-    repository.register(varSamp());
-    repository.register(varPop());
-    repository.register(stddevSamp());
-    repository.register(stddevPop());
-    repository.register(take());
-    repository.register(percentileApprox());
-  }
 
-  private static DefaultFunctionResolver avg() {
-    FunctionName functionName = BuiltinFunctionName.AVG.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> new AvgAggregator(arguments, DOUBLE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DATE)),
-                (functionProperties, arguments) -> new AvgAggregator(arguments, DATE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIME)),
-                (functionProperties, arguments) -> new AvgAggregator(arguments, TIME))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)),
-                (functionProperties, arguments) -> new AvgAggregator(arguments, TIMESTAMP))
-            .build());
-  }
+    /**
+     * Register Aggregation Function.
+     *
+     * @param repository {@link BuiltinFunctionRepository}.
+     */
+    public static void register(BuiltinFunctionRepository repository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static DefaultFunctionResolver count() {
-    FunctionName functionName = BuiltinFunctionName.COUNT.getName();
-    DefaultFunctionResolver functionResolver =
-        new DefaultFunctionResolver(
-            functionName,
-            ExprCoreType.coreTypes().stream()
-                .collect(
-                    Collectors.toMap(
-                        type ->
-                            new FunctionSignature(functionName, Collections.singletonList(type)),
-                        type ->
-                            (functionProperties, arguments) ->
-                                new CountAggregator(arguments, LONG))));
-    return functionResolver;
-  }
+    private static DefaultFunctionResolver avg() {
+        FunctionName functionName = BuiltinFunctionName.AVG.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> new AvgAggregator(arguments, DOUBLE)).put(new FunctionSignature(functionName, Collections.singletonList(DATE)), (functionProperties, arguments) -> new AvgAggregator(arguments, DATE)).put(new FunctionSignature(functionName, Collections.singletonList(TIME)), (functionProperties, arguments) -> new AvgAggregator(arguments, TIME)).put(new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)), (functionProperties, arguments) -> new AvgAggregator(arguments, TIMESTAMP)).build());
+    }
 
-  private static DefaultFunctionResolver sum() {
-    FunctionName functionName = BuiltinFunctionName.SUM.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(INTEGER)),
-                (functionProperties, arguments) -> new SumAggregator(arguments, INTEGER))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(LONG)),
-                (functionProperties, arguments) -> new SumAggregator(arguments, LONG))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(FLOAT)),
-                (functionProperties, arguments) -> new SumAggregator(arguments, FLOAT))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> new SumAggregator(arguments, DOUBLE))
-            .build());
-  }
+    private static DefaultFunctionResolver count() {
+        FunctionName functionName = BuiltinFunctionName.COUNT.getName();
+        DefaultFunctionResolver functionResolver = new DefaultFunctionResolver(functionName, ExprCoreType.coreTypes().stream().collect(Collectors.toMap(type -> new FunctionSignature(functionName, Collections.singletonList(type)), type -> (functionProperties, arguments) -> new CountAggregator(arguments, LONG))));
+        return functionResolver;
+    }
 
-  private static DefaultFunctionResolver min() {
-    FunctionName functionName = BuiltinFunctionName.MIN.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(INTEGER)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, INTEGER))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(LONG)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, LONG))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(FLOAT)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, FLOAT))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, DOUBLE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(STRING)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, STRING))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DATE)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, DATE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIME)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, TIME))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)),
-                (functionProperties, arguments) -> new MinAggregator(arguments, TIMESTAMP))
-            .build());
-  }
+    private static DefaultFunctionResolver sum() {
+        FunctionName functionName = BuiltinFunctionName.SUM.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(INTEGER)), (functionProperties, arguments) -> new SumAggregator(arguments, INTEGER)).put(new FunctionSignature(functionName, Collections.singletonList(LONG)), (functionProperties, arguments) -> new SumAggregator(arguments, LONG)).put(new FunctionSignature(functionName, Collections.singletonList(FLOAT)), (functionProperties, arguments) -> new SumAggregator(arguments, FLOAT)).put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> new SumAggregator(arguments, DOUBLE)).build());
+    }
 
-  private static DefaultFunctionResolver max() {
-    FunctionName functionName = BuiltinFunctionName.MAX.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(INTEGER)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, INTEGER))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(LONG)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, LONG))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(FLOAT)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, FLOAT))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, DOUBLE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(STRING)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, STRING))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DATE)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, DATE))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIME)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, TIME))
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)),
-                (functionProperties, arguments) -> new MaxAggregator(arguments, TIMESTAMP))
-            .build());
-  }
+    private static DefaultFunctionResolver min() {
+        FunctionName functionName = BuiltinFunctionName.MIN.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(INTEGER)), (functionProperties, arguments) -> new MinAggregator(arguments, INTEGER)).put(new FunctionSignature(functionName, Collections.singletonList(LONG)), (functionProperties, arguments) -> new MinAggregator(arguments, LONG)).put(new FunctionSignature(functionName, Collections.singletonList(FLOAT)), (functionProperties, arguments) -> new MinAggregator(arguments, FLOAT)).put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> new MinAggregator(arguments, DOUBLE)).put(new FunctionSignature(functionName, Collections.singletonList(STRING)), (functionProperties, arguments) -> new MinAggregator(arguments, STRING)).put(new FunctionSignature(functionName, Collections.singletonList(DATE)), (functionProperties, arguments) -> new MinAggregator(arguments, DATE)).put(new FunctionSignature(functionName, Collections.singletonList(TIME)), (functionProperties, arguments) -> new MinAggregator(arguments, TIME)).put(new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)), (functionProperties, arguments) -> new MinAggregator(arguments, TIMESTAMP)).build());
+    }
 
-  private static DefaultFunctionResolver varSamp() {
-    FunctionName functionName = BuiltinFunctionName.VARSAMP.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> varianceSample(arguments, DOUBLE))
-            .build());
-  }
+    private static DefaultFunctionResolver max() {
+        FunctionName functionName = BuiltinFunctionName.MAX.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(INTEGER)), (functionProperties, arguments) -> new MaxAggregator(arguments, INTEGER)).put(new FunctionSignature(functionName, Collections.singletonList(LONG)), (functionProperties, arguments) -> new MaxAggregator(arguments, LONG)).put(new FunctionSignature(functionName, Collections.singletonList(FLOAT)), (functionProperties, arguments) -> new MaxAggregator(arguments, FLOAT)).put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> new MaxAggregator(arguments, DOUBLE)).put(new FunctionSignature(functionName, Collections.singletonList(STRING)), (functionProperties, arguments) -> new MaxAggregator(arguments, STRING)).put(new FunctionSignature(functionName, Collections.singletonList(DATE)), (functionProperties, arguments) -> new MaxAggregator(arguments, DATE)).put(new FunctionSignature(functionName, Collections.singletonList(TIME)), (functionProperties, arguments) -> new MaxAggregator(arguments, TIME)).put(new FunctionSignature(functionName, Collections.singletonList(TIMESTAMP)), (functionProperties, arguments) -> new MaxAggregator(arguments, TIMESTAMP)).build());
+    }
 
-  private static DefaultFunctionResolver varPop() {
-    FunctionName functionName = BuiltinFunctionName.VARPOP.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> variancePopulation(arguments, DOUBLE))
-            .build());
-  }
+    private static DefaultFunctionResolver varSamp() {
+        FunctionName functionName = BuiltinFunctionName.VARSAMP.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> varianceSample(arguments, DOUBLE)).build());
+    }
 
-  private static DefaultFunctionResolver stddevSamp() {
-    FunctionName functionName = BuiltinFunctionName.STDDEV_SAMP.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> stddevSample(arguments, DOUBLE))
-            .build());
-  }
+    private static DefaultFunctionResolver varPop() {
+        FunctionName functionName = BuiltinFunctionName.VARPOP.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> variancePopulation(arguments, DOUBLE)).build());
+    }
 
-  private static DefaultFunctionResolver stddevPop() {
-    FunctionName functionName = BuiltinFunctionName.STDDEV_POP.getName();
-    return new DefaultFunctionResolver(
-        functionName,
-        new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-            .put(
-                new FunctionSignature(functionName, Collections.singletonList(DOUBLE)),
-                (functionProperties, arguments) -> stddevPopulation(arguments, DOUBLE))
-            .build());
-  }
+    private static DefaultFunctionResolver stddevSamp() {
+        FunctionName functionName = BuiltinFunctionName.STDDEV_SAMP.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> stddevSample(arguments, DOUBLE)).build());
+    }
 
-  private static DefaultFunctionResolver take() {
-    FunctionName functionName = BuiltinFunctionName.TAKE.getName();
-    DefaultFunctionResolver functionResolver =
-        new DefaultFunctionResolver(
-            functionName,
-            new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(STRING, INTEGER)),
-                    (functionProperties, arguments) -> new TakeAggregator(arguments, ARRAY))
-                .build());
-    return functionResolver;
-  }
+    private static DefaultFunctionResolver stddevPop() {
+        FunctionName functionName = BuiltinFunctionName.STDDEV_POP.getName();
+        return new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, Collections.singletonList(DOUBLE)), (functionProperties, arguments) -> stddevPopulation(arguments, DOUBLE)).build());
+    }
 
-  private static DefaultFunctionResolver percentileApprox() {
-    FunctionName functionName = BuiltinFunctionName.PERCENTILE_APPROX.getName();
-    DefaultFunctionResolver functionResolver =
-        new DefaultFunctionResolver(
-            functionName,
-            new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>()
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(INTEGER, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, INTEGER))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(INTEGER, DOUBLE, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, INTEGER))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(LONG, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, LONG))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(LONG, DOUBLE, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, LONG))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(FLOAT, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, FLOAT))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(FLOAT, DOUBLE, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, FLOAT))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(DOUBLE, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, DOUBLE))
-                .put(
-                    new FunctionSignature(functionName, ImmutableList.of(DOUBLE, DOUBLE, DOUBLE)),
-                    (functionProperties, arguments) ->
-                        PercentileApproximateAggregator.percentileApprox(arguments, DOUBLE))
-                .build());
-    return functionResolver;
-  }
+    private static DefaultFunctionResolver take() {
+        FunctionName functionName = BuiltinFunctionName.TAKE.getName();
+        DefaultFunctionResolver functionResolver = new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, ImmutableList.of(STRING, INTEGER)), (functionProperties, arguments) -> new TakeAggregator(arguments, ARRAY)).build());
+        return functionResolver;
+    }
+
+    private static DefaultFunctionResolver percentileApprox() {
+        FunctionName functionName = BuiltinFunctionName.PERCENTILE_APPROX.getName();
+        DefaultFunctionResolver functionResolver = new DefaultFunctionResolver(functionName, new ImmutableMap.Builder<FunctionSignature, FunctionBuilder>().put(new FunctionSignature(functionName, ImmutableList.of(INTEGER, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, INTEGER)).put(new FunctionSignature(functionName, ImmutableList.of(INTEGER, DOUBLE, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, INTEGER)).put(new FunctionSignature(functionName, ImmutableList.of(LONG, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, LONG)).put(new FunctionSignature(functionName, ImmutableList.of(LONG, DOUBLE, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, LONG)).put(new FunctionSignature(functionName, ImmutableList.of(FLOAT, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, FLOAT)).put(new FunctionSignature(functionName, ImmutableList.of(FLOAT, DOUBLE, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, FLOAT)).put(new FunctionSignature(functionName, ImmutableList.of(DOUBLE, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, DOUBLE)).put(new FunctionSignature(functionName, ImmutableList.of(DOUBLE, DOUBLE, DOUBLE)), (functionProperties, arguments) -> PercentileApproximateAggregator.percentileApprox(arguments, DOUBLE)).build());
+        return functionResolver;
+    }
 }

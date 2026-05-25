@@ -2,12 +2,10 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.condition;
 
 import static org.opensearch.sql.calcite.utils.UserDefinedFunctionUtils.prependFunctionProperties;
 import static org.opensearch.sql.utils.DateTimeUtils.getRelativeZonedDateTime;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZonedDateTime;
@@ -30,42 +28,30 @@ import org.opensearch.sql.expression.function.ImplementorUDF;
 import org.opensearch.sql.expression.function.UDFOperandMetadata;
 
 public class LatestFunction extends ImplementorUDF {
-  public LatestFunction() {
-    super(new LatestFunction.LatestImplementor(), NullPolicy.ANY);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.BOOLEAN;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.STRING_TIMESTAMP;
-  }
-
-  public static class LatestImplementor implements NotNullImplementor {
-    @Override
-    public Expression implement(
-        RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
-      List<RelDataType> types = rexCall.getOperands().stream().map(RexNode::getType).toList();
-      return Expressions.call(
-          LatestFunction.class,
-          "latest",
-          prependFunctionProperties(
-              UserDefinedFunctionUtils.convertToExprValues(list, types), rexToLixTranslator));
+    public LatestFunction() {
+        super(new LatestFunction.LatestImplementor(), NullPolicy.ANY);
     }
-  }
 
-  public static Boolean latest(Object... inputs) {
-    String expression = ((ExprValue) inputs[1]).stringValue();
-    Instant candidate = ((ExprValue) inputs[2]).timestampValue();
-    FunctionProperties functionProperties = (FunctionProperties) inputs[0];
-    Clock clock = functionProperties.getQueryStartClock();
-    ZonedDateTime candidateDatetime = ZonedDateTime.ofInstant(candidate, clock.getZone());
-    ZonedDateTime latest =
-        getRelativeZonedDateTime(
-            expression, ZonedDateTime.ofInstant(clock.instant(), clock.getZone()));
-    return !latest.isBefore(candidateDatetime);
-  }
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class LatestImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator rexToLixTranslator, RexCall rexCall, List<Expression> list) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Boolean latest(Object... inputs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

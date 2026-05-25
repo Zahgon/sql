@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.planner.physical;
 
 import com.google.common.collect.ImmutableMap;
@@ -20,81 +19,87 @@ import org.opensearch.sql.expression.window.WindowDefinition;
 import org.opensearch.sql.expression.window.WindowFunctionExpression;
 import org.opensearch.sql.expression.window.frame.WindowFrame;
 
-/** Physical operator for window function computation. */
+/**
+ * Physical operator for window function computation.
+ */
 @EqualsAndHashCode(callSuper = false)
 @ToString
 public class WindowOperator extends PhysicalPlan {
-  @Getter private final PhysicalPlan input;
 
-  @Getter private final NamedExpression windowFunction;
+    @Getter
+    private final PhysicalPlan input;
 
-  @Getter private final WindowDefinition windowDefinition;
+    @Getter
+    private final NamedExpression windowFunction;
 
-  @EqualsAndHashCode.Exclude @ToString.Exclude private final WindowFrame windowFrame;
+    @Getter
+    private final WindowDefinition windowDefinition;
 
-  /**
-   * Peeking iterator that can peek next element which is required by window frame such as peer
-   * frame to prefetch all rows related to same peer (of same sorting key).
-   */
-  @EqualsAndHashCode.Exclude @ToString.Exclude
-  private final PeekingIterator<ExprValue> peekingIterator;
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private final WindowFrame windowFrame;
 
-  /**
-   * Initialize window operator.
-   *
-   * @param input child operator
-   * @param windowFunction window function
-   * @param windowDefinition window definition
-   */
-  public WindowOperator(
-      PhysicalPlan input, NamedExpression windowFunction, WindowDefinition windowDefinition) {
-    this.input = input;
-    this.windowFunction = windowFunction;
-    this.windowDefinition = windowDefinition;
-    this.windowFrame = createWindowFrame();
-    this.peekingIterator = Iterators.peekingIterator(input);
-  }
+    /**
+     * Peeking iterator that can peek next element which is required by window frame such as peer
+     * frame to prefetch all rows related to same peer (of same sorting key).
+     */
+    @EqualsAndHashCode.Exclude
+    @ToString.Exclude
+    private final PeekingIterator<ExprValue> peekingIterator;
 
-  @Override
-  public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
-    return visitor.visitWindow(this, context);
-  }
+    /**
+     * Initialize window operator.
+     *
+     * @param input child operator
+     * @param windowFunction window function
+     * @param windowDefinition window definition
+     */
+    public WindowOperator(PhysicalPlan input, NamedExpression windowFunction, WindowDefinition windowDefinition) {
+        this.input = input;
+        this.windowFunction = windowFunction;
+        this.windowDefinition = windowDefinition;
+        this.windowFrame = createWindowFrame();
+        this.peekingIterator = Iterators.peekingIterator(input);
+    }
 
-  @Override
-  public List<PhysicalPlan> getChild() {
-    return Collections.singletonList(input);
-  }
+    @Override
+    public <R, C> R accept(PhysicalPlanNodeVisitor<R, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean hasNext() {
-    return peekingIterator.hasNext() || windowFrame.hasNext();
-  }
+    @Override
+    public List<PhysicalPlan> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ExprValue next() {
-    windowFrame.load(peekingIterator);
-    return enrichCurrentRowByWindowFunctionResult();
-  }
+    @Override
+    public boolean hasNext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private WindowFrame createWindowFrame() {
-    return ((WindowFunctionExpression) windowFunction.getDelegated())
-        .createWindowFrame(windowDefinition);
-  }
+    @Override
+    public ExprValue next() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private ExprValue enrichCurrentRowByWindowFunctionResult() {
-    ImmutableMap.Builder<String, ExprValue> mapBuilder = new ImmutableMap.Builder<>();
-    preserveAllOriginalColumns(mapBuilder);
-    addWindowFunctionResultColumn(mapBuilder);
-    return ExprTupleValue.fromExprValueMap(mapBuilder.build());
-  }
+    private WindowFrame createWindowFrame() {
+        return ((WindowFunctionExpression) windowFunction.getDelegated()).createWindowFrame(windowDefinition);
+    }
 
-  private void preserveAllOriginalColumns(ImmutableMap.Builder<String, ExprValue> mapBuilder) {
-    ExprValue inputValue = windowFrame.current();
-    inputValue.tupleValue().forEach(mapBuilder::put);
-  }
+    private ExprValue enrichCurrentRowByWindowFunctionResult() {
+        ImmutableMap.Builder<String, ExprValue> mapBuilder = new ImmutableMap.Builder<>();
+        preserveAllOriginalColumns(mapBuilder);
+        addWindowFunctionResultColumn(mapBuilder);
+        return ExprTupleValue.fromExprValueMap(mapBuilder.build());
+    }
 
-  private void addWindowFunctionResultColumn(ImmutableMap.Builder<String, ExprValue> mapBuilder) {
-    ExprValue exprValue = windowFunction.valueOf(windowFrame);
-    mapBuilder.put(windowFunction.getName(), exprValue);
-  }
+    private void preserveAllOriginalColumns(ImmutableMap.Builder<String, ExprValue> mapBuilder) {
+        ExprValue inputValue = windowFrame.current();
+        inputValue.tupleValue().forEach(mapBuilder::put);
+    }
+
+    private void addWindowFunctionResultColumn(ImmutableMap.Builder<String, ExprValue> mapBuilder) {
+        ExprValue exprValue = windowFunction.valueOf(windowFrame);
+        mapBuilder.put(windowFunction.getName(), exprValue);
+    }
 }

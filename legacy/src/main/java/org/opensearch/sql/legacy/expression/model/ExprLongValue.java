@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.legacy.expression.model;
 
 import lombok.EqualsAndHashCode;
@@ -11,20 +10,21 @@ import lombok.RequiredArgsConstructor;
 @EqualsAndHashCode
 @RequiredArgsConstructor
 public class ExprLongValue implements ExprValue {
-  private final Long value;
 
-  @Override
-  public Object value() {
-    return value;
-  }
+    private final Long value;
 
-  @Override
-  public ExprValueKind kind() {
-    return ExprValueKind.LONG_VALUE;
-  }
+    @Override
+    public Object value() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return value.toString();
-  }
+    @Override
+    public ExprValueKind kind() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

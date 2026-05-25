@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.opensearch.storage.script.aggregation;
 
 import static java.time.temporal.ChronoUnit.MILLIS;
-
 import java.time.LocalTime;
 import java.util.Map;
 import lombok.EqualsAndHashCode;
@@ -21,49 +19,36 @@ import org.opensearch.sql.expression.env.Environment;
 import org.opensearch.sql.opensearch.data.type.OpenSearchDataType;
 import org.opensearch.sql.opensearch.storage.script.core.ExpressionScript;
 
-/** Aggregation expression script that executed on each document. */
+/**
+ * Aggregation expression script that executed on each document.
+ */
 @EqualsAndHashCode(callSuper = false)
 public class ExpressionAggregationScript extends AggregationScript {
 
-  /** Expression Script. */
-  private final ExpressionScript expressionScript;
+    /**
+     * Expression Script.
+     */
+    private final ExpressionScript expressionScript;
 
-  /** Constructor of ExpressionAggregationScript. */
-  public ExpressionAggregationScript(
-      Expression expression,
-      SearchLookup lookup,
-      LeafReaderContext context,
-      Map<String, Object> params) {
-    super(params, lookup, context);
-    this.expressionScript = new ExpressionScript(expression);
-  }
-
-  @Override
-  public Object execute() {
-    var expr = expressionScript.execute(this::getDoc, this::evaluateExpression);
-    if (expr.type() instanceof OpenSearchDataType) {
-      return expr.value();
+    /**
+     * Constructor of ExpressionAggregationScript.
+     */
+    public ExpressionAggregationScript(Expression expression, SearchLookup lookup, LeafReaderContext context, Map<String, Object> params) {
+        super(params, lookup, context);
+        this.expressionScript = new ExpressionScript(expression);
     }
-    switch ((ExprCoreType) expr.type()) {
-      case TIME:
-        // Can't get timestamp from `ExprTimeValue`
-        return MILLIS.between(LocalTime.MIN, expr.timeValue());
-      case DATE:
-      case TIMESTAMP:
-        return expr.timestampValue().toEpochMilli();
-      default:
-        return expr.value();
-    }
-  }
 
-  private ExprValue evaluateExpression(
-      Expression expression, Environment<Expression, ExprValue> valueEnv) {
-    ExprValue result = expression.valueOf(valueEnv);
-
-    // The missing value is treated as null value in doc_value, so we can't distinguish with them.
-    if (result.isNull()) {
-      return ExprNullValue.of();
+    @Override
+    public Object execute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return result;
-  }
+
+    private ExprValue evaluateExpression(Expression expression, Environment<Expression, ExprValue> valueEnv) {
+        ExprValue result = expression.valueOf(valueEnv);
+        // The missing value is treated as null value in doc_value, so we can't distinguish with them.
+        if (result.isNull()) {
+            return ExprNullValue.of();
+        }
+        return result;
+    }
 }

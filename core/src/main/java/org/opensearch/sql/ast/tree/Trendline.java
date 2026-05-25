@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.tree;
 
 import com.google.common.collect.ImmutableList;
@@ -23,50 +22,53 @@ import org.opensearch.sql.ast.expression.UnresolvedExpression;
 @EqualsAndHashCode(callSuper = false)
 public class Trendline extends UnresolvedPlan {
 
-  private UnresolvedPlan child;
-  private final Optional<Field> sortByField;
-  private final List<TrendlineComputation> computations;
+    private UnresolvedPlan child;
 
-  @Override
-  public Trendline attach(UnresolvedPlan child) {
-    this.child = child;
-    return this;
-  }
+    private final Optional<Field> sortByField;
 
-  @Override
-  public List<? extends Node> getChild() {
-    return this.child == null ? ImmutableList.of() : ImmutableList.of(this.child);
-  }
+    private final List<TrendlineComputation> computations;
 
-  @Override
-  public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
-    return visitor.visitTrendline(this, context);
-  }
-
-  @Getter
-  public static class TrendlineComputation extends UnresolvedExpression {
-
-    private final Integer numberOfDataPoints;
-    private final Field dataField;
-    private final String alias;
-    private final TrendlineType computationType;
-
-    public TrendlineComputation(
-        Integer numberOfDataPoints, Field dataField, String alias, TrendlineType computationType) {
-      this.numberOfDataPoints = numberOfDataPoints;
-      this.dataField = dataField;
-      this.alias = alias;
-      this.computationType = computationType;
+    @Override
+    public Trendline attach(UnresolvedPlan child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
-      return nodeVisitor.visitTrendlineComputation(this, context);
+    public List<? extends Node> getChild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public enum TrendlineType {
-    SMA,
-    WMA
-  }
+    @Override
+    public <T, C> T accept(AbstractNodeVisitor<T, C> visitor, C context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Getter
+    public static class TrendlineComputation extends UnresolvedExpression {
+
+        private final Integer numberOfDataPoints;
+
+        private final Field dataField;
+
+        private final String alias;
+
+        private final TrendlineType computationType;
+
+        public TrendlineComputation(Integer numberOfDataPoints, Field dataField, String alias, TrendlineType computationType) {
+            this.numberOfDataPoints = numberOfDataPoints;
+            this.dataField = dataField;
+            this.alias = alias;
+            this.computationType = computationType;
+        }
+
+        @Override
+        public <R, C> R accept(AbstractNodeVisitor<R, C> nodeVisitor, C context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public enum TrendlineType {
+
+        SMA, WMA
+    }
 }

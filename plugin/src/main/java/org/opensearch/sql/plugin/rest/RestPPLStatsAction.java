@@ -2,11 +2,9 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.plugin.rest;
 
 import static org.opensearch.core.rest.RestStatus.INTERNAL_SERVER_ERROR;
-
 import com.google.common.collect.ImmutableList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -26,58 +24,39 @@ import org.opensearch.sql.legacy.executor.format.ErrorMessageFactory;
 import org.opensearch.sql.legacy.metrics.Metrics;
 import org.opensearch.transport.client.node.NodeClient;
 
-/** PPL Node level status. */
+/**
+ * PPL Node level status.
+ */
 public class RestPPLStatsAction extends BaseRestHandler {
 
-  private static final Logger LOG = LogManager.getLogger(RestPPLStatsAction.class);
+    private static final Logger LOG = LogManager.getLogger(RestPPLStatsAction.class);
 
-  /** API endpoint path. */
-  public static final String PPL_STATS_API_ENDPOINT = "/_plugins/_ppl/stats";
+    /**
+     * API endpoint path.
+     */
+    public static final String PPL_STATS_API_ENDPOINT = "/_plugins/_ppl/stats";
 
-  public RestPPLStatsAction(Settings settings, RestController restController) {
-    super();
-  }
-
-  @Override
-  public String getName() {
-    return "ppl_stats_action";
-  }
-
-  @Override
-  public List<Route> routes() {
-    return ImmutableList.of(
-        new Route(RestRequest.Method.POST, PPL_STATS_API_ENDPOINT),
-        new Route(RestRequest.Method.GET, PPL_STATS_API_ENDPOINT));
-  }
-
-  @Override
-  protected RestChannelConsumer prepareRequest(RestRequest request, NodeClient client) {
-
-    QueryContext.addRequestId();
-
-    try {
-      return channel ->
-          Scheduler.schedule(
-              client,
-              () ->
-                  channel.sendResponse(
-                      new BytesRestResponse(RestStatus.OK, Metrics.getInstance().collectToJSON())));
-    } catch (Exception e) {
-      LOG.error("Failed during Query PPL STATS Action.", e);
-
-      return channel ->
-          channel.sendResponse(
-              new BytesRestResponse(
-                  INTERNAL_SERVER_ERROR,
-                  ErrorMessageFactory.createErrorMessage(e, INTERNAL_SERVER_ERROR.getStatus())
-                      .toString()));
+    public RestPPLStatsAction(Settings settings, RestController restController) {
+        super();
     }
-  }
 
-  @Override
-  protected Set<String> responseParams() {
-    Set<String> responseParams = new HashSet<>(super.responseParams());
-    responseParams.addAll(Arrays.asList("format", "sanitize"));
-    return responseParams;
-  }
+    @Override
+    public String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<Route> routes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected RestChannelConsumer prepareRequest(RestRequest request, NodeClient client) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected Set<String> responseParams() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

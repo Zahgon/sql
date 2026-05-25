@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.ast.expression;
 
 import com.google.common.collect.ImmutableList;
@@ -13,41 +12,41 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum IntervalUnit {
-  UNKNOWN,
-  MICROSECOND,
-  MILLISECOND,
-  SECOND,
-  MINUTE,
-  HOUR,
-  DAY,
-  WEEK,
-  MONTH,
-  QUARTER,
-  YEAR,
-  SECOND_MICROSECOND,
-  MINUTE_MICROSECOND,
-  MINUTE_SECOND,
-  HOUR_MICROSECOND,
-  HOUR_SECOND,
-  HOUR_MINUTE,
-  DAY_MICROSECOND,
-  DAY_SECOND,
-  DAY_MINUTE,
-  DAY_HOUR,
-  YEAR_MONTH;
 
-  private static final List<IntervalUnit> INTERVAL_UNITS;
+    UNKNOWN,
+    MICROSECOND,
+    MILLISECOND,
+    SECOND,
+    MINUTE,
+    HOUR,
+    DAY,
+    WEEK,
+    MONTH,
+    QUARTER,
+    YEAR,
+    SECOND_MICROSECOND,
+    MINUTE_MICROSECOND,
+    MINUTE_SECOND,
+    HOUR_MICROSECOND,
+    HOUR_SECOND,
+    HOUR_MINUTE,
+    DAY_MICROSECOND,
+    DAY_SECOND,
+    DAY_MINUTE,
+    DAY_HOUR,
+    YEAR_MONTH;
 
-  static {
-    ImmutableList.Builder<IntervalUnit> builder = new ImmutableList.Builder<>();
-    INTERVAL_UNITS = builder.add(IntervalUnit.values()).build();
-  }
+    private static final List<IntervalUnit> INTERVAL_UNITS;
 
-  /** Util method to get interval unit given the unit name. */
-  public static IntervalUnit of(String unit) {
-    return INTERVAL_UNITS.stream()
-        .filter(v -> unit.equalsIgnoreCase(v.name()))
-        .findFirst()
-        .orElse(IntervalUnit.UNKNOWN);
-  }
+    static {
+        ImmutableList.Builder<IntervalUnit> builder = new ImmutableList.Builder<>();
+        INTERVAL_UNITS = builder.add(IntervalUnit.values()).build();
+    }
+
+    /**
+     * Util method to get interval unit given the unit name.
+     */
+    public static IntervalUnit of(String unit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

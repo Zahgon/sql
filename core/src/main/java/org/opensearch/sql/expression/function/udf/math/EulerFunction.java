@@ -2,7 +2,6 @@
  * Copyright OpenSearch Contributors
  * SPDX-License-Identifier: Apache-2.0
  */
-
 package org.opensearch.sql.expression.function.udf.math;
 
 import java.util.List;
@@ -28,26 +27,27 @@ import org.opensearch.sql.expression.function.UDFOperandMetadata;
  * </ul>
  */
 public class EulerFunction extends ImplementorUDF {
-  public EulerFunction() {
-    // NullPolicy.NONE: The function does not depend on the nullability of its arguments
-    super(new EulerImplementor(), NullPolicy.NONE);
-  }
 
-  @Override
-  public SqlReturnTypeInference getReturnTypeInference() {
-    return ReturnTypes.DOUBLE;
-  }
-
-  @Override
-  public UDFOperandMetadata getOperandMetadata() {
-    return PPLOperandTypes.NONE;
-  }
-
-  public static class EulerImplementor implements NotNullImplementor {
-    @Override
-    public Expression implement(
-        RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
-      return Expressions.constant(Math.E, double.class);
+    public EulerFunction() {
+        // NullPolicy.NONE: The function does not depend on the nullability of its arguments
+        super(new EulerImplementor(), NullPolicy.NONE);
     }
-  }
+
+    @Override
+    public SqlReturnTypeInference getReturnTypeInference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UDFOperandMetadata getOperandMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class EulerImplementor implements NotNullImplementor {
+
+        @Override
+        public Expression implement(RexToLixTranslator translator, RexCall call, List<Expression> translatedOperands) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

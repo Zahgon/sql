@@ -4,7 +4,6 @@
  *  * SPDX-License-Identifier: Apache-2.0
  *
  */
-
 package org.opensearch.sql.datasources.model.transport;
 
 import java.io.IOException;
@@ -17,15 +16,16 @@ import org.opensearch.core.common.io.stream.StreamOutput;
 @RequiredArgsConstructor
 public class UpdateDataSourceActionResponse extends ActionResponse {
 
-  @Getter private final String result;
+    @Getter
+    private final String result;
 
-  public UpdateDataSourceActionResponse(StreamInput in) throws IOException {
-    super(in);
-    result = in.readString();
-  }
+    public UpdateDataSourceActionResponse(StreamInput in) throws IOException {
+        super(in);
+        result = in.readString();
+    }
 
-  @Override
-  public void writeTo(StreamOutput streamOutput) throws IOException {
-    streamOutput.writeString(result);
-  }
+    @Override
+    public void writeTo(StreamOutput streamOutput) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
